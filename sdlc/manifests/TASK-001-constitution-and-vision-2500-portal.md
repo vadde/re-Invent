@@ -9,7 +9,7 @@ metadata:
   createdAt: 2026-12-01T15:24:10-05:00
   owner: "@vadde"
   branch: docs/constitution-sdlc-vision-2500
-  status: MANIFEST_LOCKED # Awaiting final user ratification of rules, skills, & SPEC-002 before coding
+  status: DEPLOYED # Ratified by @vadde and shipped via PR #6
 specRefs:
   - .agents/rules/00-repo-constitution.md
   - .agents/rules/01-metaprompt-control-plane-protocol.md
@@ -97,8 +97,8 @@ ACCEPTANCE CRITERIA (EXIT GATES):
   - [x] Repo Constitution, Control-Plane SDLC, Metaprompt, UI/UX 2500, and Security rules authored
   - [x] Focused skills authored for Metaprompting, Vision 2500 UI/UX, and Content Curation
   - [x] SPEC-002 Master Plan delivers full Epic -> Story -> Schema -> Wireframe -> Scaling blueprint
-  - [ ] make ci passes 100% on branch docs/constitution-sdlc-vision-2500
-  - [ ] User reviews and ratifies TASK-001 & SPEC-002 before Phase 2 portal coding unlocks
+  - [x] make ci passes 100% on branch docs/constitution-sdlc-vision-2500
+  - [x] User reviews and ratifies TASK-001 & SPEC-002 before Phase 2 portal coding unlocks
 ```
 
 ---
@@ -135,3 +135,4 @@ Initiative: AWS re:Invent Vision 2500 Broadcast & Deep-Dive Intelligence Platfor
 | `2026-12-01` | `IntakeController` | `INTAKE -> CLARIFIED` | 5 Tie-Breaker Broker answers collected from `@vadde` |
 | `2026-12-01` | `ProductOwner + Architect` | `CLARIFIED -> MANIFEST_LOCKED (Draft)` | Authored rules, skills, `sdlc/`, `TASK-001`, and `SPEC-002` with zero app code edits |
 | `2026-12-01` | `ReconcilerController` | `DRIFT_FIXED (CI & Dependabot)` | Merged Dependabot PRs #1–#5 (Node 24 Actions); fixed cross-Python ASCII wireframe; synced rules/specs with GitHub runtime |
+| `2026-12-01` | `ReconcilerController` | `MANIFEST_LOCKED -> DEPLOYED` | Ratified by `@vadde` ("ship it. reviewed"); reconciled `status-board.md`, `CHANGELOG.md`, and shipped via PR #6 |

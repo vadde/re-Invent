@@ -5,8 +5,8 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 
 ---
 
-## [Unreleased]
-### Added (`TASK-001` — Governance & Vision 2500 Blueprint)
+## [0.2.0] — 2026-12-01 (`TASK-001` / PR #6 — Constitution, K8s Control Plane & Vision 2500 Plan)
+### Added
 - Kubernetes-inspired SDLC Control Plane (`sdlc/README.md`, `status-board.md`, `ROADMAP.md`, `manifests/TASK-TEMPLATE.md`, `manifests/TASK-001-*`).
 - Layered Repo Constitution & Rules extending global Superpower 101 (`.agents/rules/00..04`), including the Node-24 Native GitHub Actions Mandate.
 - Specialized Skills (`metaprompt-refiner`, `reinvent-uiux-2500`, `reinvent-content-curator`) and cross-Python Unicode box safety standards.
