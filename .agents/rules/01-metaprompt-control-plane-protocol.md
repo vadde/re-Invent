@@ -3,64 +3,70 @@
 > **Core Analogy**: Just as Kubernetes stores the canonical **Desired State** in `etcd`
 > before any controller reconciles cluster resources, `vadde/re-Invent` treats the
 > **Improved & Approved Prompt Manifest** in `sdlc/manifests/TASK-XXX.md` as the
-> immutable `etcd` proof-of-record for every non-trivial task.
+> immutable `etcd` proof-of-record before any PRD, Tech Spec, or code change begins.
 
 ---
 
 ## 1. Why Level-0 Metaprompting Comes First
 
-Human prompts arrive fast, conversational, or rich with implicit intent. Treating an
-unrefined prompt directly as an engineering spec guarantees wasted turns, wrong UX
-metaphors, and hidden scope mismatch.
-
-Therefore, **Controller 1 (`IntakeController`)** executes BEFORE any Epic writing,
-architecture spec, or code edit.
+Human prompts arrive fast, conversational, or dense with implicit vision. Jumping directly
+to specs or code guarantees wrong UX abstractions and wasted rework. Therefore,
+**Controller 1 (`IntakeController`)** executes BEFORE any PRD (`PRD-XXX`), Technical
+Spec (`SPEC-XXX`), or code edit.
 
 ---
 
 ## 2. The 6-Dimension Metaprompt Audit
 
-Before acting on any substantive request, the agent MUST audit the raw prompt across:
+Before acting on any substantive request, wear the `Metaprompt Architect` + `Kindergarten Simplifier` hats and audit the raw prompt across:
 
-1. **Goal & Strategic Intent**: What exact outcome is desired right now vs deferred to later phases?
-2. **Audience & Lure Funnel**: Who is reading (executives, cloud architects, LinkedIn/X readers, hiring managers), and how do posts funnel them into deep docs?
-3. **Domain Precision & Scope**: Are boundaries explicit (`In Scope`, `Explicit Non-Goals`, `Hard Freezes`)?
-4. **Information Architecture & UX Constraints**: Which existing behaviors should be preserved vs fundamentally redesigned?
-5. **Security & Privacy Guardrails**: What internal assets (screenshots, account IDs, PII, drafts) must remain isolated?
-6. **Verifiable Acceptance Criteria**: What deterministic tool checks, browser behaviors, or PR gates prove completion?
+1. **Goal & Strategic Intent**: Exact desired outcome now vs explicitly paused/deferred work.
+2. **Audience & Dual Consumption**: Human readers (`Executive Skim` vs `Principal Architect`) AND modern GenAI engineering / AI-agent context consumers.
+3. **Domain Precision & Scope**: Clear boundaries (`In Scope`, `Explicit Non-Goals`, `Hard Freezes`, and Task Tier under Smart Tiering).
+4. **Data Inventory & Creative UX Constraints**: Useful structured signals to surface (*"No Data Point Left Behind"*) and future-first craft constraints.
+5. **Security, Rollback & Privacy Guardrails**: Raw screenshots isolated locally; AWS IDs masked (`111122223333`); external non-Git config snapshots verified.
+6. **Verifiable Exit Criteria**: Exact 4-Gate checkpoints, Omni-Graph checks, `make ci` gates, and browser proof.
 
 ---
 
-## 3. The Metaprompt Reconciliation Protocol
+## 3. One-by-One Plain-English Tie-Breaker Law
+
+Whenever auditing surfaces Known Unknowns or competing trade-offs:
+1. **Never Dump Multi-Part Technical Lists**: Surface unresolved forks **one question at a time in simple layman terms** (wait for user answer before asking the next, unless the user explicitly asks for a batch).
+2. **Include Concise Context**: State why the fork matters and present crisp options with a `(Recommended)` default and trade-offs.
+
+---
+
+## 4. The Metaprompt Reconciliation Protocol (Gate 1 -> Gate 2)
 
 ```text
 [Raw User Prompt]
-       │
-       ▼
-1. Audit Observed Repo State + 6 Prompt Dimensions
-       │
-       ├──► Any Known Unknowns / Architectural Forks?
-       │         YES ──► STOP. Present crisp Options + Trade-offs via Tie-Breaker Q&A.
-       │                 Wait for User vote.
-       │         NO  ──► Proceed to synthesis.
-       ▼
-2. Synthesize Improved Prompt Candidate + Top-Down Epic/Story Tree
-       │
-       ▼
-3. Persist to `sdlc/manifests/TASK-XXX.md` (status: CLARIFIED -> MANIFEST_LOCKED)
-       │
-       ▼
-4. User Ratifies Improved Prompt Manifest ("etcd commit")
-       │
-       ▼
-5. Unlock Downstream Controllers (ProductOwner -> Architect -> LeafBuilder -> Reconciler)
+       |
+       v
+1. Query Omni-Graph Coverage + Inspect Observed State + Audit 6 Dimensions
+       |
+       +--> Any Known Unknowns / Architectural Forks?
+       |         YES --> STOP. Ask ONE simple layman Tie-Breaker question at a time.
+       |                 Wait for User vote before raising next fork.
+       |         NO  --> Proceed to synthesis.
+       v
+2. Synthesize ApprovedPrompt + Full Role/Reasoning Proof + Top-Down Product Tree
+       |
+       v
+3. Persist to sdlc/manifests/TASK-XXX.md (status: CLARIFIED)
+       |
+       v
+[GATE 1 PAUSE] --> User Ratifies Improved Prompt Manifest ("etcd commit": MANIFEST_LOCKED)
+       |
+       v
+4. Unlock Controller 2 (ProductOwnerController -> specs/PRD-XXX.md -> Gate 2 Pause)
 ```
 
 ---
 
-## 4. Mandatory Rules for `TASK-XXX` Manifests
+## 5. Mandatory Rules for `TASK-XXX` Manifests
 
-- **Preserve Raw Prompt Verbatim**: Never erase the original user wording; record it under `## 1. Raw Prompt` so future audits can trace intent evolution.
-- **Record Every Tie-Breaker Vote**: Capture why Option A beat Option B so future sessions never re-litigate settled decisions.
-- **Lock the Approved Prompt**: Once ratified, the `ApprovedPrompt` section is immutable for that task unless superseded by a formal revision entry in the Reconciliation Log.
-- **Top-Down Traceability**: Every Epic, Story, Spec (`SPEC-XXX`), PR, and Commit traces back to a `TASK-XXX` ID (except narrow Fast-Track Chore fixes defined in `sdlc/README.md`).
+- **Preserve Raw Prompt Verbatim**: Always capture the original user prompt unmodified under `## 1. Raw Prompt`.
+- **Log Role-by-Role + Omni-Graph Proof**: Record `CoG/CoT/ToT/GoT/Self-Ask/ReAct/Reflexion` checks and verified workspace/file coverage directly in `## 2`.
+- **Record Every Tie-Breaker Vote**: Preserve settled Q&A choices and rationale so later turns never re-litigate decided forks.
+- **Lock `ApprovedPrompt` & Trace Downstream**: Every `PRD-XXX`, `SPEC-XXX`, PR, and commit traces cleanly to `TASK-XXX` (except Smart-Tiered isolated bugfixes / fast-track typos defined in `02-sdlc-reconciliation-lifecycle.md`).

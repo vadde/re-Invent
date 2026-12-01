@@ -5,6 +5,13 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 
 ---
 
+## [0.3.0] — 2026-12-01 (`TASK-002` — Human-AI Pair-Programming Guardrails & Global Superpower 101 Alignment)
+### Added
+- Upgraded Global **Superpower 101** (`~/.gemini/config/rules/` + `~/.gemini/config/skills/isomorphic-glass-genai-ux/SKILL.md`) with 7-Hat Role-Play, 7 Cognitive Disciplines (adding `GoT`), **One-by-One Plain-English Tie-Breaker Q&A**, **Full Proof in Chat & Docs**, **Strict 4-Gate Checkpoints (`Task Prompt -> PRD -> Spec -> Verify`) w/ Smart Tiering**, non-Git snapshot safety, Partial-Index Omni-Graph resilience, and **Pillar IX (Future-First GenAI UX & "Every Data Point Counts")**.
+- Added canonical [`specs/PRD-TEMPLATE.md`](../specs/PRD-TEMPLATE.md), [`PRD-001`](../specs/PRD-001-human-ai-pair-programming-and-genai-standards.md), and [`SPEC-003`](../specs/SPEC-003-superpower-101-and-repo-guardrails-upgrade.md).
+### Changed
+- Aligned `AGENTS.md`, `.agents/rules/00..03`, `.agents/skills/{metaprompt-refiner,reinvent-uiux-2500,reinvent-content-curator}`, `sdlc/README.md`, `TASK-TEMPLATE.md`, `ROADMAP.md`, and `README.md` with **0 changes** to portal/project code (`scripts/`, `docs/site/`, `2026/` remain cleanly isolated).
+
 ## [0.2.0] — 2026-12-01 (`TASK-001` / PR #6 — Constitution, K8s Control Plane & Vision 2500 Plan)
 ### Added
 - Kubernetes-inspired SDLC Control Plane (`sdlc/README.md`, `status-board.md`, `ROADMAP.md`, `manifests/TASK-TEMPLATE.md`, `manifests/TASK-001-*`).
