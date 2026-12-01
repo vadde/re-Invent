@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|
 | `TASK-000` | Repo Bootstrap, Security Baseline & Initial Static Shell | `main` (`a0f9aac`) | `DEPLOYED` | `DEPLOYED` (CI + Pages live) | [`SPEC-001`](../specs/SPEC-001-reinvent-living-docs-portal.md) |
 | `TASK-001` | Repo Constitution, Metaprompt Control Plane, Vision 2500 UI/UX Rules & Plan | `main` (`PR #6`) | `DEPLOYED` | `DEPLOYED` (PR #6 verified & merged) | [`TASK-001`](manifests/TASK-001-constitution-and-vision-2500-portal.md) |
-| `TASK-002` | Human-AI Pair-Programming Pact, Role-Play Standards & Guardrails Upgrade | `docs/human-ai-pair-programming-guardrails` | `DEPLOYED` | `VERIFIED` (Gates 1-3 ratified; Track A/B/C complete; Gate 4 final PR review pending) | [`TASK-002`](manifests/TASK-002-human-ai-pair-programming-guardrails.md) |
+| `TASK-002` | Human-AI Pair-Programming Pact, Role-Play Standards & Guardrails Upgrade | `main` (`PR #7`) | `DEPLOYED` | `DEPLOYED` (PR #7 verified & merged; project code frozen until next manifest) | [`TASK-002`](manifests/TASK-002-human-ai-pair-programming-guardrails.md) |
 
 ---
 
