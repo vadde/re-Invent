@@ -41,7 +41,8 @@ Read these before modifying the portal or curating content:
 - **Safari WebKit SVG Sizing**: Never add `width: auto !important` on `.mermaid svg`.
 - **Sticky-Safe Scroll**: Use `overflow-x: clip` (never `overflow-x: hidden`) and wrap tables in `.table-wrapper`.
 - **Relative Addressing**: Use strictly `./` asset and manifest URLs for `/re-Invent/`.
-- **Unicode Boxes & Trees**: Align boxes with `make format-boxes` (`make test-boxes`) and preserve line-1 indentation in ASCII trees (`make test-trees`).
+- **Unicode Boxes & Trees**: Align boxes with `make format-boxes` (`make test-boxes`) and preserve line-1 indentation in ASCII trees (`make test-trees`). **Cross-Python Unicode Rule**: Python `3.12` (Unicode 15.0) and Python `3.15` (Unicode 16+) differ on BMP symbol widths (e.g., `☁️`, `⚙️`, `★`); always use pure ASCII characters inside Markdown `┌─...─┐` box diagrams so local macOS and Ubuntu CI match deterministically.
+- **Node-24 GitHub Actions Baseline**: Workflows must use Node-24 native actions (`actions/checkout@v7+`, `actions/setup-python@v7+`, `actions/upload-pages-artifact@v5+`, `actions/deploy-pages@v5+`, `gitleaks/gitleaks-action@v3+`) with zero Node 20 deprecation warnings.
 - **Collapsible Details**: Balance every `<details><summary>...</summary></details>` block (`make test-details`).
 - **Dynamic Adaptive Zoom & Floating Controls**: Preserve `#hud-zoom-stepper`, `clamp(54px, 4vw, 72px)` clearance gutter, `#floating-sidebar-toggle`, `#floating-back-to-top`, and zero-drift landmark anchoring (`make test-zoom`).
 

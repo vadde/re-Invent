@@ -137,7 +137,9 @@ tldr: "Control-plane vs data-plane architecture for isolating multi-tenant auton
 
 ---
 
-## 6. Verification Evolution (Gates 17–18)
+## 6. Verification & CI Runtime Evolution (Gates 17–18 + Node 24)
+
+- **CI Runtime Baseline**: All workflows run exclusively on **Node 24-native** GitHub Actions (`actions/checkout@v7`, `actions/setup-python@v7`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`, `gitleaks/gitleaks-action@v3`) and maintain cross-Python (`3.12`–`3.15`) box-width determinism by using pure ASCII inside Markdown `┌─...─┐` wireframes.
 
 Upon Phase 2 implementation, `scripts/test-docs.sh` will expand from 16 to **18 Deterministic Quality Gates**:
 - **Gate 17 (`scripts/audit_broadcast_funnel.py`)**: Validates every announcement's frontmatter, verifies zero raw HTML/script injection in social copy templates, and asserts 100% of `linked_sessions` and `linked_announcements` resolve to valid on-page DOM IDs.

@@ -8,9 +8,13 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 ## [Unreleased]
 ### Added (`TASK-001` — Governance & Vision 2500 Blueprint)
 - Kubernetes-inspired SDLC Control Plane (`sdlc/README.md`, `status-board.md`, `ROADMAP.md`, `manifests/TASK-TEMPLATE.md`, `manifests/TASK-001-*`).
-- Layered Repo Constitution & Rules extending global Superpower 101 (`.agents/rules/00..04`).
-- Specialized Skills (`metaprompt-refiner`, `reinvent-uiux-2500`, `reinvent-content-curator`).
+- Layered Repo Constitution & Rules extending global Superpower 101 (`.agents/rules/00..04`), including the Node-24 Native GitHub Actions Mandate.
+- Specialized Skills (`metaprompt-refiner`, `reinvent-uiux-2500`, `reinvent-content-curator`) and cross-Python Unicode box safety standards.
 - Vision 2500 Experience & Scaling Master Plan (`specs/SPEC-002-vision-2500-experience-and-architecture.md`).
+
+## [0.1.1] — 2026-12-01 (Dependabot PRs #1–#5 — Node-24 Actions Modernization)
+### Changed
+- Merged Dependabot PRs #1–#5 upgrading GitHub Actions to Node 24-native versions (`gitleaks/gitleaks-action@v3`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`, `actions/setup-python@v7`, `actions/checkout@v7`), eliminating all Node 20 deprecation warnings.
 
 ## [0.1.0] — 2026-12-01 (`a0f9aac` — Initial Repository Bootstrap)
 ### Added

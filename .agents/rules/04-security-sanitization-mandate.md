@@ -20,5 +20,6 @@
 
 ## 3. Pipeline & Supply-Chain Integrity
 - All GitHub Actions workflows MUST declare minimal explicit `permissions:` and `persist-credentials: false` on checkouts.
+- **Node 24 Native Actions Mandate**: Because GitHub deprecated Node 20 for Actions (removed Sept 2026), all workflows MUST use Node 24-native major action versions (`actions/checkout@v7+`, `actions/setup-python@v7+`, `actions/upload-pages-artifact@v5+`, `actions/deploy-pages@v5+`, `gitleaks/gitleaks-action@v3+`) and stay current via `.github/dependabot.yml`.
 - `scripts/security-check.sh`, `scripts/pre-commit.sh`, and CI `Gitleaks Secret Audit` MUST remain strict (no `continue-on-error: true` bypassing secret detection).
 - Direct pushes to `main` are permanently forbidden; all changes flow through feature branches and protected PRs gated by `CODEOWNERS` and `make ci`.
