@@ -64,7 +64,7 @@ example `2026/Day-1__L300 - Securing AI Agents on AgentCore/`):
 ### Content Authoring Rules
 
 - Escape `<` and `>` inside Mermaid node labels (use `≤`, `≥`, or `&lt;` / `&gt;`).
-- Wrap every Unicode box-drawing card/table cleanly and validate with `make test-boxes`.
+- Wrap every Unicode box-drawing card/table cleanly using pure ASCII text inside `┌─...─┐` boxes (avoid BMP emojis like `☁️` inside box borders so Python `3.12`–`3.15` East Asian Width tables match identically) and validate with `make test-boxes`.
 - Ensure all `<details><summary>...</summary></details>` pairs are balanced (`make test-details`).
 - Never introduce local filesystem URIs, home-directory paths, or relative `.md`/`.py` links that break SPA containment (`make test-links`).
 

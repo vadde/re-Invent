@@ -33,7 +33,7 @@ Every visual, interactive, and verification invariant matches `vadde/DSA` (Phase
 2. **Secret & Raw Media Guardrails**:
    - `.gitignore` excludes all raw screenshots/media and credential files.
    - `scripts/pre-commit.sh` blocks direct `main` commits, raw image/video staging, credential patterns, and `/Users/` path leaks.
-   - `.github/workflows/ci.yml` and `security-audit.yml` enforce **Gitleaks**, **Ruff security rules**, `scripts/security-check.sh`, and the **16-Gate Headless Verification Suite**.
+   - `.github/workflows/ci.yml` and `security-audit.yml` enforce **Gitleaks**, **Ruff security rules**, `scripts/security-check.sh`, and the **16-Gate Headless Verification Suite** running on **Node 24-native** GitHub Actions (`checkout@v7`, `setup-python@v7`, `upload-pages-artifact@v5`, `deploy-pages@v5`, `gitleaks-action@v3`) across Python `3.12`/`3.13`.
 3. **GitHub Platform Protections**: Secret Scanning, Push Protection, Dependabot Vulnerability Alerts & Automated Security Fixes, and `.github/dependabot.yml` weekly Actions updates.
 
 ---
