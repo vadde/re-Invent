@@ -95,27 +95,27 @@ tldr: "Control-plane vs data-plane architecture for isolating multi-tenant auton
 
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ TOP HUD BAR: [☰] [◧] ☁️ AWS RE:INVENT | PULSE: 2026 | [⌘K Search] | [Themes] | [Zoom]  │
+│ TOP HUD BAR: [Menu] [Rail] AWS RE:INVENT | PULSE: 2026 | [Cmd+K] | [Themes] | [Zoom]   │
 ├─────────────────┬──────────────────────────────────────────────────────────────────────┤
 │ LEFT RAIL       │ STAGE WRAPPER (Dynamic Adaptive Zoom + 4 Themes + Aero Mica Halos)   │
 │                 │                                                                      │
-│ [Filter...] [✕] │ 1. HERO COMMAND DECK + YEAR SWITCHER PILLS: [All] [2026 ★] [2027]    │
+│ [Filter...] [X] │ 1. HERO COMMAND DECK + YEAR SWITCHER PILLS: [All] [2026 *] [2027]    │
 │                 │    Telemetry: Years | Major Announcements | Deep Dives | Diagrams    │
 │ Year Filter     │                                                                      │
-│ 7 Family Chips  │ 2. CONFERENCE PULSE — MAJOR ANNOUNCEMENTS & PRESS RELEASES           │
+│ 7 Family Chips  │ 2. CONFERENCE PULSE - MAJOR ANNOUNCEMENTS & PRESS RELEASES           │
 │                 │    ┌──────────────────────────────────────────────────────────────┐  │
-│ 📢 2026 Launches│    │ [Keynote Launch] [2026] [Security] [2 min]                   │  │
-│   • Launch 1    │    │ Headline + Contrarian Hook + 3 Architectural Deltas          │  │
-│   • Launch 2    │    │ [Copy LinkedIn Post] [Copy X Post] [Copy Link]               │  │
+│ > 2026 Launches │    │ [Keynote Launch] [2026] [Security] [2 min]                   │  │
+│   * Launch 1    │    │ Headline + Contrarian Hook + 3 Architectural Deltas          │  │
+│   * Launch 2    │    │ [Copy LinkedIn Post] [Copy X Post] [Copy Link]               │  │
 │                 │    │ [Explore Architecture Deep Dive ->]  (jumps to Session!)     │  │
-│ 🔬 2026 Sessions│    └──────────────────────────────────────────────────────────────┘  │
-│   ▶ Securing... │                                                                      │
-│   ▶ Data Found..│ 3. ARCHITECTURE FAMILY MATRIX + INTERACTIVE WORKLOAD RADAR           │
+│ > 2026 Sessions │    └──────────────────────────────────────────────────────────────┘  │
+│   + Securing... │                                                                      │
+│   + Data Found..│ 3. ARCHITECTURE FAMILY MATRIX + INTERACTIVE WORKLOAD RADAR           │
 │                 │                                                                      │
-│ 🏛️ Compendium   │ 4. DEEP-DIVE SESSION WORKBENCHES (.pattern-chapter)                  │
-│                 │    • Related Announcement Chips (bidirectional back-link!)           │
-│                 │    • Control-Plane Mermaid Diagrams (Lazy + Fullscreen Theater)      │
-│                 │    • Well-Architected Trade-Offs + KaTeX Bounds + Sanitized Code     │
+│ > Compendium    │ 4. DEEP-DIVE SESSION WORKBENCHES (.pattern-chapter)                  │
+│                 │    * Related Announcement Chips (bidirectional back-link!)           │
+│                 │    * Control-Plane Mermaid Diagrams (Lazy + Fullscreen Theater)      │
+│                 │    * Well-Architected Trade-Offs + KaTeX Bounds + Sanitized Code     │
 └─────────────────┴──────────────────────────────────────────────────────────────────────┘
 ```
 
