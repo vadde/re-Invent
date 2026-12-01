@@ -1,0 +1,117 @@
+# ==============================================================================
+# ci.yml — Continuous Quality, Portal Verification & Security Gate
+# ==============================================================================
+name: re-Invent Continuous Quality & Security Gate
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-ast-check:
+    name: Python AST Compilation Matrix
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile Python Modules & Scripts
+        run: |
+          python -m compileall -q .
+          echo "✅ All Python modules and portal scripts compiled cleanly."
+
+  lint-and-portal-audits:
+    name: Code Linter & Portal Invariant Audits
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Lint Dependencies
+        run: |
+          pip install --no-cache-dir ruff==0.8.4
+
+      - name: Run Ruff Syntax & Security Linter
+        run: |
+          ruff check . --select=E9,F63,F7,F82,S105,S106,S107 --output-format=github
+
+      - name: Run Raw Media & Security Hygiene Guard
+        run: |
+          bash scripts/security-check.sh
+
+      - name: Run Unicode Monospace Box-Drawing Alignment Linter
+        run: |
+          python scripts/audit_ascii_boxes.py --check
+
+      - name: Run Collapsible Elements & Raw HTML Invariant Audit
+        run: |
+          python scripts/audit_collapsible_elements.py --source-only
+
+      - name: Run Hyperlink Integrity & Local Path Leak Linter
+        run: |
+          python scripts/audit_links_and_anchors.py
+
+      - name: Run Dynamic Adaptive Zoom & Stage Width Linter
+        run: |
+          python scripts/audit_dynamic_zoom_engine.py
+
+  docs-portal-audit:
+    name: 16-Gate Living Docs Verification Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build & Run 16-Gate Headless Verification Suite
+        run: |
+          chmod +x scripts/build-docs.sh scripts/test-docs.sh scripts/security-check.sh scripts/audit_*.py
+          make docs-test
+
+  security-scan:
+    name: Gitleaks Secret Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

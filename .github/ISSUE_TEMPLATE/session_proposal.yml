@@ -1,0 +1,44 @@
+name: ☁️ Session Deep-Dive Proposal
+description: Propose a new AWS re:Invent session curation or architecture deep dive
+title: "feat(session): "
+labels: ["enhancement", "content"]
+body:
+  - type: input
+    id: year_session
+    attributes:
+      label: Conference Year & Session ID / Title
+      description: Example - 2026 | L300 - Securing AI Agents on AgentCore
+      placeholder: "2026 | L300 - ..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: family
+    attributes:
+      label: Architecture Family
+      options:
+        - "Agentic AI"
+        - "Security"
+        - "Data & Analytics"
+        - "Compute & Serverless"
+        - "Networking & Edge"
+        - "Modernization & DevEx"
+        - "Leadership & Value"
+    validations:
+      required: true
+
+  - type: textarea
+    id: takeaways
+    attributes:
+      label: Key Architecture Takeaways & Material
+      description: Outline the core AWS services, diagrams, trade-offs, and insights to curate.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Security & Privacy Confirmation
+      options:
+        - label: Confirmed no private screenshots, internal ARNs, credentials, or NDA content are included
+          required: true

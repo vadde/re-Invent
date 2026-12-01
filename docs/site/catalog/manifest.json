@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0",
+  "total_chapters": 1,
+  "total_sessions": 0,
+  "total_topics": 3,
+  "sessions": [
+    {
+      "slug": "00 - Compendium",
+      "id": "sec-compendium-playbook",
+      "name": "000. AWS re:Invent Compendium & Standards",
+      "year": "Core",
+      "level": "Playbook",
+      "family": "Security",
+      "topic_count": 3
+    }
+  ],
+  "topics": [
+    {
+      "id": "fund-comp-01_curation_and_security_playbook",
+      "title": "01. Curation & Security Playbook (Screenshot-to-Portfolio Pipeline)",
+      "session": "000. AWS re:Invent Compendium & Standards",
+      "level": "Playbook",
+      "services": "AWS Well-Architected, Security, Governance"
+    },
+    {
+      "id": "fund-comp-02_well_architected_and_level_taxonomy",
+      "title": "02. AWS Well-Architected & Session Level Taxonomy",
+      "session": "000. AWS re:Invent Compendium & Standards",
+      "level": "Playbook",
+      "services": "AWS Well-Architected, Security, Governance"
+    },
+    {
+      "id": "fund-ref-03_agentic_security_baseline",
+      "title": "Zero-Trust Agent Tool Invocation Contract (Reference Baseline)",
+      "session": "000. AWS re:Invent Compendium & Standards",
+      "level": "L300",
+      "services": "Amazon Bedrock AgentCore, AWS IAM, Cedar Policy, OpenTelemetry"
+    }
+  ]
+}

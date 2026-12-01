@@ -1,0 +1,20 @@
+name: ✨ Feature Request
+description: Suggest an enhancement to the Command Deck portal or curation pipeline
+title: "feat(portal): "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      placeholder: "What capability would make this portal more useful?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe the UX or architectural enhancement while keeping 1:1 Year 2500 portal norms.
+    validations:
+      required: true

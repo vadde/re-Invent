@@ -1,0 +1,136 @@
+# ==============================================================================
+# vadde/re-Invent — Production .gitignore
+# Excludes internal raw session screenshots/media, secrets, OS/IDE clutter,
+# Python caches, and compiled static documentation build outputs.
+# ==============================================================================
+
+# --- Raw Session Screenshots & Internal Media (NEVER COMMIT) ---
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.heif
+*.bmp
+*.tif
+*.tiff
+*.gif
+*.raw
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.m4a
+*.mp3
+*.wav
+*.pdf
+Screenshot*
+Screen Shot*
+**/raw/
+**/raw-screenshots/
+**/screenshots/
+**/slides-raw/
+**/recordings/
+_internal/
+
+# --- Secrets, Credentials & Cloud Material (NEVER COMMIT) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.credentials
+*secret*.json
+*credentials*.json
+.aws/
+
+# --- Documentation Build & Headless Testing ---
+_site/
+.playwright-mcp/
+
+# --- JetBrains / IntelliJ / PyCharm / WebStorm ---
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# --- Visual Studio Code & AI Code Editors ---
+.vscode/
+*.code-workspace
+.claude/
+.cursor/
+.windsurf/
+.zed/
+.continue/
+
+# --- Editor Backups & Swaps ---
+*.swp
+*.swo
+*~
+*.bak
+*.sublime-project
+*.sublime-workspace
+
+# --- Operating System Artifacts ---
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.fuse_hidden*
+.directory
+
+# --- Node / JavaScript / Web Tooling ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+.npm/
+.parcel-cache/
+.next/
+.nuxt/
+dist/
+build/
+
+# --- Python & Environments ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Temporary Files, Logs & Binary Artifacts ---
+*.log
+tmp/
+temp/
+.cache/
+*.exe
+*.o
+*.obj
+*.dll
+*.dylib
+*.so

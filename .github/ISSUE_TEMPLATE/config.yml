@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🚀 Living Documentation Portal
+    url: https://vadde.github.io/re-Invent/
+    about: Browse the interactive AWS re:Invent Living Docs Command Deck
+  - name: 🔒 Security Policy
+    url: https://github.com/vadde/re-Invent/blob/main/SECURITY.md
+    about: How to privately report a security vulnerability or accidental secret/PII exposure
+  - name: 🤝 Contributing Guide
+    url: https://github.com/vadde/re-Invent/blob/main/CONTRIBUTING.md
+    about: Read authoring norms, commit conventions, and quality gates before opening a PR

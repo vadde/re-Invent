@@ -1,0 +1,22 @@
+# ==============================================================================
+# CODEOWNERS — Ownership & Mandatory Review Routing for vadde/re-Invent
+# ==============================================================================
+
+# ─── Repository-Wide Default Owner ─────────────────────────────────────────────
+*                         @vadde
+
+# ─── Security, Workflows & Governance (Require Extra Review) ─────────────────
+/.github/                 @vadde
+/SECURITY.md              @vadde
+/.pre-commit-config.yaml  @vadde
+
+# ─── Agent Rules & Skills ──────────────────────────────────────────────────────
+/.agents/                 @vadde
+
+# ─── Specifications ────────────────────────────────────────────────────────────
+/specs/                   @vadde
+
+# ─── Portal Static Assets & Build Scripts ──────────────────────────────────────
+/docs/                    @vadde
+/scripts/                 @vadde
+/Makefile                 @vadde

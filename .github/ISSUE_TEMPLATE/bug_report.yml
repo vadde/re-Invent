@@ -1,0 +1,34 @@
+name: 🐛 Bug Report
+description: Report a rendering, link, diagram, or build defect in the portal
+title: "fix(portal): "
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      options:
+        - "Static Portal UI (HTML/CSS/JS)"
+        - "Catalog Compiler (scripts/build-docs.py)"
+        - "16-Gate Audit Suite (scripts/test-docs.sh)"
+        - "CI/CD or GitHub Pages"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      placeholder: "What happened?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      value: |
+        1. Run `make docs-test` or open `...`
+        2. Observe `...`
+    validations:
+      required: true
