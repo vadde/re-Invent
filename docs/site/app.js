@@ -1,9 +1,9 @@
 /**
  * ==============================================================================
  * AWS RE:INVENT LIVING DOCUMENTATION PORTAL — CLIENT-SIDE RUNTIME ENGINE (app.js)
- * Modern Day UI/UX: Liquid Glass, Draggable Resizer, Mobile Drawer, Cmd+K Search,
- * Bi-Directional Synchrony, Focus Mode, Collapsible Chapters, Dynamic Chevrons,
- * Architecture Radar, Lazy Mermaid/KaTeX Engine, and Web Audio Telemetry.
+ * Single-Stage Vision 2500 Editorial Deck: Sticky HUD Navigation, Unified Filters,
+ * Collapsible Broadcasts & Sessions, Cmd+K Search, Focus Mode, Dynamic Zoom Fit,
+ * Lazy Mermaid/KaTeX Engine, and Web Audio Telemetry.
  * ==============================================================================
  */
 
@@ -17,12 +17,10 @@
     activeLevel: localStorage.getItem('reinvent_active_level') || 'all',
     activeFamily: null,
     density: localStorage.getItem('reinvent_density') || 'architect',
-    sidebarWidth: parseInt(localStorage.getItem('reinvent_sidebar_width'), 10) || 330,
-    isSidebarCollapsed: localStorage.getItem('reinvent_sidebar_collapsed') === 'true',
     audioEnabled: localStorage.getItem('reinvent_audio_enabled') !== 'false', // Default ON for tactile haptic feedback
     zoomLevel: parseFloat(localStorage.getItem('reinvent_content_zoom')) || 1.0,
     isFitMode: localStorage.getItem('reinvent_content_fit') === 'true',
-    isFocusMode: true, // Default to Focus Mode (one expanded chapter at a time)
+    isFocusMode: true, // Default to Focus Mode (one expanded post at a time)
     isBatchExpanding: false, // Prevents synchronous batch render freeze
     manifest: null,
     searchActiveIndex: -1,
@@ -32,6 +30,7 @@
     focalAnchor: null // Persistent focal reading anchor across zoom/fit sessions
   };
   window.STATE = STATE;
+  const SUPPORTS_UNTIL_FOUND = 'onbeforematch' in HTMLElement.prototype;
 
   // ---------------------------------------------------------------------------
   // 1. HAPTIC AUDIO ENGINE (Curated Web Audio Synthesis, Zero Dependencies)
@@ -327,178 +326,36 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 4. INTERACTIVE DRAGGABLE SIDEBAR RESIZER STANDARD
+  // 4. PRECISION NAVIGATION & COLLAPSIBLE EDITORIAL FEED (BROADCASTS + SESSIONS)
   // ---------------------------------------------------------------------------
-  function initSidebarResizer() {
-    const resizer = document.getElementById('sidebar-resizer');
-    const sidebar = document.getElementById('main-sidebar');
-    if (!resizer || !sidebar) return;
+  function setPostExpanded(postEl, open) {
+    if (!postEl) return;
+    const isOpen = Boolean(open);
+    postEl.classList.toggle('is-collapsed', !isOpen);
 
-    const MIN_WIDTH = 240;
-    const MAX_WIDTH = 560;
-    const DEFAULT_WIDTH = 330;
-
-    const clampedWidth = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, STATE.sidebarWidth));
-    document.documentElement.style.setProperty('--sidebar-width', `${clampedWidth}px`);
-
-    let isResizing = false;
-
-    resizer.addEventListener('pointerdown', e => {
-      isResizing = true;
-      resizer.classList.add('is-resizing');
-      document.body.classList.add('resizing-sidebar');
-      resizer.setPointerCapture(e.pointerId);
-      e.preventDefault();
-    });
-
-    resizer.addEventListener('pointermove', e => {
-      if (!isResizing) return;
-      const newWidth = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, e.clientX));
-      document.documentElement.style.setProperty('--sidebar-width', `${newWidth}px`);
-      STATE.sidebarWidth = newWidth;
-    });
-
-    function stopResizing() {
-      if (!isResizing) return;
-      isResizing = false;
-      resizer.classList.remove('is-resizing');
-      document.body.classList.remove('resizing-sidebar');
-      localStorage.setItem('reinvent_sidebar_width', STATE.sidebarWidth);
-      window.dispatchEvent(new CustomEvent('reinvent:sidebartoggle'));
+    const trigger = postEl.querySelector('.post-expand-trigger, .chapter-expand-trigger');
+    if (trigger) {
+      trigger.setAttribute('aria-expanded', String(isOpen));
+    }
+    const indicator = postEl.querySelector('.post-toggle-indicator, .chapter-toggle-btn');
+    if (indicator) {
+      indicator.textContent = isOpen ? 'Collapse' : 'Expand';
     }
 
-    resizer.addEventListener('pointerup', stopResizing);
-    resizer.addEventListener('pointercancel', stopResizing);
-
-    resizer.addEventListener('dblclick', () => {
-      document.documentElement.style.setProperty('--sidebar-width', `${DEFAULT_WIDTH}px`);
-      STATE.sidebarWidth = DEFAULT_WIDTH;
-      localStorage.setItem('reinvent_sidebar_width', DEFAULT_WIDTH);
-      HapticAudio.tap();
-      window.dispatchEvent(new CustomEvent('reinvent:sidebartoggle'));
-    });
-  }
-
-  // ---------------------------------------------------------------------------
-  // 5. YEAR 2500 MOBILE NAVIGATION DRAWER
-  // ---------------------------------------------------------------------------
-  function initMobileDrawer() {
-    const toggleBtn = document.getElementById('mobile-nav-toggle');
-    const sidebar = document.getElementById('main-sidebar');
-    const backdrop = document.getElementById('mobile-drawer-backdrop');
-    if (!toggleBtn || !sidebar || !backdrop) return;
-
-    function openDrawer() {
-      sidebar.classList.add('mobile-open');
-      backdrop.classList.add('show');
-      document.body.style.overflow = 'hidden';
-      HapticAudio.sidebarOpen();
-    }
-
-    function closeDrawer() {
-      sidebar.classList.remove('mobile-open');
-      backdrop.classList.remove('show');
-      document.body.style.overflow = '';
-      HapticAudio.sidebarClose();
-    }
-
-    toggleBtn.addEventListener('click', openDrawer);
-    backdrop.addEventListener('click', closeDrawer);
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
-        closeDrawer();
-      }
-    });
-
-    sidebar.addEventListener('click', e => {
-      if (e.target.closest('.nav-tree-link') && window.innerWidth <= 1024) {
-        closeDrawer();
-      }
-    });
-  }
-
-  // ---------------------------------------------------------------------------
-  // 5b. DESKTOP COLLAPSIBLE SIDEBAR ENGINE (Toggle, Hotkeys & State Persistence)
-  // ---------------------------------------------------------------------------
-  function initDesktopSidebarToggle() {
-    const dockBtn = document.getElementById('sidebar-dock-toggle');
-    const closeBtn = document.getElementById('sidebar-close-btn');
-    const floatingBtn = document.getElementById('floating-sidebar-toggle');
-
-    // Restore persisted state
-    if (STATE.isSidebarCollapsed && window.innerWidth > 1024) {
-      document.body.classList.add('sidebar-collapsed');
-      updateSidebarToggleButtons(true);
-    }
-
-    function toggleSidebar(forceState) {
-      const willCollapse = (typeof forceState === 'boolean') ? forceState : !document.body.classList.contains('sidebar-collapsed');
-      
-      document.body.classList.toggle('sidebar-collapsed', willCollapse);
-      STATE.isSidebarCollapsed = willCollapse;
-      localStorage.setItem('reinvent_sidebar_collapsed', willCollapse);
-      updateSidebarToggleButtons(willCollapse);
-
-      if (willCollapse) {
-        HapticAudio.sidebarClose();
+    const panel = postEl.querySelector('.post-collapse-panel');
+    if (panel && SUPPORTS_UNTIL_FOUND) {
+      if (isOpen) {
+        panel.removeAttribute('hidden');
       } else {
-        HapticAudio.sidebarOpen();
-        setTimeout(renderVisibleDiagrams, 300);
-      }
-      window.dispatchEvent(new CustomEvent('reinvent:sidebartoggle', { detail: { isCollapsed: willCollapse } }));
-    }
-
-    function updateSidebarToggleButtons(collapsed) {
-      if (dockBtn) {
-        dockBtn.classList.toggle('active', !collapsed);
-        dockBtn.title = collapsed ? 'Open Sidebar (⌘B / [)' : 'Collapse Sidebar (⌘B / [)';
-        dockBtn.setAttribute('aria-expanded', String(!collapsed));
-      }
-      if (floatingBtn) {
-        floatingBtn.setAttribute('aria-expanded', String(!collapsed));
+        panel.setAttribute('hidden', 'until-found');
       }
     }
 
-    if (dockBtn) {
-      dockBtn.addEventListener('click', () => toggleSidebar());
+    if (isOpen) {
+      triggerDiagramRenders(postEl);
     }
-
-    if (closeBtn) {
-      closeBtn.addEventListener('click', () => {
-        if (window.innerWidth <= 1024) {
-          const sidebar = document.getElementById('main-sidebar');
-          const backdrop = document.getElementById('mobile-drawer-backdrop');
-          if (sidebar) sidebar.classList.remove('mobile-open');
-          if (backdrop) backdrop.classList.remove('show');
-          document.body.style.overflow = '';
-          HapticAudio.sidebarClose();
-        } else {
-          toggleSidebar(true);
-        }
-      });
-    }
-
-    if (floatingBtn) {
-      floatingBtn.addEventListener('click', () => toggleSidebar(false));
-    }
-
-    // Global keyboard shortcut: Cmd+B, Ctrl+B, or '[' (when not in an input)
-    document.addEventListener('keydown', e => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if ((e.key === 'b' || e.key === 'B') && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        toggleSidebar();
-      } else if (e.key === '[' && !e.metaKey && !e.ctrlKey && !e.altKey) {
-        e.preventDefault();
-        toggleSidebar();
-      }
-    });
   }
 
-  // ---------------------------------------------------------------------------
-  // 6. PRECISION NAVIGATION & COLLAPSIBLE CHAPTERS
-  // ---------------------------------------------------------------------------
   function navigateToTarget(targetEl) {
     if (!targetEl) return;
 
@@ -516,89 +373,46 @@
     const familyScope = targetEl.closest('[data-family]');
     const targetFam = familyScope ? familyScope.dataset.family : null;
     if (targetFam && STATE.activeFamily && STATE.activeFamily !== targetFam && window.reinventSetFamilyFilter) {
-      window.reinventSetFamilyFilter(null, false);
+      window.reinventSetFamilyFilter('all', false);
     }
 
     STATE.isProgrammaticScroll = true;
     clearTimeout(STATE.programmaticScrollTimer);
 
-    // 1. Uncollapse the containing chapter
-    const chapter = targetEl.closest('.pattern-chapter') || (targetEl.classList.contains('pattern-chapter') ? targetEl : null);
-    if (chapter) {
+    // 1. Expand target Broadcast or Session post (respecting Focus Mode)
+    const targetPost = targetEl.closest('.broadcast-card, .pattern-chapter')
+      || (targetEl.matches('.broadcast-card, .pattern-chapter') ? targetEl : null);
+    if (targetPost) {
       if (STATE.isFocusMode) {
-        document.querySelectorAll('.pattern-chapter').forEach(c => {
-          if (c !== chapter) {
-            c.classList.add('is-collapsed');
-            const btn = c.querySelector('.chapter-toggle-btn');
-            if (btn) btn.innerText = 'Expand';
-          }
+        document.querySelectorAll('.broadcast-card, .pattern-chapter').forEach(p => {
+          if (p !== targetPost) setPostExpanded(p, false);
         });
       }
-      chapter.classList.remove('is-collapsed');
-      const toggleBtn = chapter.querySelector('.chapter-toggle-btn');
-      if (toggleBtn) toggleBtn.innerText = 'Collapse';
-
-      // Synchronize Left Navigation tree
-      const targetId = chapter.id;
-      const sidebarGroup = document.getElementById(`nav-group-${targetId}`);
-      if (sidebarGroup) {
-        document.querySelectorAll('.nav-tree-group').forEach(g => {
-          if (g === sidebarGroup) {
-            g.classList.add('expanded');
-          } else {
-            g.classList.remove('expanded');
-          }
-        });
-        document.querySelectorAll('.nav-tree-header').forEach(h => {
-          const g = h.closest('.nav-tree-group');
-          if (g === sidebarGroup) {
-            h.classList.add('active-branch');
-          } else {
-            h.classList.remove('active-branch');
-          }
-        });
-        const sidebar = document.getElementById('main-sidebar');
-        if (sidebar) {
-          const groupRect = sidebarGroup.getBoundingClientRect();
-          const sidebarRect = sidebar.getBoundingClientRect();
-          if (groupRect.top < sidebarRect.top || groupRect.bottom > sidebarRect.bottom) {
-            const diff = (groupRect.top - sidebarRect.top) - (sidebar.clientHeight / 2 - groupRect.height / 2);
-            sidebar.scrollTop += diff;
-          }
-        }
-      }
-
-      triggerDiagramRenders(chapter);
+      setPostExpanded(targetPost, true);
     }
 
-    // 2. If target is inside a <details>, open it!
+    // 2. If target is or lives inside a <details> (overview drawer or module card), open it!
     if (targetEl.tagName === 'DETAILS') {
       targetEl.open = true;
       triggerDiagramRenders(targetEl);
     } else {
-      const parentDetails = targetEl.closest('details');
-      if (parentDetails) {
-        parentDetails.open = true;
-        triggerDiagramRenders(parentDetails);
+      let ancestor = targetEl.parentElement;
+      while (ancestor) {
+        if (ancestor.tagName === 'DETAILS') {
+          ancestor.open = true;
+          triggerDiagramRenders(ancestor);
+        }
+        ancestor = ancestor.parentElement;
       }
     }
 
-    // Highlight active link in sidebar
-    document.querySelectorAll('.nav-tree-link').forEach(link => {
-      const href = link.getAttribute('href');
-      if (href === `#${targetEl.id}` || (chapter && href === `#${chapter.id}`)) {
-        link.classList.add('active');
-      } else {
-        link.classList.remove('active');
-      }
-    });
-
-    // 3. Force synchronous layout reflow so the browser finalizes all coordinates
+    // 3. Force synchronous layout reflow so coordinates are accurate before smooth scroll
     STATE.focalAnchor = null;
     void document.body.offsetHeight;
 
-    // 4. Calculate exact absolute pixel position
-    const headerHeight = 72; // 64px header + 8px padding
+    // 4. Calculate exact absolute pixel position beneath the sticky HUD
+    const headerEl = document.querySelector('.header-glass');
+    const headerHeight = (headerEl ? headerEl.offsetHeight : 64) + 14;
     const rect = targetEl.getBoundingClientRect();
     const absoluteY = window.pageYOffset + rect.top - headerHeight;
 
@@ -624,12 +438,9 @@
       navigateToTarget(targetEl);
       return;
     }
-    const chapter = targetEl.closest('.pattern-chapter');
-    if (chapter) {
-      chapter.classList.remove('is-collapsed');
-      const toggleBtn = chapter.querySelector('.chapter-toggle-btn');
-      if (toggleBtn) toggleBtn.innerText = 'Collapse';
-      triggerDiagramRenders(chapter);
+    const postEl = targetEl.closest('.broadcast-card, .pattern-chapter');
+    if (postEl) {
+      setPostExpanded(postEl, true);
     }
     if (targetEl.tagName === 'DETAILS') {
       targetEl.open = true;
@@ -647,8 +458,8 @@
     const expandAllBtn = document.getElementById('btn-expand-all');
     const collapseAllBtn = document.getElementById('btn-collapse-all');
     const focusModeBtn = document.getElementById('btn-focus-mode');
-    const sidebarExpandBtn = document.getElementById('sidebar-expand-all');
-    const sidebarCollapseBtn = document.getElementById('sidebar-collapse-all');
+    const overviewDrawer = document.getElementById('sec-overview-drawer');
+    const allPosts = Array.from(document.querySelectorAll('.broadcast-card, .pattern-chapter'));
 
     function setActiveReadingBtn(btn) {
       [expandAllBtn, focusModeBtn, collapseAllBtn].forEach(b => {
@@ -657,63 +468,61 @@
       if (btn) btn.classList.add('active');
     }
 
-    // Click handler for Chapter Header Bar
-    document.querySelectorAll('.chapter-header-bar').forEach(header => {
-      header.addEventListener('click', () => {
-        const chapter = header.closest('.pattern-chapter');
-        if (!chapter) return;
+    // Initialize collapsed state consistently (enabling hidden="until-found" where supported)
+    allPosts.forEach(p => setPostExpanded(p, !p.classList.contains('is-collapsed')));
 
-        const isCollapsed = chapter.classList.contains('is-collapsed');
-        if (isCollapsed) {
-          // Expanding
+    if (overviewDrawer) {
+      overviewDrawer.addEventListener('toggle', () => {
+        if (overviewDrawer.open) {
+          triggerDiagramRenders(overviewDrawer);
+          if (HapticAudio && HapticAudio.expand) HapticAudio.expand();
+        } else if (HapticAudio && HapticAudio.collapse) {
+          HapticAudio.collapse();
+        }
+      });
+    }
+
+    // Sync state when browser Find-in-Page matches hidden="until-found" content
+    if (SUPPORTS_UNTIL_FOUND) {
+      document.addEventListener('beforematch', e => {
+        const panel = e.target.closest('.post-collapse-panel');
+        if (!panel) return;
+        const postEl = panel.closest('.broadcast-card, .pattern-chapter');
+        if (postEl) {
+          setPostExpanded(postEl, true);
+        }
+      });
+    }
+
+    // Accessible click triggers for Broadcast & Session post headers
+    document.querySelectorAll('.post-expand-trigger, .chapter-expand-trigger').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const postEl = trigger.closest('.broadcast-card, .pattern-chapter');
+        if (!postEl) return;
+
+        const willOpen = postEl.classList.contains('is-collapsed');
+        if (willOpen) {
           if (STATE.isFocusMode) {
-            document.querySelectorAll('.pattern-chapter').forEach(c => {
-              if (c !== chapter) {
-                c.classList.add('is-collapsed');
-                const btn = c.querySelector('.chapter-toggle-btn');
-                if (btn) btn.innerText = 'Expand';
-              }
+            allPosts.forEach(p => {
+              if (p !== postEl) setPostExpanded(p, false);
             });
           }
-          chapter.classList.remove('is-collapsed');
-          const toggleBtn = chapter.querySelector('.chapter-toggle-btn');
-          if (toggleBtn) toggleBtn.innerText = 'Collapse';
-
-          // Sync with sidebar tree
-          const targetId = chapter.id;
-          const sidebarGroup = document.getElementById(`nav-group-${targetId}`);
-          if (sidebarGroup) {
-            if (STATE.isFocusMode) {
-              document.querySelectorAll('.nav-tree-group').forEach(g => {
-                if (g !== sidebarGroup) g.classList.remove('expanded');
-              });
-            }
-            sidebarGroup.classList.add('expanded');
-          }
-
-          triggerDiagramRenders(chapter);
+          setPostExpanded(postEl, true);
           HapticAudio.expand();
         } else {
-          // Collapsing
-          chapter.classList.add('is-collapsed');
-          const toggleBtn = chapter.querySelector('.chapter-toggle-btn');
-          if (toggleBtn) toggleBtn.innerText = 'Expand';
+          setPostExpanded(postEl, false);
           HapticAudio.collapse();
         }
       });
     });
 
-    // Expand All Chapters & Details (High performance: zero synchronous diagram render freeze)
+    // Expand All Broadcasts, Sessions & Details
     if (expandAllBtn) {
       expandAllBtn.addEventListener('click', () => {
         STATE.isFocusMode = false;
         STATE.isBatchExpanding = true;
         setActiveReadingBtn(expandAllBtn);
-        document.querySelectorAll('.pattern-chapter').forEach(c => {
-          c.classList.remove('is-collapsed');
-          const btn = c.querySelector('.chapter-toggle-btn');
-          if (btn) btn.innerText = 'Collapse';
-        });
+        allPosts.forEach(p => setPostExpanded(p, true));
         document.querySelectorAll('.problem-card, .theory-details, .md-details').forEach(d => {
           d.open = true;
         });
@@ -725,22 +534,15 @@
       });
     }
 
-    // Collapse All Chapters & Details
+    // Collapse All Broadcasts, Sessions & Details
     if (collapseAllBtn) {
       collapseAllBtn.addEventListener('click', () => {
         STATE.isFocusMode = false;
         setActiveReadingBtn(collapseAllBtn);
-        document.querySelectorAll('.pattern-chapter').forEach(c => {
-          c.classList.add('is-collapsed');
-          const btn = c.querySelector('.chapter-toggle-btn');
-          if (btn) btn.innerText = 'Expand';
-        });
+        allPosts.forEach(p => setPostExpanded(p, false));
         document.querySelectorAll('.problem-card, .md-details').forEach(d => {
           d.open = false;
         });
-        document.querySelectorAll('.nav-tree-group').forEach(g => g.classList.remove('expanded'));
-        document.querySelectorAll('.nav-tree-header').forEach(h => h.classList.remove('active-branch'));
-        document.querySelectorAll('.nav-tree-link').forEach(l => l.classList.remove('active'));
         HapticAudio.collapse();
       });
     }
@@ -750,40 +552,18 @@
       focusModeBtn.addEventListener('click', () => {
         STATE.isFocusMode = true;
         setActiveReadingBtn(focusModeBtn);
-        // Collapse all except first open chapter
-        const chapters = Array.from(document.querySelectorAll('.pattern-chapter'));
         let foundOpen = false;
-        chapters.forEach(c => {
-          if (!foundOpen && !c.classList.contains('is-collapsed')) {
+        allPosts.forEach(p => {
+          if (!foundOpen && !p.classList.contains('is-collapsed')) {
             foundOpen = true;
           } else {
-            c.classList.add('is-collapsed');
-            const btn = c.querySelector('.chapter-toggle-btn');
-            if (btn) btn.innerText = 'Expand';
+            setPostExpanded(p, false);
           }
         });
-        if (!foundOpen && chapters.length > 0) {
-          chapters[0].classList.remove('is-collapsed');
-          const btn = chapters[0].querySelector('.chapter-toggle-btn');
-          if (btn) btn.innerText = 'Collapse';
-          triggerDiagramRenders(chapters[0]);
+        if (!foundOpen && allPosts.length > 0) {
+          setPostExpanded(allPosts[0], true);
         }
         HapticAudio.tap();
-      });
-    }
-
-    // Sidebar Expand / Collapse All
-    if (sidebarExpandBtn) {
-      sidebarExpandBtn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-tree-group').forEach(g => g.classList.add('expanded'));
-        HapticAudio.expand();
-      });
-    }
-
-    if (sidebarCollapseBtn) {
-      sidebarCollapseBtn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-tree-group').forEach(g => g.classList.remove('expanded'));
-        HapticAudio.collapse();
       });
     }
 
@@ -1047,17 +827,16 @@
     applyLevelSelection(STATE.activeLevel, false);
   }
 
-  function initSidebarFilters() {
-    const filterInput = document.getElementById('sidebar-filter-input');
-    const treeGroups = Array.from(document.querySelectorAll('.nav-tree-group'));
+  function initFeedFilters() {
+    const heroFamilyBar = document.getElementById('hero-family-filter-bar');
     const familyChips = Array.from(document.querySelectorAll('.family-chip'));
     const radarCards = Array.from(document.querySelectorAll('.family-radar-card'));
-    const resetFamilyBtn = document.getElementById('clear-family-filter');
     const broadcasts = Array.from(document.querySelectorAll('.broadcast-card'));
     const chapters = Array.from(document.querySelectorAll('.pattern-chapter'));
 
+    attachToolbarKeyboard(heroFamilyBar);
+
     function applyFilters() {
-      const query = filterInput ? filterInput.value.trim().toLowerCase() : '';
       const activeYear = STATE.activeYear || 'all';
       const activeLevel = STATE.activeLevel || 'all';
       const activeFam = STATE.activeFamily;
@@ -1104,21 +883,6 @@
         }
       });
 
-      treeGroups.forEach(group => {
-        const titleEl = group.querySelector('.tree-title-text');
-        const titleText = titleEl ? titleEl.innerText.toLowerCase() : '';
-        const family = group.dataset.family || '';
-        const year = group.dataset.year || '';
-        const lvl = group.dataset.level || '';
-
-        const matchesQuery = !query || titleText.includes(query);
-        const matchesFamily = !activeFam || family === activeFam;
-        const matchesYear = activeYear === 'all' || !year || year === activeYear;
-        const matchesLevel = activeLevel === 'all' || !lvl || lvl === activeLevel;
-
-        group.style.display = (matchesQuery && matchesFamily && matchesYear && matchesLevel) ? '' : 'none';
-      });
-
       document.querySelectorAll('[data-family-count]').forEach(el => {
         const fam = el.getAttribute('data-family-count');
         el.innerText = String(famCounts[fam] || 0);
@@ -1134,33 +898,42 @@
       const telSessions = document.getElementById('telemetry-sessions');
       const telModules = document.getElementById('telemetry-modules');
       const telDiagrams = document.getElementById('telemetry-diagrams');
-      const sideLaunches = document.getElementById('sidebar-launches-count');
-      const sideSessions = document.getElementById('sidebar-sessions-count');
+      const hudLaunches = document.getElementById('hud-broadcasts-count');
+      const hudSessions = document.getElementById('hud-sessions-count');
+      const brTag = document.getElementById('broadcasts-count-tag');
+      const ssTag = document.getElementById('sessions-count-tag');
 
       if (telYears) telYears.innerText = String(visibleYears.size || (activeYear === 'all' ? 0 : 1));
       if (telLaunches) telLaunches.innerText = String(visibleLaunches);
       if (telSessions) telSessions.innerText = String(visibleSessions);
       if (telModules) telModules.innerText = String(visibleModules + visibleLaunches);
       if (telDiagrams) telDiagrams.innerText = String(visibleDiagrams);
-      if (sideLaunches) sideLaunches.innerText = String(visibleLaunches);
-      if (sideSessions) sideSessions.innerText = String(visibleSessions);
+      if (hudLaunches) hudLaunches.innerText = String(visibleLaunches);
+      if (hudSessions) hudSessions.innerText = String(visibleSessions);
+      if (brTag) brTag.innerText = `${visibleLaunches} ${visibleLaunches === 1 ? 'Brief' : 'Briefs'} · Click Title to Expand`;
+      if (ssTag) ssTag.innerText = `${visibleSessions} ${visibleSessions === 1 ? 'Workbench' : 'Workbenches'} · Deep-Dive Proof`;
     }
 
     function setFamilyFilter(fam, playSound = true) {
-      const nextFam = STATE.activeFamily === fam ? null : fam;
+      const normalized = (!fam || fam === 'all') ? null : fam;
+      const nextFam = normalized && STATE.activeFamily === normalized ? null : normalized;
       STATE.activeFamily = nextFam;
-      familyChips.forEach(c => c.classList.toggle('active', c.dataset.familyTarget === nextFam));
-      radarCards.forEach(c => c.setAttribute('aria-pressed', c.dataset.familyCard === nextFam ? 'true' : 'false'));
+
+      familyChips.forEach(c => {
+        const target = c.dataset.familyTarget || 'all';
+        const pressed = nextFam ? target === nextFam : target === 'all';
+        c.classList.toggle('active', pressed);
+        c.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      });
+      radarCards.forEach(c => {
+        c.setAttribute('aria-pressed', c.dataset.familyCard === nextFam ? 'true' : 'false');
+      });
       applyFilters();
       if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
     }
 
     window.reinventApplyFilters = applyFilters;
     window.reinventSetFamilyFilter = setFamilyFilter;
-
-    if (filterInput) {
-      filterInput.addEventListener('input', applyFilters);
-    }
 
     familyChips.forEach(chip => {
       chip.addEventListener('click', () => setFamilyFilter(chip.dataset.familyTarget, true));
@@ -1170,47 +943,6 @@
       card.addEventListener('click', () => {
         setFamilyFilter(card.dataset.familyCard, true);
         if (window.reinventExplorerSync) window.reinventExplorerSync(STATE.activeFamily || 'all');
-      });
-    });
-
-    if (resetFamilyBtn) {
-      resetFamilyBtn.addEventListener('click', () => {
-        STATE.activeFamily = null;
-        familyChips.forEach(c => c.classList.remove('active'));
-        radarCards.forEach(c => c.setAttribute('aria-pressed', 'false'));
-        if (filterInput) filterInput.value = '';
-        applyFilters();
-        HapticAudio.collapse();
-      });
-    }
-
-    // Clicking group headers in sidebar
-    document.querySelectorAll('.nav-tree-header').forEach(header => {
-      header.addEventListener('click', () => {
-        const group = header.closest('.nav-tree-group');
-        if (!group) return;
-        const willExpand = !group.classList.contains('expanded');
-
-        if (STATE.isFocusMode && willExpand) {
-          document.querySelectorAll('.nav-tree-group').forEach(g => {
-            if (g !== group) g.classList.remove('expanded');
-          });
-        }
-        group.classList.toggle('expanded', willExpand);
-
-        // Bi-directional synchrony: expand corresponding chapter in content!
-        const targetId = header.getAttribute('data-target');
-        if (targetId) {
-          const targetSection = document.querySelector(targetId);
-          if (targetSection && willExpand) {
-            ensureChapterExpanded(targetSection, true);
-          }
-        }
-        if (willExpand) {
-          HapticAudio.expand();
-        } else {
-          HapticAudio.collapse();
-        }
       });
     });
 
@@ -1974,15 +1706,14 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 12. DYNAMIC ACCORDION SCROLLSPY (Bi-Directional Synchrony)
+  // 12. SINGLE-STAGE SCROLLSPY & FLOATING BACK-TO-TOP
   // ---------------------------------------------------------------------------
   function initScrollSpy() {
-    const chapters = Array.from(document.querySelectorAll('.pattern-chapter'));
-    const navLinks = Array.from(document.querySelectorAll('.nav-tree-link'));
-    const navGroups = Array.from(document.querySelectorAll('.nav-tree-group'));
-    const navHeaders = Array.from(document.querySelectorAll('.nav-tree-header'));
     const backToTopBtn = document.getElementById('floating-back-to-top');
-    if (!chapters.length) return;
+    const broadcastsSection = document.getElementById('sec-announcements');
+    const sessionsSection = document.getElementById('all-pattern-chapters');
+    const jumpBroadcasts = document.getElementById('hud-jump-broadcasts');
+    const jumpSessions = document.getElementById('hud-jump-sessions');
 
     if (backToTopBtn) {
       backToTopBtn.addEventListener('click', () => {
@@ -2012,7 +1743,6 @@
       });
     }
 
-    let currentActiveChapterId = null;
     let ticking = false;
 
     function onScrollUpdate() {
@@ -2020,110 +1750,17 @@
       const scrollY = window.scrollY || window.pageYOffset;
 
       if (backToTopBtn) {
-        if (scrollY > 350) {
-          backToTopBtn.classList.add('visible');
-        } else {
-          backToTopBtn.classList.remove('visible');
-        }
+        backToTopBtn.classList.toggle('visible', scrollY > 350);
       }
 
       if (STATE.isProgrammaticScroll) return;
 
-      const headerHeight = 72; // 64px header + 8px cushion
+      const headerHeight = 84;
+      const inSessions = sessionsSection && sessionsSection.getBoundingClientRect().top <= headerHeight + 80;
+      const inBroadcasts = !inSessions && broadcastsSection && broadcastsSection.getBoundingClientRect().top <= headerHeight + 180;
 
-      // If at the very top of the page (Hero HUD / SIFT area), keep all sidebar groups collapsed
-      if (scrollY < 220) {
-        if (currentActiveChapterId !== null) {
-          currentActiveChapterId = null;
-          navGroups.forEach(g => g.classList.remove('expanded'));
-          navHeaders.forEach(h => h.classList.remove('active-branch'));
-          navLinks.forEach(l => l.classList.remove('active'));
-        }
-        return;
-      }
-
-      // Find the chapter currently active on screen (skipping year/family-hidden chapters)
-      const visibleChapters = chapters.filter(ch => ch.style.display !== 'none');
-      let activeChapter = null;
-      for (let i = visibleChapters.length - 1; i >= 0; i--) {
-        const ch = visibleChapters[i];
-        const rect = ch.getBoundingClientRect();
-        if (rect.top <= headerHeight + 60) {
-          activeChapter = ch;
-          break;
-        }
-      }
-      if (!activeChapter && visibleChapters.length > 0) {
-        activeChapter = visibleChapters[0];
-      }
-
-      if (!activeChapter) return;
-
-      const activeChapterId = activeChapter.id;
-
-      // 1. If active chapter changed, dynamically accordion the sidebar groups
-      if (activeChapterId !== currentActiveChapterId) {
-        currentActiveChapterId = activeChapterId;
-        const targetGroup = document.getElementById(`nav-group-${activeChapterId}`);
-
-        navGroups.forEach(group => {
-          if (group === targetGroup) {
-            group.classList.add('expanded');
-          } else {
-            group.classList.remove('expanded');
-          }
-        });
-
-        navHeaders.forEach(header => {
-          const group = header.closest('.nav-tree-group');
-          if (group === targetGroup) {
-            header.classList.add('active-branch');
-          } else {
-            header.classList.remove('active-branch');
-          }
-        });
-
-        // Gently keep the active group visible in sidebar without hijacking window smooth scroll
-        if (targetGroup) {
-          const sidebar = document.getElementById('main-sidebar');
-          if (sidebar) {
-            const groupRect = targetGroup.getBoundingClientRect();
-            const sidebarRect = sidebar.getBoundingClientRect();
-            if (groupRect.top < sidebarRect.top || groupRect.bottom > sidebarRect.bottom) {
-              const diff = (groupRect.top - sidebarRect.top) - (sidebar.clientHeight / 2 - groupRect.height / 2);
-              sidebar.scrollTop += diff;
-            }
-          }
-        }
-      }
-
-      // 2. Identify active sub-item inside activeChapter (if expanded)
-      let activeSubId = null;
-      if (!activeChapter.classList.contains('is-collapsed')) {
-        const subItems = Array.from(activeChapter.querySelectorAll('[id]'));
-        for (let i = subItems.length - 1; i >= 0; i--) {
-          const item = subItems[i];
-          if (item.classList.contains('problem-card') || item.id.startsWith('fund-')) {
-            const r = item.getBoundingClientRect();
-            if (r.top <= headerHeight + 50 && r.bottom > headerHeight) {
-              activeSubId = item.id;
-              break;
-            }
-          }
-        }
-      }
-
-      // 3. Highlight matching link in sidebar
-      navLinks.forEach(link => {
-        const href = link.getAttribute('href');
-        if (activeSubId && href === `#${activeSubId}`) {
-          link.classList.add('active');
-        } else if (!activeSubId && href === `#${activeChapterId}`) {
-          link.classList.add('active');
-        } else {
-          link.classList.remove('active');
-        }
-      });
+      if (jumpBroadcasts) jumpBroadcasts.classList.toggle('active', Boolean(inBroadcasts));
+      if (jumpSessions) jumpSessions.classList.toggle('active', Boolean(inSessions));
     }
 
     window.addEventListener('scroll', () => {
@@ -2175,7 +1812,6 @@
     function calculateDynamicFit() {
       const windowWidth = window.innerWidth;
       const isMobile = windowWidth <= 768;
-      const isCollapsed = document.body.classList.contains('sidebar-collapsed');
 
       if (isMobile) {
         return {
@@ -2188,16 +1824,9 @@
         };
       }
 
-      // Sidebar width
-      let sidebarWidth = 0;
-      if (!isCollapsed && windowWidth > 1024) {
-        const sidebar = document.getElementById('main-sidebar');
-        sidebarWidth = sidebar ? sidebar.offsetWidth : 330;
-      }
-
-      // Safe reading gutters (icon-only 38px floating toggle clearance)
-      const gutters = isCollapsed ? 120 : 96;
-      const availWidth = Math.max(BASE_STAGE_WIDTH, windowWidth - sidebarWidth - gutters);
+      // Full-stage reading gutters (120px aggregate horizontal breathing room)
+      const gutters = 120;
+      const availWidth = Math.max(BASE_STAGE_WIDTH, windowWidth - gutters);
 
       // Raw dynamic zoom needed to fit available width
       const rawFitZoom = Math.min(2.0, Math.max(1.0, availWidth / BASE_STAGE_WIDTH));
@@ -2467,16 +2096,6 @@
       });
     }, { passive: true });
 
-    // Custom event for sidebar toggle
-    window.addEventListener('reinvent:sidebartoggle', () => {
-      if (STATE.isFitMode) {
-        const fitData = calculateDynamicFit();
-        applyZoom(fitData.fitZoom, true, false);
-      } else {
-        applyZoom(STATE.zoomLevel, false, false);
-      }
-    });
-
     // Expose on window for programmatic verification and testing
     window.reinventDynamicZoom = {
       calculateDynamicFit,
@@ -2504,11 +2123,8 @@
   function initAll() {
     initThemeEngine();
     initHaloEngine();
-    initSidebarResizer();
-    initMobileDrawer();
-    initDesktopSidebarToggle();
     initCopySystem();
-    initSidebarFilters();
+    initFeedFilters();
     initYearAndDensityControls();
     initCollapsibleChapters();
     initSearchModal();

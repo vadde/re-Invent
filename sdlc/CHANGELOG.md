@@ -5,6 +5,12 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 
 ---
 
+## [0.5.0] — 2026-12-01 (`TASK-004` — No-Sidebar Two-Section Social & Editorial Canvas)
+### Changed
+- Retired `#main-sidebar`, draggable resizer, dock toggles, mobile overlay drawer, and legacy `330px` zoom offset (`SPEC-005`, `PRD-003`), expanding main stage width cleanly across desktop and mobile (`<= 390px` zero horizontal overflow).
+- Consolidated Hero filters (`Year`, `Keynote / L100–L500`, `Architecture Family`, `Reading Density`) and wrapped secondary reference widgets (`Architecture Explorer`, `7 Families Grid`, `Synthesis Diagram`, `Depth Guide`) inside a closed native `<details id="sec-overview-drawer">` above both feeds.
+- Rebuilt **1. Launch Broadcasts** and **2. Curated Sessions** as compact collapsible editorial rows (`post-expand-trigger` / `chapter-expand-trigger` w/ `hidden="until-found"` + `beforematch` disclosure sync and bidirectional auto-expand `#announce-...` <-> `#session-...` links) paired with Sticky HUD quick-jump pills (`Broadcasts` / `Sessions`) and modernized Gates `6`, `7`, and `16`.
+
 ## [0.4.0] — 2026-12-01 (`TASK-003` — External Vision 2500 Homepage & Inaugural 2026 Spotlight)
 ### Added
 - Compiled external Vision 2500 Command Deck (`SPEC-004`, `PRD-002`): **Year Switcher (`All | 2026`)**, **Session Level Filter (`All | Keynote | L100–L500`, treating `L000` cleanly as level-free Keynotes)**, **Reading Density Mode (`Executive Skim <-> Architect Workbench`)**, **Featured Launch Broadcast Studio** (`LinkedIn / X / Deep Link`), **`1-Click Agent Context Capsule (.md)`** JSON-safe copy engine with accessible `role="status"` VoiceOver feedback, and data-backed **Architecture Explorer**.

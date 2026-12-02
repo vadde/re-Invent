@@ -887,82 +887,18 @@ def _render_copy_action(label: str, payload_id: str, css_class: str = "broadcast
     )
 
 
-def _render_sidebar_tree(announcements: list[dict], sessions: list[dict]) -> str:
-    """Render collapsible multi-year sidebar groups for Launch Broadcasts and Deep-Dive Sessions."""
-    parts: list[str] = [
-        f'<div class="nav-tree-section-title">📣 Launch Broadcasts (<span id="sidebar-launches-count">{len(announcements)}</span>)</div>'
-    ]
-    for ann in announcements:
-        fam_icon = FAMILIES.get(ann["family"], {}).get("icon", "📣")
-        lvl_compact = format_level_label(ann["level"], compact=True)
-        session_links = [
-            f'<a href="#{html.escape(sid)}" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">🔬 Explore {html.escape(lvl_compact)} Deep Dive</a>'
-            for sid in ann["linked_sessions"]
-        ]
-        parts.append(f'''
-        <div class="nav-tree-group" data-year="{html.escape(ann["year"])}" data-level="{html.escape(ann["level"])}" data-family="{html.escape(ann["family"])}" id="nav-group-{html.escape(ann["id"])}">
-          <div class="nav-tree-header" data-target="#{html.escape(ann["id"])}">
-            <div class="tree-title-group">
-              <span class="tree-chevron">▶</span>
-              <span class="tree-icon">{fam_icon}</span>
-              <span class="tree-title-text">{html.escape(ann["title"])}</span>
-            </div>
-            <span class="nav-pill">{html.escape(ann["year"])} · {html.escape(lvl_compact)}</span>
-          </div>
-          <div class="nav-tree-children">
-            <a href="#{html.escape(ann["id"])}" class="nav-tree-link">📣 View Launch Broadcast</a>
-            {''.join(session_links)}
-          </div>
-        </div>
-        ''')
-
-    parts.append(
-        f'<div class="nav-tree-section-title">☁️ Curated Sessions (<span id="sidebar-sessions-count">{len(sessions)}</span>)</div>'
-    )
-    if sessions:
-        for s in sessions:
-            fam_icon = FAMILIES.get(s["family"], {}).get("icon", "☁️")
-            mod_links = []
-            if s["overview_html"]:
-                mod_links.append(
-                    f'<a href="#{html.escape(s["id"])}" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">📖 Session Brief &amp; Architecture</a>'
-                )
-            for m in s["modules"]:
-                mod_links.append(f'<a href="#{html.escape(m["id"])}" class="nav-tree-link">{html.escape(m["title"])}</a>')
-            parts.append(f'''
-            <div class="nav-tree-group" data-year="{html.escape(s["year"])}" data-level="{html.escape(s["level"])}" data-family="{html.escape(s["family"])}" id="nav-group-{html.escape(s["id"])}">
-              <div class="nav-tree-header" data-target="#{html.escape(s["id"])}">
-                <div class="tree-title-group">
-                  <span class="tree-chevron">▶</span>
-                  <span class="tree-icon">{fam_icon}</span>
-                  <span class="tree-title-text">{html.escape(s["name"])}</span>
-                </div>
-                <span class="nav-pill">{html.escape(s["year"])} · {html.escape(s["level_compact"])}</span>
-              </div>
-              <div class="nav-tree-children">
-                {''.join(mod_links)}
-              </div>
-            </div>
-            ''')
-    else:
-        parts.append(
-            '<div style="padding:10px 12px;font-size:0.78rem;color:var(--text-dim);">No sessions published yet.</div>'
-        )
-    return "\n".join(parts)
-
-
 def _render_announcements_section(
     announcements: list[dict],
     session_by_id: dict[str, dict],
     copy_payloads: dict[str, str],
 ) -> str:
-    """Render Tier 1 Featured Launch Broadcast cards with 1-click Social & Agent Context Pack export."""
+    """Render Tier 1 Launch Broadcasts as collapsed editorial rows expanding inline."""
     if not announcements:
         return '''
         <section class="broadcast-studio-section" id="sec-announcements">
           <div class="section-hud-header">
-            <div class="section-hud-title"><span>📣</span><span>Featured Launch Broadcasts</span></div>
-            <span class="hero-tag">Executive Studio</span>
+            <div class="section-hud-title"><span>📣</span><span>1. Launch Broadcasts</span></div>
+            <span class="hero-tag">Signal Briefs</span>
           </div>
           <p class="hero-subdeck">Curated AWS re:Invent launch dispatches and Agent Context Capsules are publishing soon.</p>
         </section>'''
@@ -970,6 +906,7 @@ def _render_announcements_section(
     cards_html: list[str] = []
     for ann in announcements:
         ann_id = ann["id"]
+        panel_id = f"body-{ann_id}"
         fam_icon = FAMILIES.get(ann["family"], {}).get("icon", "☁️")
 
         li_key = f"payload-linkedin-{ann_id}"
@@ -992,12 +929,25 @@ def _render_announcements_section(
         )
 
         cta_links = []
+        quick_links = []
         for sid in ann["linked_sessions"]:
             target_s = session_by_id.get(sid)
             if target_s:
                 cta_links.append(
                     f'<a href="#{html.escape(sid)}" class="broadcast-cta">Explore {html.escape(target_s["level_compact"])} Architecture Deep Dive →</a>'
                 )
+                quick_links.append(
+                    f'<a href="#{html.escape(sid)}" class="launch-link-chip" title="Jump to paired deep dive">🔬 {html.escape(target_s["level_compact"])} Deep Dive →</a>'
+                )
+
+        quick_ctx_btn = ""
+        if ann["agent_context"]:
+            quick_ctx_btn = _render_copy_action(
+                "Agent (.md)",
+                ctx_key,
+                "broadcast-btn broadcast-btn-accent broadcast-btn-compact",
+                f"Copy AI Agent Context Markdown Pack for {ann['title']}",
+            )
 
         action_buttons = [
             _render_copy_action("Copy LinkedIn Post", li_key, "broadcast-btn", f"Copy LinkedIn post for {ann['title']}"),
@@ -1013,28 +963,45 @@ def _render_announcements_section(
 
         ann_lvl_lbl = format_level_label(ann["level"])
         cards_html.append(f'''
-        <article class="broadcast-card" id="{html.escape(ann_id)}" data-year="{html.escape(ann["year"])}" data-family="{html.escape(ann["family"])}" data-level="{html.escape(ann["level"])}" data-control-mode="{html.escape(ann["control_mode"])}">
-          <div class="broadcast-meta-row">
-            <span class="hero-tag">{html.escape(ann["impact"])}</span>
-            <span class="year-chip-tag">{html.escape(ann["year"])}</span>
-            <span class="nav-pill">{html.escape(ann["day"])}</span>
-            <span class="nav-pill">{html.escape(ann_lvl_lbl)}</span>
-            <span class="nav-pill">{fam_icon} {html.escape(ann["family"])}</span>
-            <span class="control-mode-pill">⚙️ {html.escape(ann["control_mode"])}</span>
-            <span class="read-time-pill">⏱️ {html.escape(ann["read_time"])}</span>
-          </div>
-          <h2 class="broadcast-title">{html.escape(ann["title"])}</h2>
-          <p class="broadcast-hook">{html.escape(ann["hook"])}</p>
-          <div class="metrics-strip">{metrics_html}</div>
-          <div class="broadcast-detail-drawer">
-            <ul class="broadcast-deltas">{deltas_html}</ul>
-            <div class="broadcast-services-row"><strong>Services &amp; Primitives:</strong> {html.escape(ann["services"])}</div>
-          </div>
-          <div class="broadcast-actions-row">
-            <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
-              {''.join(action_buttons)}
+        <article class="broadcast-card is-collapsed" id="{html.escape(ann_id)}" data-year="{html.escape(ann["year"])}" data-family="{html.escape(ann["family"])}" data-level="{html.escape(ann["level"])}" data-control-mode="{html.escape(ann["control_mode"])}">
+          <header class="post-row-header">
+            <button type="button" class="post-expand-trigger" aria-expanded="false" aria-controls="{html.escape(panel_id)}">
+              <div class="post-trigger-top">
+                <span class="chapter-chevron" aria-hidden="true">▶</span>
+                <div class="broadcast-meta-row">
+                  <span class="hero-tag">{html.escape(ann["impact"])}</span>
+                  <span class="year-chip-tag">{html.escape(ann["year"])}</span>
+                  <span class="nav-pill">{html.escape(ann["day"])}</span>
+                  <span class="nav-pill">{html.escape(ann_lvl_lbl)}</span>
+                  <span class="nav-pill">{fam_icon} {html.escape(ann["family"])}</span>
+                  <span class="control-mode-pill">⚙️ {html.escape(ann["control_mode"])}</span>
+                  <span class="read-time-pill">⏱️ {html.escape(ann["read_time"])}</span>
+                </div>
+                <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Expand</span>
+              </div>
+              <div class="post-trigger-copy">
+                <h2 class="broadcast-title">{html.escape(ann["title"])}</h2>
+                <p class="post-teaser">{html.escape(ann["hook"])}</p>
+              </div>
+            </button>
+            <div class="post-row-quick-actions" aria-label="Broadcast quick actions">
+              {''.join(quick_links)}
+              {quick_ctx_btn}
             </div>
-            {''.join(cta_links)}
+          </header>
+          <div class="post-collapse-panel broadcast-expand-body" id="{html.escape(panel_id)}">
+            <p class="broadcast-hook">{html.escape(ann["hook"])}</p>
+            <div class="metrics-strip">{metrics_html}</div>
+            <div class="broadcast-detail-drawer">
+              <ul class="broadcast-deltas">{deltas_html}</ul>
+              <div class="broadcast-services-row"><strong>Services &amp; Primitives:</strong> {html.escape(ann["services"])}</div>
+            </div>
+            <div class="broadcast-actions-row">
+              <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
+                {''.join(action_buttons)}
+              </div>
+              {''.join(cta_links)}
+            </div>
           </div>
         </article>''')
 
@@ -1043,9 +1010,9 @@ def _render_announcements_section(
       <div class="section-hud-header">
         <div class="section-hud-title">
           <span>📣</span>
-          <span>Featured Launch Broadcasts &amp; AI-Agent Context Studio</span>
+          <span>1. Launch Broadcasts</span>
         </div>
-        <span class="hero-tag">Signal Briefs · 1-Click Export</span>
+        <span class="hero-tag" id="broadcasts-count-tag">{len(announcements)} {"Brief" if len(announcements) == 1 else "Briefs"} · Click Title to Expand</span>
       </div>
       <div class="broadcast-studio-grid">
         {''.join(cards_html)}
@@ -1123,6 +1090,11 @@ def _render_sessions_section(
             if s["tldr"]
             else ""
         )
+        row_teaser = (
+            f'<p class="post-teaser session-row-teaser">{html.escape(s["tldr"])}</p>'
+            if s["tldr"]
+            else ""
+        )
 
         overview_block = ""
         if s["overview_html"]:
@@ -1133,23 +1105,43 @@ def _render_sessions_section(
                 f'<div class="theory-body-wrapper">{s["overview_html"]}</div></details>'
             )
 
+        panel_id = f"body-{s['id']}"
+        quick_ctx_btn = ""
+        if s["agent_context"]:
+            s_quick_ctx_key = f"payload-session-context-{s['id']}"
+            quick_ctx_btn = _render_copy_action(
+                "Agent (.md)",
+                s_quick_ctx_key,
+                "broadcast-btn broadcast-btn-accent broadcast-btn-compact",
+                f"Copy AI Agent Context Pack for {s['name']}",
+            )
+
         content_parts.append(f'''
         <section class="pattern-chapter is-collapsed" id="{html.escape(s["id"])}" data-year="{html.escape(s["year"])}" data-family="{html.escape(s["family"])}" data-level="{html.escape(s["level"])}" data-control-mode="{html.escape(s["control_mode"])}">
-          <div class="chapter-header-bar" data-target="#{html.escape(s["id"])}">
-            <div class="chapter-header-left">
-              <span class="chapter-chevron">▶</span>
-              <span class="tree-icon" style="font-size:1.3rem;">{fam_icon}</span>
-              <h2 class="chapter-title">{html.escape(s["name"])}</h2>
+          <header class="chapter-header-bar post-row-header">
+            <button type="button" class="chapter-expand-trigger post-expand-trigger" aria-expanded="false" aria-controls="{html.escape(panel_id)}">
+              <div class="post-trigger-top">
+                <span class="chapter-chevron" aria-hidden="true">▶</span>
+                <div class="chapter-meta-badges">
+                  <span class="year-chip-tag">{html.escape(s["year"])}</span>
+                  <span class="nav-pill">{html.escape(s["day"])}</span>
+                  <span class="nav-pill">{html.escape(s["level_label"])}</span>
+                  <span class="hero-tag">{fam_icon} {html.escape(s["family"])}</span>
+                  <span class="control-mode-pill">⚙️ {html.escape(s["control_mode"])}</span>
+                </div>
+                <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Expand</span>
+              </div>
+              <div class="post-trigger-copy">
+                <h2 class="chapter-title">{html.escape(s["name"])}</h2>
+                {row_teaser}
+              </div>
+            </button>
+            <div class="chapter-header-right post-row-quick-actions" aria-label="Session quick actions">
+              {''.join(launch_chips)}
+              {quick_ctx_btn}
             </div>
-            <div class="chapter-header-right">
-              <span class="year-chip-tag">{html.escape(s["year"])}</span>
-              <span class="nav-pill">{html.escape(s["day"])}</span>
-              <span class="hero-tag">{html.escape(s["family"])}</span>
-              <span class="nav-pill">{html.escape(s["level_label"])}</span>
-              <button type="button" class="chapter-toggle-btn">Expand</button>
-            </div>
-          </div>
-          <div class="chapter-content-body">
+          </header>
+          <div class="chapter-content-body post-collapse-panel" id="{html.escape(panel_id)}">
             <div class="session-workbench-subbar">
               <div class="session-subbar-chips">
                 <span class="control-mode-pill">⚙️ {html.escape(s["control_mode"])}</span>
@@ -1212,11 +1204,11 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
         if fam in family_counts:
             family_counts[fam] += 1
 
-    family_chips_sidebar_html = "".join(
+    family_chips_hero_html = "".join(
         f'''
-        <button type="button" class="family-chip" data-family-target="{fam}">
-          <span class="family-chip-name">{fdata["icon"]} {fam}</span>
-          <span class="family-count-badge" data-family-count="{fam}">{family_counts.get(fam, 0)}</span>
+        <button type="button" class="family-chip hero-family-pill" data-family-target="{html.escape(fam)}" aria-pressed="false">
+          <span class="family-chip-name">{fdata["icon"]} {html.escape(fam)}</span>
+          <span class="family-count-badge" data-family-count="{html.escape(fam)}">{family_counts.get(fam, 0)}</span>
         </button>'''
         for fam, fdata in FAMILIES.items()
     )
@@ -1246,7 +1238,6 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
     ann_by_id = {a["id"]: a for a in announcements}
     copy_payloads: dict[str, str] = {}
 
-    sidebar_tree_html = _render_sidebar_tree(announcements, sessions)
     announcements_section_html = _render_announcements_section(announcements, session_by_id, copy_payloads)
     all_chapters_html = _render_sessions_section(sessions, ann_by_id, copy_payloads)
 
@@ -1312,13 +1303,6 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
 
   <header class="header-glass">
     <div class="header-left-cluster">
-      <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open Navigation">☰</button>
-      <button type="button" class="sidebar-dock-toggle" id="sidebar-dock-toggle" aria-label="Toggle Navigation Sidebar" title="Toggle Sidebar (⌘B / [)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="9" y1="3" x2="9" y2="21"></line>
-        </svg>
-      </button>
       <a href="#sec-hero" class="brand-badge">
         <div class="brand-logo-icon">☁️</div>
         <div class="brand-text-group">
@@ -1326,6 +1310,16 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
           <span class="brand-subtitle">Cloud &amp; Agentic Architecture Deck</span>
         </div>
       </a>
+      <nav class="hud-jump-nav" id="hud-jump-nav" aria-label="Feed Quick Jump">
+        <a href="#sec-announcements" class="hud-jump-pill" id="hud-jump-broadcasts">
+          <span>📣 Broadcasts</span>
+          <span class="hud-count-badge" id="hud-broadcasts-count">{len(announcements)}</span>
+        </a>
+        <a href="#all-pattern-chapters" class="hud-jump-pill" id="hud-jump-sessions">
+          <span>🏛️ Sessions</span>
+          <span class="hud-count-badge" id="hud-sessions-count">{len(sessions)}</span>
+        </a>
+      </nav>
     </div>
 
     <div class="header-telemetry-cluster" id="header-telemetry">
@@ -1349,7 +1343,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
 
     <div class="header-controls-cluster">
       <button type="button" class="hud-search-btn" id="hud-search-trigger" title="Global Fuzzy Search (⌘K)">
-        <span>Search launches &amp; sessions...</span>
+        <span>Search...</span>
         <span class="kbd-shortcut">⌘K</span>
       </button>
 
@@ -1378,67 +1372,22 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
   </header>
 
   <div class="layout-container">
-    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" aria-hidden="true"></div>
-    <button type="button" class="floating-sidebar-toggle" id="floating-sidebar-toggle" aria-label="Open Navigation Sidebar" title="Open Sidebar (⌘B / [)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-        <line x1="9" y1="3" x2="9" y2="21"></line>
-        <path d="m13 15 3-3-3-3"></path>
-      </svg>
-    </button>
     <button type="button" class="floating-back-to-top" id="floating-back-to-top" aria-label="Back to top" title="Back to Top (Home)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m18 15-6-6-6 6"></path>
       </svg>
     </button>
 
-    <aside class="sidebar" id="main-sidebar">
-      <div class="sidebar-search-row">
-        <div class="sidebar-search-box">
-          <span class="sidebar-search-icon">🔍</span>
-          <input type="text" class="sidebar-search-input" id="sidebar-filter-input" placeholder="Filter launches &amp; sessions...">
-        </div>
-        <button type="button" class="sidebar-collapse-pill sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation sidebar" title="Collapse sidebar (⌘B / [)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="9" y1="3" x2="9" y2="21"></line>
-            <path d="m14 9-3 3 3 3"></path>
-          </svg>
-        </button>
-      </div>
-
-      <div class="tree-controls-bar">
-        <button type="button" class="mini-tool-btn" id="sidebar-expand-all">⊞ Expand All</button>
-        <button type="button" class="mini-tool-btn" id="sidebar-collapse-all">⊟ Collapse All</button>
-      </div>
-
-      <div class="family-filter-container">
-        <div class="family-filter-header">
-          <span>7 Architecture Families</span>
-          <button type="button" id="clear-family-filter" style="background:none;border:none;color:var(--accent-cyan);cursor:pointer;font-size:0.7rem;">Reset</button>
-        </div>
-        <div class="family-filter-chips">
-{family_chips_sidebar_html}
-        </div>
-      </div>
-
-      <nav id="sidebar-tree">
-{sidebar_tree_html}
-      </nav>
-    </aside>
-
-    <div class="sidebar-resizer" id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize navigation sidebar" title="Drag to adjust sidebar width (Double-click to reset)"></div>
-
     <main class="content-area">
       <div class="stage-wrapper">
         <section class="command-deck-hero" id="sec-hero">
           <div class="hero-eyebrow-cluster">
             <span class="hero-tag">AWS RE:INVENT INTELLIGENCE DECK</span>
-            <span class="nav-pill">Keynotes · L100–L500 Deep Dives · Agent Context Packs</span>
+            <span class="nav-pill">Launch Broadcasts · Keynotes &amp; L100–L500 Deep Dives · Agent Context Packs</span>
           </div>
           <h1 class="hero-headline">The AWS re:Invent Architecture Deck</h1>
           <p class="hero-subdeck">
-            Production cloud shifts, empirical system bounds, and On-the-Loop AI blueprints extracted from AWS re:Invent sessions — engineered for rapid executive skimming, deep engineering dives, and 1-click AI-agent ingestion.
+            Production cloud shifts, empirical system bounds, and On-the-Loop AI blueprints extracted from AWS re:Invent sessions — browse Broadcasts and Session Deep Dives as a clean feed or copy 1-click Agent Context Packs.
           </p>
 
           <div class="deck-toolbar-cluster">
@@ -1452,7 +1401,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
               <span class="toolbar-cluster-label">Session Level</span>
               <div class="level-toolbar" id="level-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Session Level Filter">
                 <button type="button" class="level-pill-btn" data-level-target="all" aria-pressed="true">All Levels</button>
-                <button type="button" class="level-pill-btn" data-level-target="L000" aria-pressed="false" title="Keynotes & Vision (No Level)">Keynote</button>
+                <button type="button" class="level-pill-btn" data-level-target="L000" aria-pressed="false" title="Keynotes &amp; Vision (No Level)">Keynote</button>
                 <button type="button" class="level-pill-btn" data-level-target="L100" aria-pressed="false">L100</button>
                 <button type="button" class="level-pill-btn" data-level-target="L200" aria-pressed="false">L200</button>
                 <button type="button" class="level-pill-btn" data-level-target="L300" aria-pressed="false">L300</button>
@@ -1467,201 +1416,210 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
                 <button type="button" class="density-pill-btn" data-density-target="skim" aria-pressed="false">⚡ Executive Skim</button>
               </div>
             </div>
-          </div>
-
-          <div class="three-pillars-grid">
-            <div class="pillar-card">
-              <span class="pillar-badge">Tier 1 · Signal Lures</span>
-              <h3 class="pillar-title">Launch Broadcasts</h3>
-              <p class="pillar-desc">Contrarian &lt;15s hooks, quantified org shifts, and share-ready LinkedIn/X posts anchored directly to deep technical sessions.</p>
-            </div>
-            <div class="pillar-card">
-              <span class="pillar-badge">Tier 2 · Technical Proof</span>
-              <h3 class="pillar-title">Keynotes &amp; L100–L500</h3>
-              <p class="pillar-desc">Control-plane Mermaid architectures, empirical scaling floors, systemic tension tables, and typed Python baseline contracts.</p>
-            </div>
-            <div class="pillar-card">
-              <span class="pillar-badge">Tier 3 · GenAI Velocity</span>
-              <h3 class="pillar-title">Agent Context Packs</h3>
-              <p class="pillar-desc">Clean Markdown system invariants, trust boundaries, and anti-patterns exported in one click for coding agents and LLM workflows.</p>
-            </div>
-          </div>
-        </section>
-
-{announcements_section_html}
-
-        <div class="reading-controls-bar">
-          <div class="mode-toggles-cluster">
-            <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all sessions">⊞ Expand All</button>
-            <button type="button" class="mode-btn active" id="btn-focus-mode" title="Focus mode: Only expand one session at a time">🎯 Focus Mode</button>
-            <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all sessions">⊟ Collapse All</button>
-          </div>
-          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim);">
-            Click session headers to inspect diagrams, bounds &amp; code
-          </div>
-        </div>
-
-        <section class="sift-interactive-panel" id="sec-sift">
-          <div class="section-hud-header">
-            <div class="section-hud-title">
-              <span>⚡</span>
-              <span>Architecture &amp; Session Explorer</span>
-            </div>
-            <span class="hero-tag">Catalog Navigator</span>
-          </div>
-          <p style="font-size:0.92rem;color:var(--text-muted);">
-            Filter curated AWS re:Invent broadcasts and session workbenches by cloud family, depth level, or agentic control mode.
-          </p>
-
-          <div class="sift-simulator-box">
-            <div class="sift-input-group">
-              <label class="sift-input-label" for="sift-input-type">1. Architecture Family</label>
-              <select class="sift-select" id="sift-input-type">
-                <option value="all">All 7 Cloud Families</option>
-                {family_options_html}
-              </select>
-            </div>
-
-            <div class="sift-input-group">
-              <label class="sift-input-label" for="sift-target-goal">2. Control &amp; Governance Mode</label>
-              <select class="sift-select" id="sift-target-goal">
-                <option value="all">All Governance Modes</option>
-                {control_options_html}
-              </select>
-            </div>
-
-            <div class="sift-input-group">
-              <label class="sift-input-label" for="sift-constraint-n">3. Session Level</label>
-              <select class="sift-select" id="sift-constraint-n">
-                <option value="all">All Levels (Keynotes + L100–L500)</option>
-                <option value="L000">Keynotes / General (No AWS Level · L000)</option>
-                <option value="L100">L100 (Foundational Concepts)</option>
-                <option value="L200">L200 (Applied Solution Pattern)</option>
-                <option value="L300">L300 (Advanced Production Architecture)</option>
-                <option value="L400">L400 (Deep Internals &amp; Tail Bounds)</option>
-                <option value="L500">L500 (Master Class &amp; Distinguished Systems)</option>
-              </select>
+            <div class="toolbar-cluster-block toolbar-cluster-full">
+              <span class="toolbar-cluster-label">Architecture Family</span>
+              <div class="family-filter-chips hero-family-toolbar" id="hero-family-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Architecture Family Filter">
+                <button type="button" class="family-chip hero-family-pill active" id="clear-family-filter" data-family-target="all" aria-pressed="true">All Families</button>
+{family_chips_hero_html}
+              </div>
             </div>
           </div>
 
-          <div class="sift-output-deck" id="sift-recommendation-card">
-            <div class="sift-output-header">
-              <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Artifact</span>
-              <span class="nav-pill" id="sift-family-pill">{default_rec["familyIcon"]} {html.escape(default_rec["family"])}</span>
-            </div>
-            <div class="sift-matched-pattern" id="sift-matched-name">{html.escape(default_rec["title"])}</div>
-            <div class="sift-mantra-box" id="sift-mantra-text">{html.escape(default_rec["summary"])}</div>
-            <div class="sift-action-footer">
-              <div class="sift-metrics-row" id="sift-metrics-row"></div>
-              <a href="#{html.escape(default_rec["id"])}" class="broadcast-cta" id="sift-action-link">Open Curated Architecture →</a>
-            </div>
-          </div>
-        </section>
+          <details class="overview-drawer" id="sec-overview-drawer">
+            <summary class="overview-drawer-summary">
+              <span class="overview-summary-left">
+                <span>🗺️</span>
+                <span>Architecture Overview, Filter Explorer, 7 Families &amp; Level Guide</span>
+              </span>
+              <span class="chapter-toggle-btn overview-summary-pill">Toggle Reference</span>
+            </summary>
+            <div class="overview-drawer-body">
+              <section class="sift-interactive-panel" id="sec-sift">
+                <div class="section-hud-header">
+                  <div class="section-hud-title">
+                    <span>⚡</span>
+                    <span>Architecture &amp; Session Explorer</span>
+                  </div>
+                  <span class="hero-tag">Catalog Navigator</span>
+                </div>
+                <p style="font-size:0.92rem;color:var(--text-muted);">
+                  Filter curated AWS re:Invent broadcasts and session workbenches by cloud family, depth level, or agentic control mode.
+                </p>
 
-        <section class="sift-interactive-panel" id="sec-families">
-          <div class="section-hud-header">
-            <div class="section-hud-title">
-              <span>🧭</span>
-              <span>The 7 AWS re:Invent Architecture Families</span>
-            </div>
-            <span class="hero-tag">Domain Matrix · Click to Filter</span>
-          </div>
-          <p style="font-size:0.92rem;color:var(--text-muted);">
-            <em>Click any architecture domain to filter matching talks and broadcasts across conference years.</em>
-          </p>
-          <div class="families-radar-grid">
+                <div class="sift-simulator-box">
+                  <div class="sift-input-group">
+                    <label class="sift-input-label" for="sift-input-type">1. Architecture Family</label>
+                    <select class="sift-select" id="sift-input-type">
+                      <option value="all">All 7 Cloud Families</option>
+                      {family_options_html}
+                    </select>
+                  </div>
+
+                  <div class="sift-input-group">
+                    <label class="sift-input-label" for="sift-target-goal">2. Control &amp; Governance Mode</label>
+                    <select class="sift-select" id="sift-target-goal">
+                      <option value="all">All Governance Modes</option>
+                      {control_options_html}
+                    </select>
+                  </div>
+
+                  <div class="sift-input-group">
+                    <label class="sift-input-label" for="sift-constraint-n">3. Session Level</label>
+                    <select class="sift-select" id="sift-constraint-n">
+                      <option value="all">All Levels (Keynotes + L100–L500)</option>
+                      <option value="L000">Keynotes / General (No AWS Level · L000)</option>
+                      <option value="L100">L100 (Foundational Concepts)</option>
+                      <option value="L200">L200 (Applied Solution Pattern)</option>
+                      <option value="L300">L300 (Advanced Production Architecture)</option>
+                      <option value="L400">L400 (Deep Internals &amp; Tail Bounds)</option>
+                      <option value="L500">L500 (Master Class &amp; Distinguished Systems)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="sift-output-deck" id="sift-recommendation-card">
+                  <div class="sift-output-header">
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Artifact</span>
+                    <span class="nav-pill" id="sift-family-pill">{default_rec["familyIcon"]} {html.escape(default_rec["family"])}</span>
+                  </div>
+                  <div class="sift-matched-pattern" id="sift-matched-name">{html.escape(default_rec["title"])}</div>
+                  <div class="sift-mantra-box" id="sift-mantra-text">{html.escape(default_rec["summary"])}</div>
+                  <div class="sift-action-footer">
+                    <div class="sift-metrics-row" id="sift-metrics-row"></div>
+                    <a href="#{html.escape(default_rec["id"])}" class="broadcast-cta" id="sift-action-link">Open Curated Architecture →</a>
+                  </div>
+                </div>
+              </section>
+
+              <section class="sift-interactive-panel" id="sec-families">
+                <div class="section-hud-header">
+                  <div class="section-hud-title">
+                    <span>🧭</span>
+                    <span>The 7 AWS re:Invent Architecture Families</span>
+                  </div>
+                  <span class="hero-tag">Domain Matrix · Click to Filter</span>
+                </div>
+                <p style="font-size:0.92rem;color:var(--text-muted);">
+                  <em>Click any architecture domain to filter matching talks and broadcasts across conference years.</em>
+                </p>
+                <div class="families-radar-grid">
 {family_radar_grid_html}
-          </div>
-        </section>
+                </div>
+              </section>
 
-        <section class="canvas-container" id="sec-flowchart">
-          <div class="canvas-header-bar">
-            <span class="canvas-type-tag">🗺️ Agentic Production Control Plane — 2026 Architecture Synthesis</span>
-            <div class="canvas-controls-group">
-              <button type="button" class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
-              <span class="zoom-level-badge">100%</span>
-              <button type="button" class="canvas-tool-btn zoom-in-btn" title="Zoom In">+</button>
-              <button type="button" class="canvas-tool-btn zoom-reset-btn" title="Reset Zoom">⟲</button>
-              <button type="button" class="canvas-tool-btn fullscreen-btn" title="View Fullscreen Theater">⛶</button>
-            </div>
-          </div>
-          <div class="canvas-viewport">
-            <div class="canvas-content-surface">
-              <pre class="mermaid" id="mermaid-diagram-master-flowchart">
+              <section class="canvas-container" id="sec-flowchart">
+                <div class="canvas-header-bar">
+                  <span class="canvas-type-tag">🗺️ Agentic Production Control Plane — 2026 Architecture Synthesis</span>
+                  <div class="canvas-controls-group">
+                    <button type="button" class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
+                    <span class="zoom-level-badge">100%</span>
+                    <button type="button" class="canvas-tool-btn zoom-in-btn" title="Zoom In">+</button>
+                    <button type="button" class="canvas-tool-btn zoom-reset-btn" title="Reset Zoom">⟲</button>
+                    <button type="button" class="canvas-tool-btn fullscreen-btn" title="View Fullscreen Theater">⛶</button>
+                  </div>
+                </div>
+                <div class="canvas-viewport">
+                  <div class="canvas-content-surface">
+                    <pre class="mermaid" id="mermaid-diagram-master-flowchart">
 flowchart LR
     OWNER["👤 Named Owner &amp; Written Context\nSOX-Style Accountability + Markdown Layer"] --> SHADOW["🧪 Shadow Mode A/B\nRead-Only Parallel vs Humans + QA Audit"]
     SHADOW --> GATE["🛡️ External On-the-Loop Gate\nHard Policy Caps (≤ Limit) + Test Gates"]
     GATE --> SCALE["📦 ~40-Eng On-Call &amp; Convergence\n1-in-40 Floor + Platform Consolidation"]
-              </pre>
+                    </pre>
+                  </div>
+                </div>
+                <div class="canvas-caption">External AWS re:Invent 2026 operational control plane: accountability, shadow validation, and hard off-model gates</div>
+              </section>
+
+              <section class="sift-interactive-panel" id="sec-triage">
+                <div class="section-hud-header">
+                  <div class="section-hud-title">
+                    <span>⚡</span>
+                    <span>Practitioner Session Depth Guide (Keynotes &amp; L100–L500)</span>
+                  </div>
+                  <span class="hero-tag">Reader Navigation</span>
+                </div>
+
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Level</th>
+                        <th>Audience &amp; Depth</th>
+                        <th>What You Get in Each Workbench</th>
+                        <th>Best Reading Mode</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>Keynote (L000)</code></td>
+                        <td>Level-Free Keynotes &amp; Vision</td>
+                        <td>General keynote launches &amp; directional industry bets without an AWS L100–L500 track</td>
+                        <td>Executive Skim</td>
+                      </tr>
+                      <tr>
+                        <td><code>L100</code></td>
+                        <td>Foundational Overview</td>
+                        <td>Core mental models, new service introductions &amp; executive TL;DRs</td>
+                        <td>Executive Skim</td>
+                      </tr>
+                      <tr>
+                        <td><code>L200</code></td>
+                        <td>Applied Solutions</td>
+                        <td>Service fit trade-offs, integration topologies &amp; reference architectures</td>
+                        <td>Skim + Diagrams</td>
+                      </tr>
+                      <tr>
+                        <td><code>L300</code></td>
+                        <td><span class="badge-kill-mode">⚡ PRODUCTION DESIGN</span></td>
+                        <td>Control planes, IAM/governance bounds, org scaling floors &amp; typed contracts</td>
+                        <td>Architect Workbench</td>
+                      </tr>
+                      <tr>
+                        <td><code>L400</code></td>
+                        <td><span class="badge-kill-mode">🚀 DEEP INTERNALS</span></td>
+                        <td>Runtime internals, tail-latency budgets, failure modes &amp; Agent Context Packs</td>
+                        <td>Architect + Context Export</td>
+                      </tr>
+                      <tr>
+                        <td><code>L500</code></td>
+                        <td><span class="badge-kill-mode">🔬 MASTER CLASS</span></td>
+                        <td>Distinguished engineer protocol traces, silicon physics &amp; extreme-scale tradeoffs</td>
+                        <td>Architect + Context Export</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             </div>
-          </div>
-          <div class="canvas-caption">External AWS re:Invent 2026 operational control plane: accountability, shadow validation, and hard off-model gates</div>
+          </details>
         </section>
 
-        <section class="sift-interactive-panel" id="sec-triage">
+        <div class="reading-controls-bar" aria-label="Editorial feed expansion controls">
+          <div class="mode-toggles-cluster">
+            <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all broadcasts and sessions">⊞ Expand All</button>
+            <button type="button" class="mode-btn active" id="btn-focus-mode" title="Focus mode: Only expand one post at a time">🎯 Focus Mode</button>
+            <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all broadcasts and sessions">⊟ Collapse All</button>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim);">
+            Click any post headline to expand inline or follow cross-links directly
+          </div>
+        </div>
+
+{announcements_section_html}
+
+        <section class="sessions-feed-section" id="all-pattern-chapters">
           <div class="section-hud-header">
             <div class="section-hud-title">
-              <span>⚡</span>
-              <span>Practitioner Session Depth Guide (Keynotes &amp; L100–L500)</span>
+              <span>🏛️</span>
+              <span>2. Curated Sessions</span>
             </div>
-            <span class="hero-tag">Reader Navigation</span>
+            <span class="hero-tag" id="sessions-count-tag">{len(sessions)} {"Workbench" if len(sessions) == 1 else "Workbenches"} · Deep-Dive Proof</span>
           </div>
-
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Level</th>
-                  <th>Audience &amp; Depth</th>
-                  <th>What You Get in Each Workbench</th>
-                  <th>Best Reading Mode</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>Keynote (L000)</code></td>
-                  <td>Level-Free Keynotes &amp; Vision</td>
-                  <td>General keynote launches &amp; directional industry bets without an AWS L100–L500 track</td>
-                  <td>Executive Skim</td>
-                </tr>
-                <tr>
-                  <td><code>L100</code></td>
-                  <td>Foundational Overview</td>
-                  <td>Core mental models, new service introductions &amp; executive TL;DRs</td>
-                  <td>Executive Skim</td>
-                </tr>
-                <tr>
-                  <td><code>L200</code></td>
-                  <td>Applied Solutions</td>
-                  <td>Service fit trade-offs, integration topologies &amp; reference architectures</td>
-                  <td>Skim + Diagrams</td>
-                </tr>
-                <tr>
-                  <td><code>L300</code></td>
-                  <td><span class="badge-kill-mode">⚡ PRODUCTION DESIGN</span></td>
-                  <td>Control planes, IAM/governance bounds, org scaling floors &amp; typed contracts</td>
-                  <td>Architect Workbench</td>
-                </tr>
-                <tr>
-                  <td><code>L400</code></td>
-                  <td><span class="badge-kill-mode">🚀 DEEP INTERNALS</span></td>
-                  <td>Runtime internals, tail-latency budgets, failure modes &amp; Agent Context Packs</td>
-                  <td>Architect + Context Export</td>
-                </tr>
-                <tr>
-                  <td><code>L500</code></td>
-                  <td><span class="badge-kill-mode">🔬 MASTER CLASS</span></td>
-                  <td>Distinguished engineer protocol traces, silicon physics &amp; extreme-scale tradeoffs</td>
-                  <td>Architect + Context Export</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="sessions-feed-list">
+{all_chapters_html}
           </div>
         </section>
-
-        <div id="all-pattern-chapters">
-{all_chapters_html}
-        </div>
       </div>
     </main>
   </div>

@@ -100,13 +100,12 @@ def simulate_viewport_step_engine() -> bool:
     """Verify multi-viewport mathematical step synthesis invariants."""
     base_stage_width = 1040
 
-    def compute_steps(w: int, collapsed: bool):
+    def compute_steps(w: int):
         if w <= 768:
             return 100, [100], True
 
-        sidebar_width = 0 if collapsed else 330
-        gutters = 120 if collapsed else 96
-        avail_width = max(base_stage_width, w - sidebar_width - gutters)
+        gutters = 120
+        avail_width = max(base_stage_width, w - gutters)
         raw_zoom = min(2.0, max(1.0, avail_width / base_stage_width))
         fit_pct = round(raw_zoom * 100)
 
@@ -124,16 +123,16 @@ def simulate_viewport_step_engine() -> bool:
         return fit_pct, steps, False
 
     test_matrix = [
-        ("4K / Ultrawide (2560px)", 2560, True, 200, 5),
-        ("1080p Desktop (1920px)", 1920, True, 173, 4),
-        ('MacBook Pro 16" (1728px)', 1728, True, 155, 3),
-        ('MacBook 14" (1440px)', 1440, True, 127, 2),
-        ("Mobile Phone (390px)", 390, True, 100, 1),
+        ("4K / Ultrawide (2560px)", 2560, 200, 5),
+        ("1080p Desktop (1920px)", 1920, 173, 4),
+        ('MacBook Pro 16" (1728px)', 1728, 155, 3),
+        ('MacBook 14" (1440px)', 1440, 127, 2),
+        ("Mobile Phone (390px)", 390, 100, 1),
     ]
 
-    print("   → Auditing Dynamic Step Synthesis Across Device Viewports:")
-    for name, width, collapsed, expected_fit, expected_steps_count in test_matrix:
-        fit_pct, steps, is_mobile = compute_steps(width, collapsed)
+    print("   → Auditing Single-Stage Dynamic Step Synthesis Across Viewports:")
+    for name, width, expected_fit, expected_steps_count in test_matrix:
+        fit_pct, steps, is_mobile = compute_steps(width)
         if is_mobile:
             assert fit_pct == 100 and steps == [100], f"Failed mobile lock on {name}"
             print(f"      • {name:<26}: {GREEN}Locked at 100% (Mobile Safeguard Verified){NC}")
