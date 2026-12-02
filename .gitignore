@@ -33,6 +33,7 @@ Screen Shot*
 **/slides-raw/
 **/recordings/
 _internal/
+*highlights*.md
 
 # --- Secrets, Credentials & Cloud Material (NEVER COMMIT) ---
 .env

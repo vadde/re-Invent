@@ -5,6 +5,13 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 
 ---
 
+## [0.8.0] — 2026-12-02 (`TASK-007` — SNR315 *Modernizing Systems for AI, with AI* & Modular Short Micro-Prompts)
+### Added
+- Curated second `2026` Broadcast & Workbench pair (`#announce-2026-modernizing-for-ai-with-ai` <-> `#session-2026-modernizing-systems-for-ai`, `level: L300` pill, `PRD-006`, `SPEC-008`) grounded strictly in Sree Ratnasinghe & Matthias Patzak's SNR315 session (`Vault Six Keys`, `4`-Zone Modernization Triage `quadrantChart`, Cyber Monday `10d -> 1d` Agent Storming + `2`-Filter & Reversibility matrices, Monolith MCP vs. `3`-Domain Gateway `flowchart LR`, `6` Agent-Readiness Pillars vs. Legacy Gaps, `3×3` Context Engineering Map, BCG `~30% -> 85%` `xychart-beta`, ADP `90%+ / 80%` & `300+` Zone A DC exit, Airline `500` tests `3 mo -> 42 min`, Southwest `-3 yrs`, German Bank `12,000 req / 6 mo`, UK Bank `£81M`), plus modular deep dive (`deep_dive_operating_model_and_decisions.md`) and tested Python validator (`modernization_triage_and_gate.py`).
+### Changed
+- Replaced the oversized Session Extractor monolith in [`SESSION-EXTRACTOR-V2.md`](../.agents/skills/reinvent-content-curator/SESSION-EXTRACTOR-V2.md) with compact `<= 540`-char sequential micro-prompts (`Part 1–3`) + tightened Surgical Probe (`418` chars) to prevent query-length errors inside session chat assistants.
+- Hardened `.gitignore`, `scripts/build-docs.py`, and `scripts/audit_year_clustering.py` to ignore `*highlights*.md` (covering plural `sessions_highlights.md` alongside `session_highlights.md`).
+
 ## [0.7.0] — 2026-12-02 (`TASK-006` — Visual-First Content Strategy, Route Permanence & Flagship Posts Overhaul)
 ### Added
 - Upgraded reusable `.agents/skills/reinvent-content-curator/SKILL.md` (`v2.0`) and committed [`SESSION-EXTRACTOR-V2.md`](../.agents/skills/reinvent-content-curator/SESSION-EXTRACTOR-V2.md) codifying the **5-Beat Visual Essay Arc**, Diagram Selector Cookbook (`mermaid@10.9.1` + `KaTeX`), Master V2 Session Assistant Extractor Prompt, and surgical Gap-Query protocol (`PRD-005`, `SPEC-007`).

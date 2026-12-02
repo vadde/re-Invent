@@ -745,7 +745,7 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
         reverse=True,
     )
     ignored_dirs = {"announcements", "_internal"}
-    ignored_md_names = {"session_highlights.md", "raw_notes.md", "scratch.md"}
+    ignored_md_names = {"session_highlights.md", "sessions_highlights.md", "raw_notes.md", "scratch.md"}
 
     sessions = []
     topics_index = []
@@ -758,7 +758,9 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
         for sdir in session_dirs:
             md_files = sorted([
                 f for f in sdir.rglob("*.md")
-                if "_internal" not in f.parts and f.name.lower() not in ignored_md_names
+                if "_internal" not in f.parts
+                and f.name.lower() not in ignored_md_names
+                and "highlights" not in f.name.lower()
             ])
             py_files = sorted([f for f in sdir.rglob("*.py") if "_internal" not in f.parts and "__pycache__" not in f.parts])
             if not md_files and not py_files:

@@ -5,81 +5,59 @@
 
 ---
 
-## 1. Master V2 Generic Extractor Prompt (Run Once Per New Session)
+## 1. Modular Micro-Prompt Relay (`<= 700` Chars Each — Assistant-Safe)
 
-Copy and paste this complete prompt into any AWS re:Invent Session Assistant before authoring begins:
+Per-session chat assistants enforce a strict query-length cap (`"Your query exceeds the maximum length"` on multi-kilobyte prompts). Never paste a monolithic extractor. Run these **three short micro-prompts sequentially** (`each <= 690 chars`) against any new session:
 
-```markdown
-Act as an Executive Technology Strategist, Principal Enterprise Architect, and Master Visual Storyteller analyzing this AWS re:Invent session. Your mission is to extract maximum empirical truth, logical mechanics, verbatim human stories, and diagram-ready structures — avoiding corporate filler or generic consulting platitudes.
+### Micro-Prompt `1/3` — Speakers, Frameworks, Zones & AWS Toolchain (`~620` chars)
+```text
+Use ONLY exact <SESSION_TITLE> transcript/slides. Where silent, write [Not stated]. Quote exact terms.
 
-Execute your internal 7-step cognitive pipeline silently before writing:
-1. Context & Intent Detection (Meta-Routing): Identify the talk's true center of gravity (Operating Models, Architecture, Data Foundation, FinOps/ROI, Security, Modernization).
-2. Self-Ask & Decomposition: What legacy heuristic fails? What exact mechanism replaces it? What empirical evidence backs it?
-3. Chain-of-Thought (CoT): Trace current friction -> transition forcing function -> mature operational loop.
-4. Tree-of-Thoughts (ToT): Cluster concepts without overlap into mutually exclusive pillars.
-5. Graph-of-Thoughts (GoT): Expose non-linear loops, hidden organizational regressions, and guardrail vs speed trade-offs.
-6. ReAct (Zero-Hallucination Grounding): Ground EVERY quote, metric, model name, and study strictly in the transcript/slides. Mark anything absent as [Not stated]. Drop all "Day-N" markers completely; record Level only once as optional tag metadata.
-7. Reflexion (Signal-to-Noise Audit): Replace prose bloat with logical conditionals, exact numbers, concrete anecdotes, and visual blueprints.
+Answer these 5 items cleanly:
+1. Speakers & exact stated roles/companies.
+2. Core Thesis & "Before -> After" paradigm shift.
+3. Named Frameworks, Matrices, Zones, or Pillars (ALL axis labels, quadrant names, steps, and selection rules verbatim).
+4. Every AWS service, open-source tool, or model named and exact pipeline flow.
+5. Verbatim closing takeaways / sequence keys.
+```
 
-Present ONLY your extracted findings in RAW Markdown using this exact format:
+### Micro-Prompt `2/3` — Stories, Benchmarks, Architectures & Quotes (`~650` chars)
+```text
+Use ONLY exact <SESSION_TITLE> transcript/slides. Where silent, write [Not stated]. Never invent numbers.
 
-#### 0. Raw Metadata & Topic Identity
-- Exact Speakers (Name & Role):
-- Core Topic Title (no Day-N or LXXX prefix):
-- Informational Level Tag (`Keynote` or `L100`–`L500`, `[Not stated]` if unclear):
-- AWS Services / Core Control Mode:
-- Top `3–4` Verified Headline Metrics (`Value | Label`, transcript-cited ONLY):
+Answer these 5 items cleanly:
+1. Opening cold-open story or customer pain point used to frame the talk.
+2. ALL customer case studies (company/sector, problem, action, before->after numbers & timeframes).
+3. Step-by-step architecture comparisons (legacy vs AI-native, bottlenecks vs target layout).
+4. ALL analogies, failure stories, and regulatory/cost warnings.
+5. Top 6 verbatim speaker quotes with speaker attribution.
+```
 
-#### 1. Cold-Open Stories, Named Voices & Analogies
-- **Opening Hook / Defining Problem**: The vivid story, incident, or customer failure used to frame the session.
-- **Named Quotes (Verbatim or Near-Verbatim with Transcript Context)**: Attribution + exact framing.
-- **Everyday Layman Analogies Cited On Stage**: List every concrete analogy (aviation, campus paths, historical disasters, physical metaphors) and the exact lesson tied to each.
+### Micro-Prompt `3/3` — Operating Decisions, Cadence, Anti-Patterns & Gaps (`~600` chars)
+```text
+Use ONLY exact <SESSION_TITLE> transcript/slides. Where silent, write [Not stated].
 
-#### 2. Quantitative & Study Evidence Inventory (`0` Guessed Numbers)
-List EVERY figure, percentage, date window, team count, latency/scale stat, or study referenced:
-- **Metric / Study Name** | **Exact Cited Number / Date Window** | **Context / Baseline Comparison** | **Exact Chart Axes if Shown (`[Not stated]` if silent)**
-
-#### 3. Complete Taxonomy / Architecture Inventory
-List ALL named models, tiers, services, or stages mentioned by speakers (verbatim naming — never invent composite pod names). For each:
-- Exact Name
-- Core Structural Traits
-- Ownership & Review Boundary
-- Selection Criteria (`[Not stated]` if omitted)
-
-#### 4. Pictorial Diagram Blueprints (`3–4` Visuals)
-Provide crisp diagram specifications (`Node -> Edge`, `2x2 Quadrant Axes + items`, `State transitions + failure demotion triggers`, `Sequence actor handoffs`) for:
-1. Main Paradigm Shift / Operating Loop
-2. Key Trade-Off Quadrant (`X` vs `Y`, naming all 4 zones)
-3. Failure Mode, Normalization of Deviance & Recovery Circuit-Breaker
-
-#### 5. First-Principles Theory -> Logical Rule -> Layman Example (`6–10` Pillars)
-For each core pillar:
-- **First-Principles Theory (2 sentences)**: Why the mechanism holds mathematically or organizationally.
-- **Logical Rule / Operational Bound**: Explicit invariant (`If X >= Y -> External Gate Z`, formula, or escalation constraint).
-- **Everyday Layman Example (2–3 sentences)**: Intuitive non-cloud explanation anyone grasps in 10 seconds.
-- **Empirical Proof / Anti-Pattern**: Real customer case, benchmark, or failure example cited.
-
-#### 6. Graph Synthesis (Interdependencies & Regressions)
-- How one mechanism accelerates or destabilizes another (`Action -> Hidden Bottleneck -> Structural Fix`).
-
-#### 7. Actionable Diagnostics & Explicit Transcript Gaps
-- `5–8` concrete diagnostic checks (`Symptom -> Signal -> Mechanism to Implement`).
-- Bullet list of EVERY claim, study slide, or taxonomy detail where the transcript had missing numbers or unstated criteria.
+Answer these 5 items cleanly:
+1. Team topology, role split, and ownership / delegation boundaries (AI vs Partners vs Leadership).
+2. Governance checks, go-live gates, and rollout sequencing decisions.
+3. Funding model, estimate accuracy ranges, and delivery cadence ("days/weeks/months").
+4. Named anti-patterns ("what stalls") and prerequisites ("need vs do not need").
+5. Explicit gaps: slide charts/lists without spoken numbers or missing items.
 ```
 
 ---
 
-## 2. Targeted Surgical Probe Protocol (When Gaps Surface During Curation)
+## 2. Targeted Surgical Probe Protocol (`<= 600` Chars)
 
-Whenever an author spots any `[Not stated]` hole, ambiguous comparison, or potential confusion between speaker anecdotes vs paraphrase, **pause immediately** and ask `@vadde` to run a targeted **Zero-Hallucination Probe**:
+Whenever an author spots a missing slide item or ambiguous term during curation, **pause immediately** and ask `@vadde` to run this compact zero-hallucination probe:
 
-```markdown
-Focusing STRICTLY on the verbatim session transcript and speaker statements for "<Session Title>" (mark anything unstated or missing from transcript/slides as [Not stated], and include rough transcript line anchors if available):
+```text
+Use ONLY exact <SESSION_TITLE> transcript/slides. Where silent, write [Not stated]. Quote exact terms:
 
-1. Premise Check & Verbatim Names: Verify whether terms [A, B, C] appeared verbatim or were paraphrased, and list ALL exact model/component names discussed.
-2. Quantitative Chart & Study Details: For study/chart [X] and figures [Y], extract exact percentages, denominators, date windows, and axis definitions.
-3. Complete Anecdotes & Causal Ties: Extract full speaker attributions, exact quotes, and exact failure lessons tied to stories/analogies [Z].
-4. Concrete Guardrails & Selection Criteria: Extract exact non-LLM checks, ownership handoffs, or boundary limits stated by speakers.
+1. Verify verbatim whether [TERM_A, TERM_B] appeared vs paraphrased.
+2. Slide check for [LIST_OR_GRID]: exact axes, item count, and missing item names.
+3. Quantitative baseline/before->after numbers & source attributions for [CASE_X].
+4. Exact human ownership boundary or non-LLM guardrail stated for [WORKFLOW_Y].
 ```
 
 ---
