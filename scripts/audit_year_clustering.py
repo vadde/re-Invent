@@ -29,6 +29,7 @@ FORBIDDEN_INTERNAL_STRINGS = [
 ]
 
 RAW_FOLDER_PREFIX_RE = re.compile(r"Day-\d+__L\d{3}\s*-")
+DAY_ROUTE_OR_LABEL_RE = re.compile(r"\bday-\d+(?:[-_]l\d{3})?\b", re.IGNORECASE)
 
 FORBIDDEN_LEGACY_DOMAIN = [
     "LeetCode",
@@ -86,10 +87,21 @@ def audit_target(site_dir: Path) -> list[str]:
 
     if RAW_FOLDER_PREFIX_RE.search(html_text):
         errors.append(f"{site_dir.name}: Raw filesystem prefix 'Day-N__LXXX -' leaked into rendered index.html UI.")
+    for match in DAY_ROUTE_OR_LABEL_RE.findall(html_text):
+        errors.append(f"{site_dir.name}: Deprecated conference-day token '{match}' leaked into rendered index.html.")
+    for collection_key in ("announcements", "sessions"):
+        for rec in manifest.get(collection_key, []):
+            if "day" in rec:
+                errors.append(f"{site_dir.name}: Deprecated 'day' metadata key found on manifest record '{rec.get('id')}'.")
+            for field in ("id", "slug", "name", "title"):
+                val = str(rec.get(field, ""))
+                if DAY_ROUTE_OR_LABEL_RE.search(val):
+                    errors.append(f"{site_dir.name}: Deprecated day/level prefix leaked into manifest field {field}='{val}'.")
     for item in manifest.get("sessions", []) + manifest.get("topics", []):
-        for field in ("name", "title", "session"):
-            if RAW_FOLDER_PREFIX_RE.search(str(item.get(field, ""))):
-                errors.append(f"{site_dir.name}: Raw filesystem prefix leaked into display field '{field}'.")
+        for field in ("id", "name", "title", "session"):
+            val = str(item.get(field, ""))
+            if RAW_FOLDER_PREFIX_RE.search(val) or DAY_ROUTE_OR_LABEL_RE.search(val):
+                errors.append(f"{site_dir.name}: Raw day/folder prefix leaked into catalog field '{field}' ('{val}').")
 
     for legacy in FORBIDDEN_LEGACY_DOMAIN:
         if legacy in html_text or legacy in manifest_text:

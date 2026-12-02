@@ -3129,7 +3129,36 @@ body[data-density="skim"] .problems-catalog {
   }
 }
 
+/* TIMELESS BROADCAST STORY & PICTORIAL BODY */
+.broadcast-story-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-inline-size: 0;
+  margin-block: 8px 4px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--bg-card-border);
+}
+
+.broadcast-story-body > *,
+.theory-body-wrapper > * {
+  min-inline-size: 0;
+}
+
+.broadcast-story-body .canvas-container,
+.broadcast-story-body .table-wrapper,
+.broadcast-story-body .dna-skeleton-box {
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
 /* MICA LIGHT CONTRAST LOCK (>= 4.5:1 Foreground Safety) */
+/* Keep high-contrast dark architectural telemetry viewport inside light Mica frames */
+[data-theme="mica"] .canvas-viewport {
+  background: #0b1220;
+  border-radius: var(--radius-md);
+}
+
 [data-theme="mica"] .deck-toolbar-cluster,
 [data-theme="mica"] .metric-chip,
 [data-theme="mica"] .session-tldr-banner {

@@ -5,7 +5,7 @@
 [![Security Policy](https://img.shields.io/badge/Security-Gitleaks_%2B_Zero--Trust-a855f7?style=for-the-badge&logo=securityscorecard&logoColor=white)](SECURITY.md)
 
 > 🚀 **Explore the Interactive Living Documentation Portal**: **[https://vadde.github.io/re-Invent/](https://vadde.github.io/re-Invent/)**  
-> Vision 2500 Isomorphic Glass Editorial Feed compiling AWS re:Invent **Launch Broadcasts** and **Curated Sessions** (`Keynote [L000]` & `L100–L500`) across a wide `1240px` blog canvas — featuring a compact top Masthead & Filter Strip (`Year`, `Level`, `Family`, `Density`), bi-directional **`75%–125%`** scale controls, multi-open post comparison, opt-in quiet audio, `💬 Suggest Edit` GitHub collaboration links, `1-Click Agent Context Packs (.md)`, and `⌘K` search while keeping `00 - Compendium/` and raw captures off the public frontend.
+> Vision 2500 Isomorphic Glass Editorial Feed compiling AWS re:Invent **Launch Broadcasts** and **Curated Sessions** (`Keynote` & informational `L100–L500` badges) across a wide `1240px` blog canvas — featuring **Story-First Visual Essays** (`Mermaid` charts/quadrants/state machines + `KaTeX` + layman analogies), timeless day-free routes (`#session-2026-...`), compact Masthead & Filter Strip (`Year`, `Level`, `Family`, `Density`), **`75%–125%`** bi-directional zoom, `💬 Suggest Edit` GitHub links, `1-Click Agent Context Packs (.md)`, and `⌘K` search.
 
 ---
 
@@ -37,8 +37,8 @@
 
 ```mermaid
 flowchart TD
-    RAW["📸 Local Session Screenshots\n2026/Day-N__L300 - Session/"] --> SAN["🧹 Sanitize & Distill\nStrip Secrets, IDs, PII"]
-    SAN --> DOC["📝 Author Curated Markdown & Code\nREADME.md + deep_dive_*.md"]
+    RAW["📸 Local Session Captures\n& Session Assistant Transcripts"] --> SAN["🧹 Sanitize & Extract\nVisual Strategy V2 + Zero PII"]
+    SAN --> DOC["📝 Author Story + Pictorials\nREADME.md + deep_dive_*.md + *.py"]
     DOC --> CI["🧪 Run make ci\n18-Gate Suite + Ruff + Hygiene Guard"]
     CI --> PR["🔀 Feature Branch -> PR to main\nCODEOWNERS + Gitleaks + Strict CI"]
     PR --> LIVE["🌐 GitHub Pages Portal\nhttps://vadde.github.io/re-Invent/"]
