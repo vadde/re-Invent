@@ -5,6 +5,14 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 
 ---
 
+## [0.10.0] — 2026-12-02 (`TASK-009` — Dynamic & Filter-Reactive Architecture Overview, Explorer, 7 Families & Level Guide)
+### Added
+- Dynamic SSR portfolio synthesis (`_build_ssr_synthesis_mermaid`, `_short_mermaid_label`) and live client-side Mermaid re-synthesis (`buildDynamicSynthesisMermaid` in `docs/site/app.js`) inside `#sec-overview-drawer`, adapting `#mermaid-diagram-master-flowchart`, header title, and slice caption in real time as `Year × Level × Family × Control Mode` filters change.
+- Conference Year filter (`#sift-input-year`), Reset controls (`#hero-reset-filters-btn`, `#sift-reset-btn`), live summary badge (`#overview-active-slice-pill`), and interactive multi-match jump shelf (`#sift-match-list`) with clean empty-slice handling inside `#sec-sift`.
+- Live `Sessions · Briefs` column (`[data-level-match-count]`) and click/keyboard filter rows (`tr[data-level-row]`) inside the **Practitioner Session Depth Guide** (`#sec-triage`), plus `0`-match domain dimming (`.is-empty-domain`) and dual counts on **7 Cloud Families** cards (`#sec-families`).
+### Changed
+- Unified two-way state synchronization across the Hero Filter Bar, Explorer dropdowns, 7 Cloud Families Radar, Dynamic Synthesis Flowchart, Depth Guide rows, and Main Feeds (`broadcast-card` + `pattern-chapter` tagged with `data-control-mode`), backed by `PRD-008` and `SPEC-010`.
+
 ## [0.9.0] — 2026-12-02 (`TASK-008` — *Predicting and Proving AI Value* Broadcast, Visual Workbench & FinOps Simulator)
 ### Added
 - Curated third `2026` Broadcast & Workbench pair (`#announce-2026-predicting-and-proving-ai-value` <-> `#session-2026-predicting-and-proving-ai-value`, `level: L300`, `Leadership & Value`, `PRD-007`, `SPEC-009`) grounded in Lindsey Drake (*CFO & VP Finance, Applied AI Solutions, AWS*) & Chris Hennesey (*Executive in Residence, AWS*), Colleen Aubrey, and the *Reimagine Report* (`150 + ~25`): *Mount Stupid* Dunning-Kruger cold open, `3`-stage `"$40/seat"` cost trap, Above/Below Waterline Iceberg, `1.00× -> 0.48× -> 0.36× -> 0.27×` stacked cost `xychart-beta`, Mortgage `$0.10/tx` (`10d -> 4d`, `92%` validated), Cape Cod lifeguard guardrails, Amazon Work Center (`+34% / +35% / -38%`), Payments Accounting (`14K -> 200K hrs`, `95%` pre-close, `93%` CSAT), and Monthly Finance Review (`2d -> 15m`), paired with modular deep dive (`deep_dive_cost_levers_and_investment_matrix.md`) covering all `16` levers & Quarterly Investment Matrix + Python simulator (`ai_unit_economics_and_matrix_gate.py`).

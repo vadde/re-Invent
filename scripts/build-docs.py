@@ -1261,36 +1261,84 @@ def _render_sessions_section(
     return "\n".join(content_parts)
 
 
+def _short_mermaid_label(text: str, max_len: int = 30) -> str:
+    """Wrap or truncate labels cleanly for compact dynamic Mermaid SSR nodes."""
+    cleaned = re.sub(r'["<>]+', "", str(text or "")).strip()
+    if len(cleaned) <= max_len:
+        return cleaned
+    return cleaned[: max_len - 1].rstrip() + "…"
+
+
+def _build_ssr_synthesis_mermaid(sessions: list[dict], announcements: list[dict]) -> str:
+    """Compile an accurate cross-session Mermaid synthesis diagram from all curated talks."""
+    if not sessions:
+        return (
+            "flowchart LR\n"
+            '    ROOT["🗺️ Enterprise Architecture Synthesis<br/>(Awaiting Curated Sessions)"]'
+        )
+    lines = [
+        "flowchart LR",
+        f'    ROOT["🎯 Curated Corpus<br/>({len(sessions)} Sessions · {len(announcements)} Briefs)"]',
+    ]
+    for idx, s in enumerate(sessions[:6]):
+        title_line = _short_mermaid_label(s["name"], 28)
+        ctrl_line = _short_mermaid_label(s["control_mode"], 26)
+        sid_node = f"S{idx}"
+        pid_node = f"P{idx}"
+        lvl = format_level_label(s["level"], compact=True)
+        metric_line = (
+            _short_mermaid_label(f"{s['metrics'][0][0]} · {s['metrics'][0][1]}", 28)
+            if s.get("metrics")
+            else _short_mermaid_label(s["services"], 28)
+        )
+        lines.append(f'    {sid_node}["{_short_mermaid_label(s["family"], 22)} ({lvl})<br/>{title_line}"]')
+        lines.append(f'    {pid_node}(["{ctrl_line}<br/>{metric_line}"])')
+        lines.append(f"    ROOT --> {sid_node} --> {pid_node}")
+    return "\n".join(lines)
+
+
 def _build_explorer_records(announcements: list[dict], sessions: list[dict]) -> list[dict]:
     """Assemble live catalog records powering the interactive Architecture & Session Explorer."""
     records: list[dict] = []
     for s in sessions:
+        first_metric = f"{s['metrics'][0][0]} · {s['metrics'][0][1]}" if s.get("metrics") else ""
         records.append({
             "id": s["id"],
             "kind": "Session Deep Dive",
             "title": s["name"],
+            "shortTitle": _short_mermaid_label(s["name"], 30),
             "year": s["year"],
             "family": s["family"],
             "familyIcon": FAMILIES.get(s["family"], {}).get("icon", "☁️"),
             "level": s["level"],
+            "levelCompact": s.get("level_compact") or format_level_label(s["level"], compact=True),
             "levelLabel": s["level_label"],
             "controlMode": s["control_mode"],
             "services": s["services"],
+            "speakers": [sp["name"] for sp in s.get("speakers", [])],
+            "speakersLine": " · ".join(sp["name"] for sp in s.get("speakers", [])),
+            "headlineMetric": _short_mermaid_label(first_metric or s["services"], 30),
             "summary": s["tldr"] or f"{s['level_label']} session workbench for {s['family']}.",
             "metrics": [f"{v} {l}" for v, l in s["metrics"][:4]],
         })
     for a in announcements:
+        first_metric = f"{a['metrics'][0][0]} · {a['metrics'][0][1]}" if a.get("metrics") else ""
         records.append({
             "id": a["id"],
             "kind": "Launch Broadcast",
             "title": a["title"],
+            "shortTitle": _short_mermaid_label(a["title"], 30),
             "year": a["year"],
             "family": a["family"],
             "familyIcon": FAMILIES.get(a["family"], {}).get("icon", "📣"),
             "level": a["level"],
+            "levelCompact": format_level_label(a["level"], compact=True),
             "levelLabel": format_level_label(a["level"]),
             "controlMode": a["control_mode"],
             "services": a["services"],
+            "speakers": [sp["name"] for sp in a.get("speakers", [])],
+            "speakersLine": " · ".join(sp["name"] for sp in a.get("speakers", [])),
+            "headlineMetric": _short_mermaid_label(first_metric or a["impact"], 30),
             "summary": a["hook"],
             "metrics": [f"{v} {l}" for v, l in a["metrics"][:4]],
         })
@@ -1300,17 +1348,29 @@ def _build_explorer_records(announcements: list[dict], sessions: list[dict]) -> 
 def generate_html(announcements: list[dict], sessions: list[dict], all_topics_index: list[dict]) -> str:
     years = sorted({s["year"] for s in sessions} | {a["year"] for a in announcements}, reverse=True)
     family_counts = {fam: 0 for fam in FAMILIES}
+    family_ann_counts = {fam: 0 for fam in FAMILIES}
     for s in sessions:
         fam = s["family"]
         if fam in family_counts:
             family_counts[fam] += 1
+    for a in announcements:
+        fam = a["family"]
+        if fam in family_ann_counts:
+            family_ann_counts[fam] += 1
+
+    def _radar_count_label(fam_name: str) -> str:
+        sc = family_counts.get(fam_name, 0)
+        bc = family_ann_counts.get(fam_name, 0)
+        s_word = "Session" if sc == 1 else "Sessions"
+        b_word = "Brief" if bc == 1 else "Briefs"
+        return f"{sc} {s_word} · {bc} {b_word}"
 
     family_radar_grid_html = "".join(
         f'''
-        <button type="button" class="family-radar-card" data-family-card="{fam}">
+        <button type="button" class="family-radar-card{" is-empty-domain" if family_counts.get(fam, 0) + family_ann_counts.get(fam, 0) == 0 else ""}" data-family-card="{fam}" aria-pressed="false">
           <div class="family-card-top">
             <span class="family-name">{fdata["icon"]} {fam}</span>
-            <span class="family-count-badge" data-family-radar-count="{fam}" style="font-size:0.75rem;padding:3px 8px;">{family_counts.get(fam, 0)} {"Session" if family_counts.get(fam, 0) == 1 else "Sessions"}</span>
+            <span class="family-count-badge" data-family-radar-count="{fam}" style="font-size:0.75rem;padding:3px 8px;">{_radar_count_label(fam)}</span>
           </div>
           <div class="family-gut-say">{fdata["desc"]}</div>
         </button>'''
@@ -1349,6 +1409,24 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
     control_options_html = "".join(
         f'<option value="{html.escape(cm)}">{html.escape(cm)}</option>' for cm in control_modes
     )
+    year_options_html = "".join(
+        f'<option value="{html.escape(y)}">{html.escape(y)} ({sum(1 for s in sessions if s["year"] == y)} Sessions)</option>'
+        for y in years
+    )
+    ssr_synthesis_mermaid = _build_ssr_synthesis_mermaid(sessions, announcements)
+    level_session_counts = {
+        lvl: sum(1 for s in sessions if s["level"] == lvl)
+        for lvl in ("L000", "L100", "L200", "L300", "L400", "L500")
+    }
+    level_ann_counts = {
+        lvl: sum(1 for a in announcements if a["level"] == lvl)
+        for lvl in ("L000", "L100", "L200", "L300", "L400", "L500")
+    }
+
+    def _lvl_count_badge(lvl_code: str) -> str:
+        sc = level_session_counts.get(lvl_code, 0)
+        bc = level_ann_counts.get(lvl_code, 0)
+        return f"{sc} {'Session' if sc == 1 else 'Sessions'} · {bc} {'Brief' if bc == 1 else 'Briefs'}"
 
     total_diagrams = _MERMAID_DIAGRAM_COUNTER + 1  # +1 for external synthesis diagram
 
@@ -1549,6 +1627,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
               </div>
             </div>
             <div class="toolbar-cluster-block toolbar-feed-actions">
+              <button type="button" class="mode-btn overview-reset-btn" id="hero-reset-filters-btn" hidden title="Reset active filters">↺ Reset</button>
               <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all broadcasts and sessions">⊞ Expand All</button>
               <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all broadcasts and sessions">⊟ Collapse All</button>
               <button type="button" class="mode-btn" id="btn-focus-mode" title="Focus mode: Collapse other posts when opening one">🎯 Focus</button>
@@ -1561,7 +1640,10 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
                 <span>🗺️</span>
                 <span>Architecture Overview, Explorer, 7 Cloud Families &amp; Level Guide</span>
               </span>
-              <span class="chapter-toggle-btn overview-summary-pill">Toggle Reference</span>
+              <span class="overview-summary-right">
+                <span class="year-chip-tag overview-slice-pill" id="overview-active-slice-pill">All Years · All Levels · {len(sessions)} Sessions · {len(announcements)} Briefs</span>
+                <span class="chapter-toggle-btn overview-summary-pill">Toggle Reference</span>
+              </span>
             </summary>
             <div class="overview-drawer-body">
               <section class="sift-interactive-panel" id="sec-sift">
@@ -1570,13 +1652,24 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
                     <span>⚡</span>
                     <span>Architecture &amp; Session Explorer</span>
                   </div>
-                  <span class="hero-tag">Catalog Navigator</span>
+                  <div class="sift-header-actions">
+                    <span class="hero-tag" id="sift-slice-badge">Synced w/ Feed Filters</span>
+                    <button type="button" class="broadcast-btn broadcast-btn-compact" id="sift-reset-btn" title="Reset all Year, Level, Family &amp; Control filters">↺ Reset All</button>
+                  </div>
                 </div>
                 <p style="font-size:0.92rem;color:var(--text-muted);">
-                  Filter curated AWS re:Invent broadcasts and session workbenches by cloud family, depth level, or agentic control mode.
+                  Two-way synchronized navigator: filter across conference year, architecture family, governance mode, or session depth—every feed, family card, synthesis graph, and level row updates live together.
                 </p>
 
                 <div class="sift-simulator-box">
+                  <div class="sift-input-group">
+                    <label class="sift-input-label" for="sift-input-year">0. Conference Year</label>
+                    <select class="sift-select" id="sift-input-year">
+                      <option value="all">All Years ({len(sessions)} Sessions)</option>
+                      {year_options_html}
+                    </select>
+                  </div>
+
                   <div class="sift-input-group">
                     <label class="sift-input-label" for="sift-input-type">1. Architecture Family</label>
                     <select class="sift-select" id="sift-input-type">
@@ -1609,11 +1702,12 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
 
                 <div class="sift-output-deck" id="sift-recommendation-card">
                   <div class="sift-output-header">
-                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Artifact</span>
-                    <span class="nav-pill" id="sift-family-pill">{default_rec["familyIcon"]} {html.escape(default_rec["family"])}</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Slice</span>
+                    <span class="hero-tag" id="sift-family-pill">{default_rec["familyIcon"]} {html.escape(default_rec["family"])}</span>
                   </div>
                   <div class="sift-matched-pattern" id="sift-matched-name">{html.escape(default_rec["title"])}</div>
                   <div class="sift-mantra-box" id="sift-mantra-text">{html.escape(default_rec["summary"])}</div>
+                  <div class="sift-match-list" id="sift-match-list" aria-live="polite"></div>
                   <div class="sift-action-footer">
                     <div class="sift-metrics-row" id="sift-metrics-row"></div>
                     <a href="#{html.escape(default_rec["id"])}" class="broadcast-cta" id="sift-action-link">Open Curated Architecture →</a>
@@ -1627,10 +1721,10 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
                     <span>🧭</span>
                     <span>The 7 AWS re:Invent Architecture Families</span>
                   </div>
-                  <span class="hero-tag">Domain Matrix · Click to Filter</span>
+                  <span class="hero-tag" id="families-domain-status">Domain Matrix · Live Filtered Counts</span>
                 </div>
                 <p style="font-size:0.92rem;color:var(--text-muted);">
-                  <em>Click any architecture domain to filter matching talks and broadcasts across conference years.</em>
+                  <em>Click any architecture domain to filter matching talks and broadcasts across the active Year and Level slice.</em>
                 </p>
                 <div class="families-radar-grid">
 {family_radar_grid_html}
@@ -1639,7 +1733,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
 
               <section class="canvas-container" id="sec-flowchart">
                 <div class="canvas-header-bar">
-                  <span class="canvas-type-tag">🗺️ Agentic Production Control Plane — 2026 Architecture Synthesis</span>
+                  <span class="canvas-type-tag" id="overview-synthesis-title">🗺️ Curated Portfolio Synthesis — {len(sessions)} Sessions · {len(announcements)} Briefs</span>
                   <div class="canvas-controls-group">
                     <button type="button" class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
                     <span class="zoom-level-badge">100%</span>
@@ -1651,14 +1745,11 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
                 <div class="canvas-viewport">
                   <div class="canvas-content-surface">
                     <pre class="mermaid" id="mermaid-diagram-master-flowchart">
-flowchart LR
-    OWNER["👤 Named Owner &amp; Written Context\nSOX-Style Accountability + Markdown Layer"] --> SHADOW["🧪 Shadow Mode A/B\nRead-Only Parallel vs Humans + QA Audit"]
-    SHADOW --> GATE["🛡️ External On-the-Loop Gate\nHard Policy Caps (≤ Limit) + Test Gates"]
-    GATE --> SCALE["📦 ~40-Eng On-Call &amp; Convergence\n1-in-40 Floor + Platform Consolidation"]
+{ssr_synthesis_mermaid}
                     </pre>
                   </div>
                 </div>
-                <div class="canvas-caption">External AWS re:Invent 2026 operational control plane: accountability, shadow validation, and hard off-model gates</div>
+                <div class="canvas-caption" id="overview-synthesis-caption">Dynamically synthesized across all curated talks matching active Year, Level, Family &amp; Governance Mode filters</div>
               </section>
 
               <section class="sift-interactive-panel" id="sec-triage">
@@ -1667,7 +1758,7 @@ flowchart LR
                     <span>⚡</span>
                     <span>Practitioner Session Depth Guide (Keynotes &amp; L100–L500)</span>
                   </div>
-                  <span class="hero-tag">Reader Navigation</span>
+                  <span class="hero-tag">Click Row to Filter Level</span>
                 </div>
 
                 <div class="table-wrapper">
@@ -1675,44 +1766,51 @@ flowchart LR
                     <thead>
                       <tr>
                         <th>Level</th>
+                        <th>Live Slice Matches</th>
                         <th>Audience &amp; Depth</th>
                         <th>What You Get in Each Workbench</th>
                         <th>Best Reading Mode</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L000" tabindex="0">
                         <td><code>Keynote (L000)</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L000">{_lvl_count_badge("L000")}</span></td>
                         <td>Level-Free Keynotes &amp; Vision</td>
                         <td>General keynote launches &amp; directional industry bets without an AWS L100–L500 track</td>
                         <td>Executive Skim</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L100" tabindex="0">
                         <td><code>L100</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L100">{_lvl_count_badge("L100")}</span></td>
                         <td>Foundational Overview</td>
                         <td>Core mental models, new service introductions &amp; executive TL;DRs</td>
                         <td>Executive Skim</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L200" tabindex="0">
                         <td><code>L200</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L200">{_lvl_count_badge("L200")}</span></td>
                         <td>Applied Solutions</td>
                         <td>Service fit trade-offs, integration topologies &amp; reference architectures</td>
                         <td>Skim + Diagrams</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L300" tabindex="0">
                         <td><code>L300</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L300">{_lvl_count_badge("L300")}</span></td>
                         <td><span class="badge-kill-mode">⚡ PRODUCTION DESIGN</span></td>
                         <td>Control planes, IAM/governance bounds, org scaling floors &amp; typed contracts</td>
                         <td>Architect Workbench</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L400" tabindex="0">
                         <td><code>L400</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L400">{_lvl_count_badge("L400")}</span></td>
                         <td><span class="badge-kill-mode">🚀 DEEP INTERNALS</span></td>
                         <td>Runtime internals, tail-latency budgets, failure modes &amp; Agent Context Packs</td>
                         <td>Architect + Context Export</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L500" tabindex="0">
                         <td><code>L500</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L500">{_lvl_count_badge("L500")}</span></td>
                         <td><span class="badge-kill-mode">🔬 MASTER CLASS</span></td>
                         <td>Distinguished engineer protocol traces, silicon physics &amp; extreme-scale tradeoffs</td>
                         <td>Architect + Context Export</td>

@@ -30,9 +30,10 @@
 ## Phase 2.7 — Visual-First Content Strategy, Route Permanence & Flagship Overhaul (`DONE — TASK-006 / PR #11`)
 - Upgraded `.agents/skills/reinvent-content-curator/` (`SKILL.md` v2 + `SESSION-EXTRACTOR-V2.md`) around the **5-Beat Visual Essay** (`Story -> Pictorial Proof -> Theory + KaTeX -> Layman Analogy -> Modular Deep Dive & 5-Part Agent Pack`), eradicated `Day-N` / `day-1-l300` tokens across routes/IDs/manifest (`Gate 18`), enabled Launch Broadcast Markdown pictorial rendering, and rebuilt both flagship 2026 posts strictly from verified transcript evidence (`SPEC-007`, `PRD-005`).
 
-## Phase 3 — Progressive 2026 Session & Broadcast Curation (`IN PROGRESS — TASK-008`)
+## Phase 3 — Progressive 2026 Session & Broadcast Curation (`IN PROGRESS — TASK-009`)
 - **`SNR315` Shipped (`TASK-007 / PR #12`)**: Published *Modernizing Systems for AI, with AI*, modularized `SESSION-EXTRACTOR-V2.md` (`<= 540`-char probes), ignored `*highlights*.md`, and standardized Semantic Pill Colors + Speaker Labels across Broadcasts & Sessions.
-- **`AI Value` Curated (`TASK-008`)**: Published *A Leader's Guide to Predicting and Proving AI Value* Broadcast, Workbench, `16`-Lever & Matrix Deep Dive, and Python simulator (`PRD-007`, `SPEC-009`).
+- **`AI Value` Shipped (`TASK-008 / PR #13`)**: Published *A Leader's Guide to Predicting and Proving AI Value* Broadcast, Workbench, `16`-Lever & Matrix Deep Dive, and Python simulator (`PRD-007`, `SPEC-009`).
+- **Dynamic Overview & Filter Matrix (`TASK-009`)**: Converted `#sec-overview-drawer` (Explorer, 7 Cloud Families, Portfolio Synthesis Flowchart, Depth Guide) into a two-way reactive control deck synced across `Year × Level × Family × Control Mode` (`PRD-008`, `SPEC-010`).
 - Progressively curate the remaining `4` local `2026/` sessions using the modular micro-prompt relay, verified Session Assistant + slide harvests, visual pictorials, Agent Context Capsules, and zero-trust redaction.
 
 ## Phase 4 — Multi-Year Scaling (`2027+` Horizon)

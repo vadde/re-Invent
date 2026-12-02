@@ -195,6 +195,7 @@
               </div>
             </div>
             <div class="toolbar-cluster-block toolbar-feed-actions">
+              <button type="button" class="mode-btn overview-reset-btn" id="hero-reset-filters-btn" hidden title="Reset active filters">↺ Reset</button>
               <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all broadcasts and sessions">⊞ Expand All</button>
               <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all broadcasts and sessions">⊟ Collapse All</button>
               <button type="button" class="mode-btn" id="btn-focus-mode" title="Focus mode: Collapse other posts when opening one">🎯 Focus</button>
@@ -207,7 +208,10 @@
                 <span>🗺️</span>
                 <span>Architecture Overview, Explorer, 7 Cloud Families &amp; Level Guide</span>
               </span>
-              <span class="chapter-toggle-btn overview-summary-pill">Toggle Reference</span>
+              <span class="overview-summary-right">
+                <span class="year-chip-tag overview-slice-pill" id="overview-active-slice-pill">All Years · All Levels · 3 Sessions · 3 Briefs</span>
+                <span class="chapter-toggle-btn overview-summary-pill">Toggle Reference</span>
+              </span>
             </summary>
             <div class="overview-drawer-body">
               <section class="sift-interactive-panel" id="sec-sift">
@@ -216,13 +220,24 @@
                     <span>⚡</span>
                     <span>Architecture &amp; Session Explorer</span>
                   </div>
-                  <span class="hero-tag">Catalog Navigator</span>
+                  <div class="sift-header-actions">
+                    <span class="hero-tag" id="sift-slice-badge">Synced w/ Feed Filters</span>
+                    <button type="button" class="broadcast-btn broadcast-btn-compact" id="sift-reset-btn" title="Reset all Year, Level, Family &amp; Control filters">↺ Reset All</button>
+                  </div>
                 </div>
                 <p style="font-size:0.92rem;color:var(--text-muted);">
-                  Filter curated AWS re:Invent broadcasts and session workbenches by cloud family, depth level, or agentic control mode.
+                  Two-way synchronized navigator: filter across conference year, architecture family, governance mode, or session depth—every feed, family card, synthesis graph, and level row updates live together.
                 </p>
 
                 <div class="sift-simulator-box">
+                  <div class="sift-input-group">
+                    <label class="sift-input-label" for="sift-input-year">0. Conference Year</label>
+                    <select class="sift-select" id="sift-input-year">
+                      <option value="all">All Years (3 Sessions)</option>
+                      <option value="2026">2026 (3 Sessions)</option>
+                    </select>
+                  </div>
+
                   <div class="sift-input-group">
                     <label class="sift-input-label" for="sift-input-type">1. Architecture Family</label>
                     <select class="sift-select" id="sift-input-type">
@@ -255,11 +270,12 @@
 
                 <div class="sift-output-deck" id="sift-recommendation-card">
                   <div class="sift-output-header">
-                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Artifact</span>
-                    <span class="nav-pill" id="sift-family-pill">💰 Leadership &amp; Value</span>
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Slice</span>
+                    <span class="hero-tag" id="sift-family-pill">💰 Leadership &amp; Value</span>
                   </div>
                   <div class="sift-matched-pattern" id="sift-matched-name">A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World</div>
                   <div class="sift-mantra-box" id="sift-mantra-text">Running 26,000 production agents taught Amazon three brutal truths: 93% click-approve prompts create Challenger-style deviance drift, adding builders to unadapted squads snaps productivity right back to baseline, and escaping 1-in-3 on-call burnout requires ~40-person Pizza Parlor containers—not cutting junior engineers.</div>
+                  <div class="sift-match-list" id="sift-match-list" aria-live="polite"></div>
                   <div class="sift-action-footer">
                     <div class="sift-metrics-row" id="sift-metrics-row"></div>
                     <a href="#session-2026-agentic-team-models" class="broadcast-cta" id="sift-action-link">Open Curated Architecture →</a>
@@ -273,59 +289,59 @@
                     <span>🧭</span>
                     <span>The 7 AWS re:Invent Architecture Families</span>
                   </div>
-                  <span class="hero-tag">Domain Matrix · Click to Filter</span>
+                  <span class="hero-tag" id="families-domain-status">Domain Matrix · Live Filtered Counts</span>
                 </div>
                 <p style="font-size:0.92rem;color:var(--text-muted);">
-                  <em>Click any architecture domain to filter matching talks and broadcasts across conference years.</em>
+                  <em>Click any architecture domain to filter matching talks and broadcasts across the active Year and Level slice.</em>
                 </p>
                 <div class="families-radar-grid">
 
-        <button type="button" class="family-radar-card" data-family-card="Agentic AI">
+        <button type="button" class="family-radar-card is-empty-domain" data-family-card="Agentic AI" aria-pressed="false">
           <div class="family-card-top">
             <span class="family-name">🤖 Agentic AI</span>
-            <span class="family-count-badge" data-family-radar-count="Agentic AI" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Agentic AI" style="font-size:0.75rem;padding:3px 8px;">0 Sessions · 0 Briefs</span>
           </div>
           <div class="family-gut-say">Autonomous agents, Bedrock AgentCore, multi-agent orchestration, and frontier reasoning models.</div>
         </button>
-        <button type="button" class="family-radar-card" data-family-card="Security">
+        <button type="button" class="family-radar-card is-empty-domain" data-family-card="Security" aria-pressed="false">
           <div class="family-card-top">
             <span class="family-name">🛡️ Security</span>
-            <span class="family-count-badge" data-family-radar-count="Security" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Security" style="font-size:0.75rem;padding:3px 8px;">0 Sessions · 0 Briefs</span>
           </div>
           <div class="family-gut-say">Zero-trust agent identity, Cedar policy boundaries, IAM least privilege, and compliance.</div>
         </button>
-        <button type="button" class="family-radar-card" data-family-card="Data & Analytics">
+        <button type="button" class="family-radar-card is-empty-domain" data-family-card="Data & Analytics" aria-pressed="false">
           <div class="family-card-top">
             <span class="family-name">🗄️ Data & Analytics</span>
-            <span class="family-count-badge" data-family-radar-count="Data & Analytics" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Data & Analytics" style="font-size:0.75rem;padding:3px 8px;">0 Sessions · 0 Briefs</span>
           </div>
           <div class="family-gut-say">Data foundations for AI, Iceberg lakehouses, zero-ETL pipelines, vector/graph stores, and streaming.</div>
         </button>
-        <button type="button" class="family-radar-card" data-family-card="Compute & Serverless">
+        <button type="button" class="family-radar-card is-empty-domain" data-family-card="Compute & Serverless" aria-pressed="false">
           <div class="family-card-top">
             <span class="family-name">⚡ Compute & Serverless</span>
-            <span class="family-count-badge" data-family-radar-count="Compute & Serverless" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Compute & Serverless" style="font-size:0.75rem;padding:3px 8px;">0 Sessions · 0 Briefs</span>
           </div>
           <div class="family-gut-say">Nitro/Firecracker micro-VMs, Lambda, EKS containers, and custom AWS AI silicon (Trainium/Inferentia).</div>
         </button>
-        <button type="button" class="family-radar-card" data-family-card="Networking & Edge">
+        <button type="button" class="family-radar-card is-empty-domain" data-family-card="Networking & Edge" aria-pressed="false">
           <div class="family-card-top">
             <span class="family-name">🌐 Networking & Edge</span>
-            <span class="family-count-badge" data-family-radar-count="Networking & Edge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Networking & Edge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions · 0 Briefs</span>
           </div>
           <div class="family-gut-say">VPC Lattice, PrivateLink, global edge delivery, resilient multi-region routing, and low-latency APIs.</div>
         </button>
-        <button type="button" class="family-radar-card" data-family-card="Modernization & DevEx">
+        <button type="button" class="family-radar-card is-empty-domain" data-family-card="Modernization & DevEx" aria-pressed="false">
           <div class="family-card-top">
             <span class="family-name">🏗️ Modernization & DevEx</span>
-            <span class="family-count-badge" data-family-radar-count="Modernization & DevEx" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Modernization & DevEx" style="font-size:0.75rem;padding:3px 8px;">0 Sessions · 0 Briefs</span>
           </div>
           <div class="family-gut-say">Modernizing legacy systems for AI with AI, spec-driven SDLC, IaC, CI/CD, and observability.</div>
         </button>
-        <button type="button" class="family-radar-card" data-family-card="Leadership & Value">
+        <button type="button" class="family-radar-card" data-family-card="Leadership & Value" aria-pressed="false">
           <div class="family-card-top">
             <span class="family-name">💰 Leadership & Value</span>
-            <span class="family-count-badge" data-family-radar-count="Leadership & Value" style="font-size:0.75rem;padding:3px 8px;">3 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Leadership & Value" style="font-size:0.75rem;padding:3px 8px;">3 Sessions · 3 Briefs</span>
           </div>
           <div class="family-gut-say">Two-pizza agentic team topologies, FinOps, unit economics, and predicting/proving AI ROI.</div>
         </button>
@@ -334,7 +350,7 @@
 
               <section class="canvas-container" id="sec-flowchart">
                 <div class="canvas-header-bar">
-                  <span class="canvas-type-tag">🗺️ Agentic Production Control Plane — 2026 Architecture Synthesis</span>
+                  <span class="canvas-type-tag" id="overview-synthesis-title">🗺️ Curated Portfolio Synthesis — 3 Sessions · 3 Briefs</span>
                   <div class="canvas-controls-group">
                     <button type="button" class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
                     <span class="zoom-level-badge">100%</span>
@@ -347,17 +363,20 @@
                   <div class="canvas-content-surface">
                     <pre class="mermaid" id="mermaid-diagram-master-flowchart">
 flowchart LR
-    OWNER["👤 Named Owner &amp; Written Context
-SOX-Style Accountability + Markdown Layer"] --> SHADOW["🧪 Shadow Mode A/B
-Read-Only Parallel vs Humans + QA Audit"]
-    SHADOW --> GATE["🛡️ External On-the-Loop Gate
-Hard Policy Caps (≤ Limit) + Test Gates"]
-    GATE --> SCALE["📦 ~40-Eng On-Call &amp; Convergence
-1-in-40 Floor + Platform Consolidation"]
+    ROOT["🎯 Curated Corpus<br/>(3 Sessions · 3 Briefs)"]
+    S0["Leadership & Value (L300)<br/>A Leader's Guide to Advance…"]
+    P0(["Shadow Mode - On-the-Loop<br/>26,000 · Production Agents…"])
+    ROOT --> S0 --> P0
+    S1["Leadership & Value (L300)<br/>A Leader's Guide to Moderni…"]
+    P1(["Sort-Unlock-Decide-Start…<br/>70% · Fortune 500 Software…"])
+    ROOT --> S1 --> P1
+    S2["Leadership & Value (L300)<br/>A Leader's Guide to Predict…"]
+    P2(["Cost-Lever Stacking + Qua…<br/>1.00x - 0.27x · Frontier Sp…"])
+    ROOT --> S2 --> P2
                     </pre>
                   </div>
                 </div>
-                <div class="canvas-caption">External AWS re:Invent 2026 operational control plane: accountability, shadow validation, and hard off-model gates</div>
+                <div class="canvas-caption" id="overview-synthesis-caption">Dynamically synthesized across all curated talks matching active Year, Level, Family &amp; Governance Mode filters</div>
               </section>
 
               <section class="sift-interactive-panel" id="sec-triage">
@@ -366,7 +385,7 @@ Hard Policy Caps (≤ Limit) + Test Gates"]
                     <span>⚡</span>
                     <span>Practitioner Session Depth Guide (Keynotes &amp; L100–L500)</span>
                   </div>
-                  <span class="hero-tag">Reader Navigation</span>
+                  <span class="hero-tag">Click Row to Filter Level</span>
                 </div>
 
                 <div class="table-wrapper">
@@ -374,44 +393,51 @@ Hard Policy Caps (≤ Limit) + Test Gates"]
                     <thead>
                       <tr>
                         <th>Level</th>
+                        <th>Live Slice Matches</th>
                         <th>Audience &amp; Depth</th>
                         <th>What You Get in Each Workbench</th>
                         <th>Best Reading Mode</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L000" tabindex="0">
                         <td><code>Keynote (L000)</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L000">0 Sessions · 0 Briefs</span></td>
                         <td>Level-Free Keynotes &amp; Vision</td>
                         <td>General keynote launches &amp; directional industry bets without an AWS L100–L500 track</td>
                         <td>Executive Skim</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L100" tabindex="0">
                         <td><code>L100</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L100">0 Sessions · 0 Briefs</span></td>
                         <td>Foundational Overview</td>
                         <td>Core mental models, new service introductions &amp; executive TL;DRs</td>
                         <td>Executive Skim</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L200" tabindex="0">
                         <td><code>L200</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L200">0 Sessions · 0 Briefs</span></td>
                         <td>Applied Solutions</td>
                         <td>Service fit trade-offs, integration topologies &amp; reference architectures</td>
                         <td>Skim + Diagrams</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L300" tabindex="0">
                         <td><code>L300</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L300">3 Sessions · 3 Briefs</span></td>
                         <td><span class="badge-kill-mode">⚡ PRODUCTION DESIGN</span></td>
                         <td>Control planes, IAM/governance bounds, org scaling floors &amp; typed contracts</td>
                         <td>Architect Workbench</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L400" tabindex="0">
                         <td><code>L400</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L400">0 Sessions · 0 Briefs</span></td>
                         <td><span class="badge-kill-mode">🚀 DEEP INTERNALS</span></td>
                         <td>Runtime internals, tail-latency budgets, failure modes &amp; Agent Context Packs</td>
                         <td>Architect + Context Export</td>
                       </tr>
-                      <tr>
+                      <tr class="level-row-clickable" data-level-row="L500" tabindex="0">
                         <td><code>L500</code></td>
+                        <td><span class="year-chip-tag" data-level-match-count="L500">0 Sessions · 0 Briefs</span></td>
                         <td><span class="badge-kill-mode">🔬 MASTER CLASS</span></td>
                         <td>Distinguished engineer protocol traces, silicon physics &amp; extreme-scale tradeoffs</td>
                         <td>Architect + Context Export</td>
@@ -2732,7 +2758,7 @@ if __name__ == &quot;__main__&quot;:
     </div>
   </dialog>
 
-  <script type="application/json" id="portal-explorer-data">[{"id": "session-2026-agentic-team-models", "kind": "Session Deep Dive", "title": "A Leader's Guide to Advanced Teams Models in an Agentic World", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelLabel": "L300", "controlMode": "Shadow Mode -\u003e On-the-Loop", "services": "On-the-Loop Hard Gates, Context Layer, Shadow A/B Testing, Pizza Parlor Containers, Fault Injection Simulator", "summary": "Running 26,000 production agents taught Amazon three brutal truths: 93% click-approve prompts create Challenger-style deviance drift, adding builders to unadapted squads snaps productivity right back to baseline, and escaping 1-in-3 on-call burnout requires ~40-person Pizza Parlor containers—not cutting junior engineers.", "metrics": ["26,000 Production Agents at Amazon", "93% Blind Click-Approve Prompts", "34% vs Baseline Harness Gain vs 500+ Brownfield Regression", "1 in 40 Pizza Parlor On-Call Load"]}, {"id": "session-2026-modernizing-systems-for-ai", "kind": "Session Deep Dive", "title": "A Leader's Guide to Modernizing Systems for AI, with AI", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelLabel": "L300", "controlMode": "Sort-Unlock-Decide-Start · Context + MCP Gateway", "services": "AWS Transform (ARA \u0026 MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, Apache Spark, AWS Lambda", "summary": "Up to 70% of Fortune 500 software is older than 20 years, yet 'fix foundations first' vs 'show AI first' is a false deadlock. Sree and Matthias prove AI jumps from ~30% to 85% code accuracy only when leaders triage Zones A-D, run Cyber Monday-style Agent Storming, decouple monoliths behind an MCP gateway, map 3x3 context files, and own parallel cutover decisions.", "metrics": ["70% Fortune 500 Software \u003e20 Yrs Old", "30% -\u003e 85% BCG Accuracy After Context Map", "90%+ / 80% ADP Rule Effort \u0026 Time Cut", "3 mo -\u003e 42 min Airline 500-Test Pipeline"]}, {"id": "session-2026-predicting-and-proving-ai-value", "kind": "Session Deep Dive", "title": "A Leader's Guide to Predicting and Proving AI Value", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelLabel": "L300", "controlMode": "Cost-Lever Stacking + Quarterly Investment Matrix", "services": "Amazon Bedrock (Prompt Routing, Caching, Batch), AWS Quick, Eval Gates, Chargeback Telemetry", "summary": "Teams pull only 2–3 of 16+ cost levers while budgeting AI for Org with '$40/seat' assumptions. Lindsey and Chris prove model right-sizing (0.48x), caching (0.36x), and batching (0.27x) slash spend ~73%, while Amazon Work Center (+34% throughput, -38% reopens), Payments Accounting (14K hrs saved, 93% sentiment), and baseline-gated Quarterly Matrix reviews turn diffuse AI hype into P\u0026L truth.", "metrics": ["1.00x -\u003e 0.27x Frontier Spend After 3 Stacked Levers", "300x Frontier vs Open-Weight Model Price Spread", "$0.10 / 10d-\u003e4d Mortgage File Unit Cost \u0026 Cycle Cut", "+34% / +35% / -38% Amazon Work Center Ops Proof"]}, {"id": "announce-2026-agentic-teams-on-the-loop", "kind": "Launch Broadcast", "title": "Why 93% 'Approve' Prompts Break Human-in-the-Loop—And Amazon's 26,000-Agent Playbook", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelLabel": "L300", "controlMode": "Shadow Mode -\u003e On-the-Loop", "services": "On-the-Loop Guardrails, Shadow A/B Parity, Fault Injection Simulator, External Hard Gates", "summary": "Amazon runs 26,000 production agents—yet Jonathan and Carrie warn that 'human-in-the-loop' fails fast when teams blindly click Approve on 93% of permission prompts. Worse, dropping 500+ builders into brownfield squads spiked short-term output before snapping right back to zero—exposing context layers, external non-LLM gates, and 40-person Pizza Parlor containers as the real levers.", "metrics": ["26,000 Production Agents at Amazon", "93% Prompts Clicked Approve Blindly", "34% vs 0% Harness Gain vs Brownfield Net", "1 in 40 Pizza Parlor On-Call Load"]}, {"id": "announce-2026-modernizing-for-ai-with-ai", "kind": "Launch Broadcast", "title": "Don't Wait to Modernize: How Enterprises Turn 30% AI Demos into 85% Production Engines", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelLabel": "L300", "controlMode": "Sort-Unlock-Decide-Start · Context + MCP Gateway", "services": "AWS Transform (ARA \u0026 MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, AWS Lambda", "summary": "Engineers want to fix every legacy database first. CFOs demand flashy AI results first. Sree and Matthias expose why both sides lose: AI amplifies whatever discipline or chaos already runs in your org—jumping from 30% to 85% accuracy only when paired with context maps, decoupled domain gateways, and non-delegated leadership decisions.", "metrics": ["30% -\u003e 85% BCG AI Code Accuracy After Context Map", "90%+ / 80% ADP Rule Effort \u0026 Time Cut (1.1M Clients)", "3 mo -\u003e 42 min Airline 500-Test Rostering Pipeline", "£81M UK Bank Fine for Delegating Ownership"]}, {"id": "announce-2026-predicting-and-proving-ai-value", "kind": "Launch Broadcast", "title": "Why '$40/Seat' AI Budgets Collapse: How Stacked Levers Cut Inference to 0.27x Without Slowing Teams", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelLabel": "L300", "controlMode": "Cost-Lever Stacking + Quarterly Investment Matrix", "services": "Amazon Bedrock (Intelligent Prompt Routing, Prompt Caching, Batch Inference), AWS Quick, Eval Gates", "summary": "Teams budget AI like '$40 a seat' SaaS tools—then get blindsided when agents consume tokens across core workflows at variable outcome scale. Lindsey and Chris expose why cost fears resemble shark attacks: teams pull only 2–3 of 16+ cost levers (leaving a 0.27x reduction untouched) and launch pilots without baselines—proving ROI only when unit economics tie directly to P\u0026L reallocation and business metrics.", "metrics": ["1.00x -\u003e 0.27x Frontier Cost After 3 Stacked Levers", "$0.10 / 10d-\u003e4d Mortgage Unit Cost \u0026 Cycle Cut", "+34% / +35% / -38% Amazon Work Center Ops Proof", "14K -\u003e 200K hrs Payments Accounting Anomaly Sweep"]}]</script>
+  <script type="application/json" id="portal-explorer-data">[{"id": "session-2026-agentic-team-models", "kind": "Session Deep Dive", "title": "A Leader's Guide to Advanced Teams Models in an Agentic World", "shortTitle": "A Leader's Guide to Advanced…", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelCompact": "L300", "levelLabel": "L300", "controlMode": "Shadow Mode -\u003e On-the-Loop", "services": "On-the-Loop Hard Gates, Context Layer, Shadow A/B Testing, Pizza Parlor Containers, Fault Injection Simulator", "speakers": ["Jonathan Allen", "Carrie Wood"], "speakersLine": "Jonathan Allen · Carrie Wood", "headlineMetric": "26,000 · Production Agents at…", "summary": "Running 26,000 production agents taught Amazon three brutal truths: 93% click-approve prompts create Challenger-style deviance drift, adding builders to unadapted squads snaps productivity right back to baseline, and escaping 1-in-3 on-call burnout requires ~40-person Pizza Parlor containers—not cutting junior engineers.", "metrics": ["26,000 Production Agents at Amazon", "93% Blind Click-Approve Prompts", "34% vs Baseline Harness Gain vs 500+ Brownfield Regression", "1 in 40 Pizza Parlor On-Call Load"]}, {"id": "session-2026-modernizing-systems-for-ai", "kind": "Session Deep Dive", "title": "A Leader's Guide to Modernizing Systems for AI, with AI", "shortTitle": "A Leader's Guide to Modernizi…", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelCompact": "L300", "levelLabel": "L300", "controlMode": "Sort-Unlock-Decide-Start · Context + MCP Gateway", "services": "AWS Transform (ARA \u0026 MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, Apache Spark, AWS Lambda", "speakers": ["Sree Ratnasinghe", "Matthias Patzak"], "speakersLine": "Sree Ratnasinghe · Matthias Patzak", "headlineMetric": "70% · Fortune 500 Software 20…", "summary": "Up to 70% of Fortune 500 software is older than 20 years, yet 'fix foundations first' vs 'show AI first' is a false deadlock. Sree and Matthias prove AI jumps from ~30% to 85% code accuracy only when leaders triage Zones A-D, run Cyber Monday-style Agent Storming, decouple monoliths behind an MCP gateway, map 3x3 context files, and own parallel cutover decisions.", "metrics": ["70% Fortune 500 Software \u003e20 Yrs Old", "30% -\u003e 85% BCG Accuracy After Context Map", "90%+ / 80% ADP Rule Effort \u0026 Time Cut", "3 mo -\u003e 42 min Airline 500-Test Pipeline"]}, {"id": "session-2026-predicting-and-proving-ai-value", "kind": "Session Deep Dive", "title": "A Leader's Guide to Predicting and Proving AI Value", "shortTitle": "A Leader's Guide to Predictin…", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelCompact": "L300", "levelLabel": "L300", "controlMode": "Cost-Lever Stacking + Quarterly Investment Matrix", "services": "Amazon Bedrock (Prompt Routing, Caching, Batch), AWS Quick, Eval Gates, Chargeback Telemetry", "speakers": ["Lindsey Drake", "Chris Hennesey"], "speakersLine": "Lindsey Drake · Chris Hennesey", "headlineMetric": "1.00x - 0.27x · Frontier Spen…", "summary": "Teams pull only 2–3 of 16+ cost levers while budgeting AI for Org with '$40/seat' assumptions. Lindsey and Chris prove model right-sizing (0.48x), caching (0.36x), and batching (0.27x) slash spend ~73%, while Amazon Work Center (+34% throughput, -38% reopens), Payments Accounting (14K hrs saved, 93% sentiment), and baseline-gated Quarterly Matrix reviews turn diffuse AI hype into P\u0026L truth.", "metrics": ["1.00x -\u003e 0.27x Frontier Spend After 3 Stacked Levers", "300x Frontier vs Open-Weight Model Price Spread", "$0.10 / 10d-\u003e4d Mortgage File Unit Cost \u0026 Cycle Cut", "+34% / +35% / -38% Amazon Work Center Ops Proof"]}, {"id": "announce-2026-agentic-teams-on-the-loop", "kind": "Launch Broadcast", "title": "Why 93% 'Approve' Prompts Break Human-in-the-Loop—And Amazon's 26,000-Agent Playbook", "shortTitle": "Why 93% 'Approve' Prompts Bre…", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelCompact": "L300", "levelLabel": "L300", "controlMode": "Shadow Mode -\u003e On-the-Loop", "services": "On-the-Loop Guardrails, Shadow A/B Parity, Fault Injection Simulator, External Hard Gates", "speakers": ["Jonathan Allen", "Carrie Wood"], "speakersLine": "Jonathan Allen · Carrie Wood", "headlineMetric": "26,000 · Production Agents at…", "summary": "Amazon runs 26,000 production agents—yet Jonathan and Carrie warn that 'human-in-the-loop' fails fast when teams blindly click Approve on 93% of permission prompts. Worse, dropping 500+ builders into brownfield squads spiked short-term output before snapping right back to zero—exposing context layers, external non-LLM gates, and 40-person Pizza Parlor containers as the real levers.", "metrics": ["26,000 Production Agents at Amazon", "93% Prompts Clicked Approve Blindly", "34% vs 0% Harness Gain vs Brownfield Net", "1 in 40 Pizza Parlor On-Call Load"]}, {"id": "announce-2026-modernizing-for-ai-with-ai", "kind": "Launch Broadcast", "title": "Don't Wait to Modernize: How Enterprises Turn 30% AI Demos into 85% Production Engines", "shortTitle": "Don't Wait to Modernize: How…", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelCompact": "L300", "levelLabel": "L300", "controlMode": "Sort-Unlock-Decide-Start · Context + MCP Gateway", "services": "AWS Transform (ARA \u0026 MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, AWS Lambda", "speakers": ["Sree Ratnasinghe", "Matthias Patzak"], "speakersLine": "Sree Ratnasinghe · Matthias Patzak", "headlineMetric": "30% - 85% · BCG AI Code Accur…", "summary": "Engineers want to fix every legacy database first. CFOs demand flashy AI results first. Sree and Matthias expose why both sides lose: AI amplifies whatever discipline or chaos already runs in your org—jumping from 30% to 85% accuracy only when paired with context maps, decoupled domain gateways, and non-delegated leadership decisions.", "metrics": ["30% -\u003e 85% BCG AI Code Accuracy After Context Map", "90%+ / 80% ADP Rule Effort \u0026 Time Cut (1.1M Clients)", "3 mo -\u003e 42 min Airline 500-Test Rostering Pipeline", "£81M UK Bank Fine for Delegating Ownership"]}, {"id": "announce-2026-predicting-and-proving-ai-value", "kind": "Launch Broadcast", "title": "Why '$40/Seat' AI Budgets Collapse: How Stacked Levers Cut Inference to 0.27x Without Slowing Teams", "shortTitle": "Why '$40/Seat' AI Budgets Col…", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelCompact": "L300", "levelLabel": "L300", "controlMode": "Cost-Lever Stacking + Quarterly Investment Matrix", "services": "Amazon Bedrock (Intelligent Prompt Routing, Prompt Caching, Batch Inference), AWS Quick, Eval Gates", "speakers": ["Lindsey Drake", "Chris Hennesey"], "speakersLine": "Lindsey Drake · Chris Hennesey", "headlineMetric": "1.00x - 0.27x · Frontier Cost…", "summary": "Teams budget AI like '$40 a seat' SaaS tools—then get blindsided when agents consume tokens across core workflows at variable outcome scale. Lindsey and Chris expose why cost fears resemble shark attacks: teams pull only 2–3 of 16+ cost levers (leaving a 0.27x reduction untouched) and launch pilots without baselines—proving ROI only when unit economics tie directly to P\u0026L reallocation and business metrics.", "metrics": ["1.00x -\u003e 0.27x Frontier Cost After 3 Stacked Levers", "$0.10 / 10d-\u003e4d Mortgage Unit Cost \u0026 Cycle Cut", "+34% / +35% / -38% Amazon Work Center Ops Proof", "14K -\u003e 200K hrs Payments Accounting Anomaly Sweep"]}]</script>
   <script type="application/json" id="portal-copy-payloads">{"payload-linkedin-announce-2026-agentic-teams-on-the-loop": "Everyone thinks the bottleneck in AI engineering is getting agents to write code.\n\nAt Amazon (26,000 production agents in flight), Jonathan Allen and Carrie Wood exposed the uncomfortable truth:\n• 93% of interactive agent permission prompts are clicked \"Approve\" without reading — classic Challenger-style \"normalization of deviance.\"\n• Deploying 500+ AI-enabled builders into brownfield squads created a brief productivity sugar high, then snapped straight back to baseline because code review and context fractured.\n• And small 4-person AI squads crush engineers under 1-in-3 on-call rotations unless wrapped in ~40-person \"Pizza Parlor\" containers (1-in-40 load).\n\nThe cure is NOT keeping humans stuck clicking \"Approve\":\n1) Move humans ON-THE-LOOP with Shadow A/B parity + deterministic limits strictly outside the LLM (like 2B/day sanctions screening across 163 businesses).\n2) Invest aggressively in the Context Layer from day one (Matt Toohey's 18-month lesson) and anchor un-deletable tests onto the actual path teams walk.\n3) Keep hiring junior engineers (Amazon is adding 11,000+ interns/grads — as Matt Garman put it, replacing them is \"one of the dumbest things I've ever heard\") and forge L4 judgment with flight-simulator rigor.\n\nExplore the interactive diagrams, 13-model topology catalog \u0026 runnable Ownership Gate:\nhttps://vadde.github.io/re-Invent/#announce-2026-agentic-teams-on-the-loop\n\n#AWSreInvent #AgenticAI #SoftwareArchitecture #EngineeringLeadership #CloudArchitecture", "payload-x-announce-2026-agentic-teams-on-the-loop": "93% of agent permission prompts get clicked \"Approve\" without reading.\n\nInside Amazon's 26,000-agent reality check:\n• Human-in-the-loop -\u003e Normalization of Deviance\n• Fix: Shadow A/B + hard non-LLM limits + 40-person Pizza Parlor containers (1-in-40 on-call) + keep hiring juniors (11k+ grads).\n\nVisual teardown \u0026 runnable Python gate:\nhttps://vadde.github.io/re-Invent/#announce-2026-agentic-teams-on-the-loop", "payload-link-announce-2026-agentic-teams-on-the-loop": "https://vadde.github.io/re-Invent/#announce-2026-agentic-teams-on-the-loop", "payload-context-announce-2026-agentic-teams-on-the-loop": "TRIGGER: Refactoring SDLC review, permission prompts, on-call ownership, or team boundaries for AI-assisted software delivery.\nINVARIANTS:\n  1. Replace high-frequency human-in-the-loop approval popups (93% rubber-stamp risk) with deterministic external gates outside the LLM.\n  2. Require named human ownership and immutable external verification tests so agents cannot delete failing tests to pass locally.\n  3. Size on-call containers to ~40 engineers (\"Pizza Parlor\" 1-in-40 load) rather than starving tiny 4-person squads in 1-in-3 rotations.\n  4. Preserve L4 entry-level hiring alongside Fault Injection Simulator drills, on-call shadowing, and COE rigor.\nESCALATION_BOUNDARIES:\n  - Any irreversible external mutation (refunds, prod deploys, IAM grants) must enforce hard non-LLM policy bounds or trigger Shadow A/B comparison first.\nHARD_ANTI_PATTERNS:\n  - Relying on interactive click-to-approve prompts as your safety layer.\n  - Dropping 500+ builders onto brownfield squads without context-layer curation or PR review redesign.\n  - Eliminating junior roles because L4 coding velocity rises.\nVERIFICATION_TARGET: Execute the paired `on_the_loop_ownership_gate.py` module from `#session-2026-agentic-team-models` (`assert exit code 0`).", "payload-linkedin-announce-2026-modernizing-for-ai-with-ai": "Every enterprise AI roadmap stalls over the same boardroom argument:\n\nEngineering says: \"Give us 18 months to clean up the core first.\"\nFinance says: \"Forget core tech debt—ship AI results this quarter.\"\n\nAt AWS re:Invent (SNR315), Sree Ratnasinghe and Matthias Patzak broke that stalemate wide open with hard production math:\n• AI is an amplifier—if your release pipeline and data are chaotic, AI simply multiplies chaos faster.\n• In a Boston Consulting Group enterprise study, AI code-change accuracy sat at just ~30% during Year 1—until teams mapped application dependencies and data flows, jumping accuracy straight to 85%.\n• ADP combined AWS Transform and Kiro on a 4-decade mainframe serving 1.1M+ clients (77M statements), cutting rule-extraction effort by 90%+ and extraction time by 80%, while compressing 300+ Zone A data-center app provisions from weeks to 2 days.\n• An airline running 600 critical apps compressed a 500-test rostering cycle from 3 months manual testing down to 42 minutes.\n\nThe catch? Don't slap an MCP endpoint over an unsplit monolith, and never outsource core cutover decisions (ask the UK bank hit with an £81M fine after losing control of partners).\n\nFull visual playbook (4-Zone Triage Matrix, Cyber Monday Agent Storming, 3x3 Context Map, and runnable Python Gate):\nhttps://vadde.github.io/re-Invent/#announce-2026-modernizing-for-ai-with-ai\n\n#AWSreInvent #EnterpriseModernization #AgenticAI #AWS #SoftwareArchitecture #Leadership", "payload-x-announce-2026-modernizing-for-ai-with-ai": "\"Fix legacy first\" vs. \"Show AI first\" is a false binary.\n\nInside Sree Ratnasinghe \u0026 Matthias Patzak's SNR315 blueprint:\n• BCG: ~30% -\u003e 85% AI accuracy once apps + data flows are mapped\n• ADP: 90%+ less rule effort, 300+ apps provisioned in 2 days\n• Airline: 3 months manual rostering QA -\u003e 42 mins\n• UK Bank trap: £81M fine for outsourcing decision ownership\n\nFull visual teardown \u0026 Python validator:\nhttps://vadde.github.io/re-Invent/#announce-2026-modernizing-for-ai-with-ai", "payload-link-announce-2026-modernizing-for-ai-with-ai": "https://vadde.github.io/re-Invent/#announce-2026-modernizing-for-ai-with-ai", "payload-context-announce-2026-modernizing-for-ai-with-ai": "TRIGGER: Planning legacy-to-cloud or monolith-to-agent modernization programs, selecting agent candidates, designing MCP service boundaries, or governing parallel cutovers.\nINVARIANTS:\n  1. Triage every workload cleanly into Zone A (Accelerate), Zone B (Recursive Unlock), Zone C (Wrap \u0026 Extend), or Zone D (Document \u0026 Contain) before writing migration code.\n  2. Never burn LLM tokens on deterministic \"if A do B then C\" rules, and never deploy autonomous agents over unready or ungoverned data domains.\n  3. Enforce Agentic Readiness (\"One High risk blocks the agent\") and all 6 system foundations (API-first, Observability, Identity \u0026 Trust, Discoverability, Externalized Rules, Governance \u0026 Policy) before production.\n  4. Map explicit 3x3 context files (Org / Team / Individual across Product, Tech, Project) and decompose monoliths behind domain gateways instead of exposing raw monoliths via MCP.\n  5. Require all 7 parallel-run readiness owners (Data record, Batch scheduler, Interface feeds, IAM identity, day-one pager, Rollback trigger, Cutover lead) before switching off legacy systems.\nESCALATION_BOUNDARIES:\n  - Any high-risk / write-enabled / irreversible workflow (issuing large refunds, blocking customers for fraud, production cutover without 12k+/6-month parity) must block autonomy or enforce strict policy gates.\nHARD_ANTI_PATTERNS:\n  - Committing enterprise roadmaps on a demo or coding before designing target architecture.\n  - Treating one model or tool as sufficient for every task, measuring lines of code, or delegating cutover/funding decisions to external suppliers.\nVERIFICATION_TARGET: Execute `modernization_triage_and_gate.py` inside `#session-2026-modernizing-systems-for-ai` (`assert exit code 0`).", "payload-linkedin-announce-2026-predicting-and-proving-ai-value": "Most enterprise AI budgets break for one simple reason: leaders budget using the \"$40 a seat\" answer while their business lives the variable agentic outcome reality.\n\nAt AWS re:Invent, Lindsey Drake (CFO \u0026 VP Finance, Applied AI Solutions at AWS) and Chris Hennesey (Executive in Residence at AWS) shared the exact unit-economics playbook Amazon Finance and enterprise executives use to predict costs and prove ROI:\n• Treat AI cost as math, not weather: teams sit on 16+ engineering/FinOps levers yet pull only 2–3. Combining model right-sizing (0.48x), prompt caching (0.36x), and off-path batching (0.27x) drops spend to roughly a quarter of all-frontier execution.\n• Translate tokens to transactions: ~$0.10 per mortgage file (30K tokens) compressed offers from 10 days to 4 days (-60% cycle time, -35% cost per file).\n• Prove hard P\u0026L value on existing business metrics: Amazon's Work Center unified 10+ systems and 600+ processes for +34% throughput, +35% first-time resolution, and -38% reopened cases, while Payments Accounting's anomaly pilot saved 14,000 hours (200,000-hour opportunity) with 93% positive user sentiment.\n• Remember Chris's warning: if productivity rises 30% but headcount/budget isn't reallocated, your income statement doesn't budge—total cost just goes UP.\n\nFull visual playbook (Dunning-Kruger curve, Iceberg costs, 1.00x-\u003e0.27x chart, 16 levers, Quarterly Stop/Double-Down Matrix \u0026 runnable Python Unit-Economics Gate):\nhttps://vadde.github.io/re-Invent/#announce-2026-predicting-and-proving-ai-value\n\n#AWSreInvent #FinOps #AIEconomics #AgenticAI #CFO #EnterpriseArchitecture", "payload-x-announce-2026-predicting-and-proving-ai-value": "Most teams budget AI like \"$40/seat\" software while running variable outcome-scale agents.\n\nInside Lindsey Drake \u0026 Chris Hennesey's AWS AI Value playbook:\n• Model choice + caching + batching cuts cost 1.00x -\u003e 0.27x (~1/4 frontier price)\n• Mortgage file AI: $0.10/tx, 10 days -\u003e 4 days (-35% cost/app)\n• Amazon Work Center: +34% throughput, +35% FTR, -38% reopens\n• Cost spikes = shark attacks: put up telemetry lifeguards, not flat bans\n\nVisual breakdown \u0026 runnable Python gate:\nhttps://vadde.github.io/re-Invent/#announce-2026-predicting-and-proving-ai-value", "payload-link-announce-2026-predicting-and-proving-ai-value": "https://vadde.github.io/re-Invent/#announce-2026-predicting-and-proving-ai-value", "payload-context-announce-2026-predicting-and-proving-ai-value": "TRIGGER: Forecasting enterprise GenAI/agentic budgets, defending AI ROI to a CFO or board, choosing model/caching/batching architectures, or conducting quarterly AI portfolio reviews.\nINVARIANTS:\n  1. Categorize every workload across AI for Me ($/seat), AI for Team (workflow consumption), and AI for Org (cost x business volume) before budgeting.\n  2. Separate incremental above-the-waterline spend (tokens, AI compute, people) from shared foundation costs (data readiness, integration, security, change management).\n  3. Stack default cost engineering levers (small/open-weight routing, concise outputs, caching, batching, loop/turn caps, eval gates) before scaling agent traffic (target 1.00x -\u003e ~0.27x).\n  4. Capture pre-pilot baselines (cycle time, unit cost, CSAT, defect/rework rate), pair every efficiency metric with a quality counterbalance, and verify labor/budget reallocation before claiming P\u0026L savings.\n  5. Govern portfolios via Quarterly Investment Matrix reviews (Continue / Double Down / Stop) gated on Data Readiness, Process Maturity, and Technology Readiness.\nESCALATION_BOUNDARIES:\n  - Projects lacking baseline metrics, missing quality counter-metrics, or stalled by data/process immaturity must halt expansion (\"STOP -\u003e free resources \u0026 reinvest\").\nHARD_ANTI_PATTERNS:\n  - Running routine classification tasks on frontier models by default or carrying bloated chat history across turns.\n  - Applying flat per-user spend caps instead of role-tiered budgets + live spotter alerts.\n  - Rewarding raw token/adoption leaderboards disconnected from existing business KPIs.\nVERIFICATION_TARGET: Execute `ai_unit_economics_and_matrix_gate.py` inside `#session-2026-predicting-and-proving-ai-value` (`assert exit code 0`).", "payload-session-context-session-2026-agentic-team-models": "TRIGGER: Designing engineering org topology, agent autonomy boundaries, test enforcement, or junior-to-principal talent pipelines in an AI-accelerated enterprise.\nINVARIANTS:\n  1. Keep verification tests, refund/spend caps, and production policy gates strictly OUTSIDE the LLM context window so an agent cannot edit failing tests away.\n  2. Promote agent workflows through Shadow Mode -\u003e A/B quality parity -\u003e Named-Owner On-the-Loop autonomy; ban high-frequency human-in-the-loop popups (93% blind approval rate).\n  3. Invest in the enterprise Context Layer from day one rather than bolting tools onto brownfield silos (500+ builders regressed to baseline without workflow + review redesign).\n  4. Wrap small shipping teams inside ~40-person Pizza Parlor director containers (1-in-40 on-call vs 1-in-3 burnout in 4-person squads).\n  5. Protect L4/entry-level hiring (11,000+ new grads) using deliberate simulator practice (Fault Injection Simulator, shadowed on-call, COE writing) and \"I don't know\" leadership humility.\nESCALATION_BOUNDARIES:\n  - Any external side effect or unverified policy change triggers deterministic halt/rollback outside the model unless backed by immutable non-LLM assertions and a named human owner.\nHARD_ANTI_PATTERNS:\n  - Treating human click-to-approve dialogs as a security control (\"normalization of deviance\").\n  - Letting coding agents run or mutate their own acceptance test suite without external CI enforcement.\n  - Halting junior hiring while pulling senior ICs into full-time coordination burnout.\nVERIFICATION_TARGET: Execute `on_the_loop_ownership_gate.py` inside the `session-2026-agentic-team-models` workbench (`assert exit code 0`).", "payload-session-link-session-2026-agentic-team-models": "https://vadde.github.io/re-Invent/#session-2026-agentic-team-models", "payload-session-context-session-2026-modernizing-systems-for-ai": "TRIGGER: Classifying legacy estates for AI modernization, deciding between deterministic rules vs autonomous agents, designing MCP gateways, or structuring enterprise repository context files.\nINVARIANTS:\n  1. Triage every system first into Zone A (Accelerate), Zone B (Recursive Unlock), Zone C (Wrap \u0026 Extend), or Zone D (Document \u0026 Contain) after retiring unused software.\n  2. Use 2-filter Agent Storming: keep \"if A do B then C\" logic in deterministic rules (not tokens), pause agents if data is unready, and gate autonomy on Reversibility x Verifiability.\n  3. Satisfy all 6 Agent-Readiness foundations (API-first, Observability, Identity \u0026 Trust, Discoverability, Externalized Rules, Governance \u0026 Policy) and enforce ARA's \"One High blocks the agent\" rule before production.\n  4. Provide structured 3x3 context files (Org / Team / Individual across Product, Technology, Project) rather than context-blind code prompts (30% -\u003e 85% accuracy jump).\n  5. Decompose monoliths into bounded domain services behind an MCP Gateway instead of wrapping one blurry monolith API.\nESCALATION_BOUNDARIES:\n  - Hard-to-undo or hard-to-verify actions (blocking customers, uncapped refunds, blind parallel cutovers) must block autonomous writes or route to named human policy owners.\nHARD_ANTI_PATTERNS:\n  - Committing enterprise programs from a vendor demo or coding before architecture and domain understanding exist.\n  - Exposing an unsplit monolith directly over MCP (\"too much context, guessed boundaries, latency, cascading failure\").\n  - Delegating system order, tranche funding, or parallel cutover decisions to external suppliers.\nVERIFICATION_TARGET: Execute `modernization_triage_and_gate.py` inside `#session-2026-modernizing-systems-for-ai` (`assert exit code 0`).", "payload-session-link-session-2026-modernizing-systems-for-ai": "https://vadde.github.io/re-Invent/#session-2026-modernizing-systems-for-ai", "payload-session-context-session-2026-predicting-and-proving-ai-value": "TRIGGER: Forecasting agentic AI consumption, converting token bills to transaction unit economics, auditing P\u0026L labor impact, or running Quarterly Investment Matrix reviews.\nINVARIANTS:\n  1. Separate AI for Me ($40/seat), AI for Team (workflow variable), and AI for Org (outcome-driven production consumption) rather than mixing cost models.\n  2. Budget incremental AI costs above the waterline (tokens, inference infra, people) cleanly apart from shared foundations (data readiness, integration, security, change management).\n  3. Stack routing (30-50%+), prompt caching (up to 90% input savings), and off-path batching (~50%) alongside fresh conversations, concise output caps, and agent loop bounds (~0.27x target).\n  4. Capture baselines before launch, measure existing business metrics (time, cost, revenue, CSAT, risk) with counterbalancing quality KPIs, and tie time saved to actual budget/labor reallocation.\n  5. Run quarterly portfolio reviews ranking bets for Continue, Double Down, or Stop across Data Readiness, Process Maturity, and Technology Readiness.\nESCALATION_BOUNDARIES:\n  - Flag any AI pilot reporting \u003e20% time savings with zero headcount/capacity reallocation Plan or missing pre-launch baseline as unproven ROI.\nHARD_ANTI_PATTERNS:\n  - Retaining bloated multi-turn context histories where every message repays full token input.\n  - Adopting blank flat spend caps across power teams or tracking adoption leaderboards without customer outcomes.\nVERIFICATION_TARGET: Execute `ai_unit_economics_and_matrix_gate.py` inside `#session-2026-predicting-and-proving-ai-value` (`assert exit code 0`).", "payload-session-link-session-2026-predicting-and-proving-ai-value": "https://vadde.github.io/re-Invent/#session-2026-predicting-and-proving-ai-value"}</script>
   <script src="./app.js"></script>
 </body>

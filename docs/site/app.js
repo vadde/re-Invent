@@ -16,6 +16,7 @@
     activeYear: localStorage.getItem('reinvent_active_year') || 'all',
     activeLevel: localStorage.getItem('reinvent_active_level') || 'all',
     activeFamily: null,
+    activeControlMode: null,
     density: localStorage.getItem('reinvent_density') || 'architect',
     audioEnabled: localStorage.getItem('reinvent_audio_enabled') === 'true', // Opt-in for external blog visitors
     zoomLevel: parseFloat(localStorage.getItem('reinvent_content_zoom')) || 1.0,
@@ -360,7 +361,7 @@
   function navigateToTarget(targetEl) {
     if (!targetEl) return;
 
-    // 0. Ensure any active Year, Level or Family filter does not conceal the deep-linked target
+    // 0. Ensure any active Year, Level, Family or Governance filter does not conceal the deep-linked target
     const yearScope = targetEl.closest('[data-year]');
     const targetYear = yearScope ? yearScope.dataset.year : null;
     if (targetYear && STATE.activeYear !== 'all' && STATE.activeYear !== targetYear && window.reinventSetYearFilter) {
@@ -374,7 +375,12 @@
     const familyScope = targetEl.closest('[data-family]');
     const targetFam = familyScope ? familyScope.dataset.family : null;
     if (targetFam && STATE.activeFamily && STATE.activeFamily !== targetFam && window.reinventSetFamilyFilter) {
-      window.reinventSetFamilyFilter('all', false);
+      window.reinventSetFamilyFilter('all', false, false);
+    }
+    const controlScope = targetEl.closest('[data-control-mode]');
+    const targetCtrl = controlScope ? controlScope.dataset.controlMode : null;
+    if (targetCtrl && STATE.activeControlMode && STATE.activeControlMode !== targetCtrl && window.reinventSetControlModeFilter) {
+      window.reinventSetControlModeFilter('all', false);
     }
 
     STATE.isProgrammaticScroll = true;
@@ -845,28 +851,49 @@
     const familySelect = document.getElementById('hero-family-select');
     const familyChips = Array.from(document.querySelectorAll('.family-chip'));
     const radarCards = Array.from(document.querySelectorAll('.family-radar-card'));
+    const levelRows = Array.from(document.querySelectorAll('tr[data-level-row]'));
     const broadcasts = Array.from(document.querySelectorAll('.broadcast-card'));
     const chapters = Array.from(document.querySelectorAll('.pattern-chapter'));
+    const heroResetBtn = document.getElementById('hero-reset-filters-btn');
+    const overviewSlicePill = document.getElementById('overview-active-slice-pill');
+    const familiesDomainStatus = document.getElementById('families-domain-status');
+
+    function levelMatches(cardLevel, filterLevel) {
+      if (!filterLevel || filterLevel === 'all') return true;
+      return Boolean(cardLevel && cardLevel.toUpperCase().startsWith(filterLevel.toUpperCase()));
+    }
 
     function applyFilters() {
       const activeYear = STATE.activeYear || 'all';
       const activeLevel = STATE.activeLevel || 'all';
       const activeFam = STATE.activeFamily;
+      const activeCtrl = STATE.activeControlMode;
 
       let visibleLaunches = 0;
       let visibleSessions = 0;
       let visibleDiagrams = document.getElementById('mermaid-diagram-master-flowchart') ? 1 : 0;
       const visibleYears = new Set();
-      const famCounts = {};
+      const famSessionCounts = {};
+      const famBriefCounts = {};
+      const levelSessionCounts = {};
+      const levelBriefCounts = {};
 
       broadcasts.forEach(card => {
         const y = card.dataset.year || '';
         const lvl = card.dataset.level || '';
         const fam = card.dataset.family || '';
+        const ctrl = card.dataset.controlMode || '';
         const matchYear = activeYear === 'all' || y === activeYear;
-        const matchLevel = activeLevel === 'all' || lvl === activeLevel;
+        const matchLevel = levelMatches(lvl, activeLevel);
         const matchFam = !activeFam || fam === activeFam;
-        const show = matchYear && matchLevel && matchFam;
+        const matchCtrl = !activeCtrl || ctrl === activeCtrl;
+        if (matchYear && matchLevel && matchCtrl && fam) {
+          famBriefCounts[fam] = (famBriefCounts[fam] || 0) + 1;
+        }
+        if (matchYear && matchFam && matchCtrl && lvl) {
+          levelBriefCounts[lvl] = (levelBriefCounts[lvl] || 0) + 1;
+        }
+        const show = matchYear && matchLevel && matchFam && matchCtrl;
         card.style.display = show ? '' : 'none';
         if (show) {
           visibleLaunches += 1;
@@ -878,29 +905,54 @@
         const y = ch.dataset.year || '';
         const lvl = ch.dataset.level || '';
         const fam = ch.dataset.family || '';
+        const ctrl = ch.dataset.controlMode || '';
         const matchYear = activeYear === 'all' || y === activeYear;
-        const matchLevel = activeLevel === 'all' || lvl === activeLevel;
-        if (matchYear && matchLevel && fam) {
-          famCounts[fam] = (famCounts[fam] || 0) + 1;
-        }
+        const matchLevel = levelMatches(lvl, activeLevel);
         const matchFam = !activeFam || fam === activeFam;
-        const show = matchYear && matchLevel && matchFam;
+        const matchCtrl = !activeCtrl || ctrl === activeCtrl;
+        if (matchYear && matchLevel && matchCtrl && fam) {
+          famSessionCounts[fam] = (famSessionCounts[fam] || 0) + 1;
+        }
+        if (matchYear && matchFam && matchCtrl && lvl) {
+          levelSessionCounts[lvl] = (levelSessionCounts[lvl] || 0) + 1;
+        }
+        const show = matchYear && matchLevel && matchFam && matchCtrl;
         ch.style.display = show ? '' : 'none';
         if (show) {
           visibleSessions += 1;
           if (y) visibleYears.add(y);
-          visibleDiagrams += ch.querySelectorAll('pre.mermaid').length;
+          visibleDiagrams += ch.querySelectorAll('.mermaid').length;
         }
       });
 
       document.querySelectorAll('[data-family-count]').forEach(el => {
         const fam = el.getAttribute('data-family-count');
-        el.innerText = String(famCounts[fam] || 0);
+        el.innerText = String(famSessionCounts[fam] || 0);
       });
       document.querySelectorAll('[data-family-radar-count]').forEach(el => {
         const fam = el.getAttribute('data-family-radar-count');
-        const c = famCounts[fam] || 0;
-        el.innerText = `${c} ${c === 1 ? 'Session' : 'Sessions'}`;
+        const sc = famSessionCounts[fam] || 0;
+        const bc = famBriefCounts[fam] || 0;
+        el.innerText = `${sc} ${sc === 1 ? 'Session' : 'Sessions'} · ${bc} ${bc === 1 ? 'Brief' : 'Briefs'}`;
+      });
+      radarCards.forEach(card => {
+        const fam = card.dataset.familyCard || '';
+        const total = (famSessionCounts[fam] || 0) + (famBriefCounts[fam] || 0);
+        card.classList.toggle('is-empty-domain', total === 0);
+        card.setAttribute('aria-pressed', activeFam === fam ? 'true' : 'false');
+      });
+
+      levelRows.forEach(row => {
+        const lvl = row.dataset.levelRow || '';
+        const sc = levelSessionCounts[lvl] || 0;
+        const bc = levelBriefCounts[lvl] || 0;
+        const badge = row.querySelector(`[data-level-match-count="${lvl}"]`);
+        if (badge) {
+          badge.innerText = `${sc} ${sc === 1 ? 'Session' : 'Sessions'} · ${bc} ${bc === 1 ? 'Brief' : 'Briefs'}`;
+        }
+        row.classList.toggle('is-empty-level', sc + bc === 0);
+        row.classList.toggle('is-active-level', activeLevel === lvl);
+        row.setAttribute('aria-pressed', activeLevel === lvl ? 'true' : 'false');
       });
 
       const hudLaunches = document.getElementById('hud-broadcasts-count');
@@ -917,13 +969,49 @@
         const yrCount = visibleYears.size || (activeYear === 'all' ? 0 : 1);
         mastheadPill.innerText = `${yrCount} ${yrCount === 1 ? 'Year' : 'Years'} · ${visibleLaunches} ${visibleLaunches === 1 ? 'Brief' : 'Briefs'} · ${visibleSessions} ${visibleSessions === 1 ? 'Session' : 'Sessions'} · ${visibleDiagrams} Diagrams`;
       }
+
+      const hasActiveFilter = activeYear !== 'all' || activeLevel !== 'all' || Boolean(activeFam) || Boolean(activeCtrl);
+      if (heroResetBtn) {
+        heroResetBtn.hidden = !hasActiveFilter;
+      }
+
+      if (overviewSlicePill) {
+        const yrLabel = activeYear === 'all' ? 'All Years' : activeYear;
+        const lvlLabel = activeLevel === 'all' ? 'All Levels' : (activeLevel === 'L000' ? 'Keynotes' : activeLevel);
+        const parts = [yrLabel, lvlLabel];
+        if (activeFam) parts.push(activeFam);
+        if (activeCtrl) parts.push(activeCtrl);
+        parts.push(`${visibleSessions} ${visibleSessions === 1 ? 'Session' : 'Sessions'}`);
+        parts.push(`${visibleLaunches} ${visibleLaunches === 1 ? 'Brief' : 'Briefs'}`);
+        overviewSlicePill.innerText = parts.join(' · ');
+      }
+
+      if (familiesDomainStatus) {
+        if (!hasActiveFilter) {
+          familiesDomainStatus.innerText = 'Domain Matrix · Live Filtered Counts';
+        } else if (activeFam) {
+          familiesDomainStatus.innerText = `${activeFam} Active · ${visibleSessions} Sessions · ${visibleLaunches} Briefs`;
+        } else {
+          const scope = [activeYear === 'all' ? 'All Years' : activeYear, activeLevel === 'all' ? 'All Levels' : activeLevel];
+          if (activeCtrl) scope.push(activeCtrl);
+          familiesDomainStatus.innerText = `Slice: ${scope.join(' · ')}`;
+        }
+      }
+
+      if (typeof window.reinventSyncOverviewUI === 'function') {
+        window.reinventSyncOverviewUI({
+          activeYear,
+          activeLevel,
+          activeFam,
+          activeCtrl,
+          hasActiveFilter,
+          visibleSessions,
+          visibleLaunches
+        });
+      }
     }
 
-    function setFamilyFilter(fam, playSound = true) {
-      const normalized = (!fam || fam === 'all') ? null : fam;
-      const nextFam = (normalized && STATE.activeFamily === normalized) ? null : normalized;
-      STATE.activeFamily = nextFam;
-
+    function syncFamilyWidgets(nextFam) {
       if (familySelect) {
         familySelect.value = nextFam || 'all';
       }
@@ -933,37 +1021,80 @@
         c.classList.toggle('active', pressed);
         c.setAttribute('aria-pressed', pressed ? 'true' : 'false');
       });
-      radarCards.forEach(c => {
-        c.setAttribute('aria-pressed', c.dataset.familyCard === nextFam ? 'true' : 'false');
+    }
+
+    function setFamilyFilter(fam, playSound = true, toggleIfSame = true) {
+      const normalized = (!fam || fam === 'all') ? null : fam;
+      const nextFam = (toggleIfSame && normalized && STATE.activeFamily === normalized) ? null : normalized;
+      STATE.activeFamily = nextFam;
+      syncFamilyWidgets(nextFam);
+      applyFilters();
+      if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+    }
+
+    function setControlModeFilter(ctrl, playSound = true) {
+      STATE.activeControlMode = (!ctrl || ctrl === 'all') ? null : ctrl;
+      applyFilters();
+      if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+    }
+
+    function resetAllFilters(playSound = true) {
+      STATE.activeYear = 'all';
+      STATE.activeLevel = 'all';
+      STATE.activeFamily = null;
+      STATE.activeControlMode = null;
+      localStorage.setItem('reinvent_active_year', 'all');
+      localStorage.setItem('reinvent_active_level', 'all');
+      document.querySelectorAll('.year-pill-btn').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.yearTarget === 'all' ? 'true' : 'false');
       });
+      document.querySelectorAll('.level-pill-btn').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.levelTarget === 'all' ? 'true' : 'false');
+      });
+      syncFamilyWidgets(null);
       applyFilters();
       if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
     }
 
     window.reinventApplyFilters = applyFilters;
     window.reinventSetFamilyFilter = setFamilyFilter;
+    window.reinventSetControlModeFilter = setControlModeFilter;
+    window.reinventResetFilters = resetAllFilters;
+
+    if (heroResetBtn) {
+      heroResetBtn.addEventListener('click', () => resetAllFilters(true));
+    }
 
     if (familySelect) {
       familySelect.addEventListener('change', () => {
-        const val = familySelect.value || 'all';
-        STATE.activeFamily = val === 'all' ? null : val;
-        radarCards.forEach(c => {
-          c.setAttribute('aria-pressed', c.dataset.familyCard === STATE.activeFamily ? 'true' : 'false');
-        });
-        applyFilters();
-        if (window.reinventExplorerSync) window.reinventExplorerSync(STATE.activeFamily || 'all');
-        if (HapticAudio && HapticAudio.tap) HapticAudio.tap();
+        setFamilyFilter(familySelect.value || 'all', true, false);
       });
     }
 
     familyChips.forEach(chip => {
-      chip.addEventListener('click', () => setFamilyFilter(chip.dataset.familyTarget, true));
+      chip.addEventListener('click', () => setFamilyFilter(chip.dataset.familyTarget, true, true));
     });
 
     radarCards.forEach(card => {
       card.addEventListener('click', () => {
-        setFamilyFilter(card.dataset.familyCard, true);
-        if (window.reinventExplorerSync) window.reinventExplorerSync(STATE.activeFamily || 'all');
+        setFamilyFilter(card.dataset.familyCard, true, true);
+      });
+    });
+
+    levelRows.forEach(row => {
+      const toggleLevelRow = () => {
+        const targetLvl = row.dataset.levelRow || 'all';
+        const nextLvl = STATE.activeLevel === targetLvl ? 'all' : targetLvl;
+        if (window.reinventSetLevelFilter) {
+          window.reinventSetLevelFilter(nextLvl, true);
+        }
+      };
+      row.addEventListener('click', toggleLevelRow);
+      row.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleLevelRow();
+        }
       });
     });
 
@@ -1187,15 +1318,23 @@
   // 9. DATA-DRIVEN ARCHITECTURE & SESSION EXPLORER
   // ---------------------------------------------------------------------------
   function initSiftSimulator() {
+    const inputYear = document.getElementById('sift-input-year');
     const inputFamily = document.getElementById('sift-input-type');
     const inputControl = document.getElementById('sift-target-goal');
     const inputLevel = document.getElementById('sift-constraint-n');
+    const sliceBadge = document.getElementById('sift-slice-badge');
+    const siftResetBtn = document.getElementById('sift-reset-btn');
     const patternName = document.getElementById('sift-matched-name');
     const familyPill = document.getElementById('sift-family-pill');
     const mantraText = document.getElementById('sift-mantra-text');
+    const matchListEl = document.getElementById('sift-match-list');
     const metricsRow = document.getElementById('sift-metrics-row');
     const actionLink = document.getElementById('sift-action-link');
     const dataScript = document.getElementById('portal-explorer-data');
+    const synthesisTitle = document.getElementById('overview-synthesis-title');
+    const synthesisCaption = document.getElementById('overview-synthesis-caption');
+    const heroMermaid = document.getElementById('mermaid-diagram-master-flowchart');
+    const overviewDrawer = document.getElementById('sec-overview-drawer');
 
     if (!inputFamily || !inputControl || !inputLevel || !patternName) return;
 
@@ -1208,58 +1347,241 @@
       }
     }
 
-    function evaluateExplorer(emitSound = true) {
-      const familyVal = inputFamily.value;
-      const controlVal = inputControl.value;
-      const levelVal = inputLevel.value;
+    if (heroMermaid && !heroMermaid.dataset.lastMermaidCode) {
+      heroMermaid.dataset.lastMermaidCode = (heroMermaid.textContent || '').trim();
+    }
+
+    function shortMermaidLabel(text, maxLen = 28) {
+      const cleaned = String(text || '')
+        .replace(/["<>{};]+/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (cleaned.length <= maxLen) return cleaned;
+      return cleaned.slice(0, maxLen - 1).trimEnd() + '…';
+    }
+
+    function syncSelectValue(selectEl, targetVal) {
+      if (!selectEl) return;
+      const desired = targetVal || 'all';
+      const hasOption = Array.from(selectEl.options).some(o => o.value === desired);
+      selectEl.value = hasOption ? desired : 'all';
+    }
+
+    function buildDynamicSynthesisMermaid(matches, filterCtx) {
+      const sessionMatches = matches.filter(r => r.kind === 'Session Deep Dive');
+      const briefMatches = matches.filter(r => r.kind === 'Launch Broadcast');
+
+      if (!filterCtx.hasActiveFilter && sessionMatches.length > 0 && heroMermaid && heroMermaid.dataset.ssrMermaidCode) {
+        return heroMermaid.dataset.ssrMermaidCode;
+      }
+
+      if (matches.length === 0) {
+        return [
+          'flowchart LR',
+          '    EMPTY["🔍 No Matching Talks in Active Slice<br/>(Adjust Year · Family · Level · Governance)"]',
+          '    HINT(["↺ Click Reset All to Restore Full Portfolio"])',
+          '    EMPTY --> HINT'
+        ].join('\n');
+      }
+
+      const rootHead = filterCtx.hasActiveFilter ? '🔍 Filtered Slice' : '🎯 Curated Corpus';
+      const sc = sessionMatches.length;
+      const bc = briefMatches.length;
+      const sWord = sc === 1 ? 'Session' : 'Sessions';
+      const bWord = bc === 1 ? 'Brief' : 'Briefs';
+      const primary = (sc > 0 ? sessionMatches : briefMatches).slice(0, 6);
+      const totalPrimary = sc > 0 ? sc : bc;
+
+      const lines = [
+        'flowchart LR',
+        `    ROOT["${rootHead}<br/>(${sc} ${sWord} · ${bc} ${bWord})"]`
+      ];
+
+      primary.forEach((rec, idx) => {
+        const titleLine = shortMermaidLabel(rec.shortTitle || rec.title, 28);
+        const ctrlLine = shortMermaidLabel(rec.controlMode || 'Governance Pattern', 26);
+        const lvl = rec.levelCompact || (rec.level === 'L000' ? 'Keynote' : rec.level || 'L300');
+        const famLabel = shortMermaidLabel(rec.family || 'Cloud Architecture', 22);
+        const metricLine = shortMermaidLabel(rec.headlineMetric || (rec.metrics && rec.metrics[0]) || rec.services || rec.year, 28);
+        lines.push(`    S${idx}["${famLabel} (${lvl})<br/>${titleLine}"]`);
+        lines.push(`    P${idx}(["${ctrlLine}<br/>${metricLine}"])`);
+        lines.push(`    ROOT --> S${idx} --> P${idx}`);
+      });
+
+      if (totalPrimary > primary.length) {
+        lines.push(`    MORE(["+${totalPrimary - primary.length} More Matching Talks in List ↓"])`);
+        lines.push('    ROOT --> MORE');
+      }
+
+      return lines.join('\n');
+    }
+
+    if (heroMermaid && !heroMermaid.dataset.ssrMermaidCode) {
+      heroMermaid.dataset.ssrMermaidCode = (heroMermaid.textContent || '').trim();
+    }
+
+    function renderOverviewFromState(meta) {
+      const yearVal = (meta && meta.activeYear) || STATE.activeYear || 'all';
+      const levelVal = (meta && meta.activeLevel) || STATE.activeLevel || 'all';
+      const familyVal = (meta && 'activeFam' in meta ? meta.activeFam : STATE.activeFamily) || 'all';
+      const controlVal = (meta && 'activeCtrl' in meta ? meta.activeCtrl : STATE.activeControlMode) || 'all';
+      const hasActiveFilter = yearVal !== 'all' || levelVal !== 'all' || familyVal !== 'all' || controlVal !== 'all';
+
+      syncSelectValue(inputYear, yearVal);
+      syncSelectValue(inputFamily, familyVal);
+      syncSelectValue(inputControl, controlVal);
+      syncSelectValue(inputLevel, levelVal);
+
+      if (siftResetBtn) {
+        siftResetBtn.disabled = !hasActiveFilter;
+      }
 
       const matches = records.filter(r => {
+        const yrOk = yearVal === 'all' || r.year === yearVal;
         const famOk = familyVal === 'all' || r.family === familyVal;
         const ctrlOk = controlVal === 'all' || r.controlMode === controlVal;
         const lvlOk = levelVal === 'all' || (r.level && r.level.toUpperCase().startsWith(levelVal.toUpperCase()));
-        return famOk && ctrlOk && lvlOk;
+        return yrOk && famOk && ctrlOk && lvlOk;
       });
 
+      const sessionMatches = matches.filter(r => r.kind === 'Session Deep Dive');
+      const briefMatches = matches.filter(r => r.kind === 'Launch Broadcast');
+      const sc = sessionMatches.length;
+      const bc = briefMatches.length;
+
+      if (sliceBadge) {
+        sliceBadge.innerText = hasActiveFilter
+          ? `${matches.length} ${matches.length === 1 ? 'Match' : 'Matches'} · Live Synced Slice`
+          : 'Synced w/ Feed Filters';
+      }
+
       if (matches.length > 0) {
-        const top = matches[0];
+        const top = sessionMatches[0] || matches[0];
         const lvlTxt = top.levelLabel || (top.level === 'L000' ? 'Keynote (No Level)' : top.level);
-        patternName.innerText = `${top.title} (${matches.length} curated ${matches.length === 1 ? 'match' : 'matches'})`;
+        patternName.innerText = `${top.title} (${sc} ${sc === 1 ? 'Session' : 'Sessions'} · ${bc} ${bc === 1 ? 'Brief' : 'Briefs'} matched)`;
         familyPill.innerText = `${top.familyIcon || '☁️'} ${top.year} · ${top.family} · ${lvlTxt}`;
         mantraText.innerText = top.summary || '';
+
+        if (matchListEl) {
+          matchListEl.innerHTML = matches
+            .map(m => {
+              const kindBadge = m.kind === 'Session Deep Dive' ? '🔬 Workbench' : '📣 Brief';
+              const lvlTag = m.levelCompact || (m.level === 'L000' ? 'Keynote' : m.level);
+              const subParts = [kindBadge, m.year, lvlTag, m.family];
+              if (m.headlineMetric) subParts.push(m.headlineMetric);
+              return `<a class="sift-match-item" href="#${escapeHtml(m.id)}">
+                <span class="sift-match-item-title">${escapeHtml(m.title)}</span>
+                <span class="sift-match-item-meta">${escapeHtml(subParts.join(' · '))}</span>
+              </a>`;
+            })
+            .join('');
+        }
+
         if (metricsRow) {
           metricsRow.innerHTML = (top.metrics || [])
             .map(m => `<span class="nav-pill">${escapeHtml(m)}</span>`)
             .join('');
         }
         if (actionLink) {
+          actionLink.dataset.resetFilters = 'false';
           actionLink.setAttribute('href', `#${top.id}`);
           actionLink.innerText = `Open ${top.kind} →`;
         }
       } else {
-        patternName.innerText = 'No published session in this exact filter slice yet';
-        familyPill.innerText = familyVal === 'all' ? 'All Cloud Domains' : familyVal;
-        mantraText.innerText = 'Switch filters to All or explore our inaugural curated 2026 Agentic Teams Launch & L300 Workbench below.';
+        const activeDescriptor = [
+          yearVal === 'all' ? 'All Years' : yearVal,
+          familyVal === 'all' ? 'All Cloud Domains' : familyVal,
+          controlVal === 'all' ? 'All Governance Modes' : controlVal,
+          levelVal === 'all' ? 'All Levels' : (levelVal === 'L000' ? 'Keynotes' : levelVal)
+        ].join(' · ');
+
+        patternName.innerText = 'No published talk matches this exact filter slice yet';
+        familyPill.innerText = activeDescriptor;
+        mantraText.innerText = 'No curated session workbench or launch brief combines all selected constraints. Relax a selector above or reset all filters to inspect the live deck.';
+        if (matchListEl) {
+          matchListEl.innerHTML = '<div class="sift-match-empty"><span>Empty Intersection: Clear any dimension above or click <strong>↺ Reset All</strong> to restore curated sessions and launch briefs.</span></div>';
+        }
         if (metricsRow) metricsRow.innerHTML = '';
-        if (actionLink && records.length > 0) {
-          actionLink.setAttribute('href', `#${records[0].id}`);
-          actionLink.innerText = 'Jump to Featured 2026 Workbench →';
+        if (actionLink) {
+          actionLink.dataset.resetFilters = 'true';
+          actionLink.setAttribute('href', '#sec-sift');
+          actionLink.innerText = '↺ Reset Filters to Show All Talks';
         }
       }
 
-      if (emitSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+      if (synthesisTitle) {
+        const prefix = hasActiveFilter ? '🗺️ Filtered Slice Synthesis' : '🗺️ Curated Portfolio Synthesis';
+        synthesisTitle.innerText = `${prefix} — ${sc} ${sc === 1 ? 'Session' : 'Sessions'} · ${bc} ${bc === 1 ? 'Brief' : 'Briefs'}`;
+      }
+      if (synthesisCaption) {
+        if (hasActiveFilter) {
+          const activeParts = [];
+          if (yearVal !== 'all') activeParts.push(yearVal);
+          if (familyVal !== 'all') activeParts.push(familyVal);
+          if (levelVal !== 'all') activeParts.push(levelVal === 'L000' ? 'Keynotes' : levelVal);
+          if (controlVal !== 'all') activeParts.push(controlVal);
+          synthesisCaption.innerText = `Live synthesis scoped to: ${activeParts.join(' · ')} (${sc} ${sc === 1 ? 'Session' : 'Sessions'}, ${bc} ${bc === 1 ? 'Brief' : 'Briefs'})`;
+        } else {
+          synthesisCaption.innerText = 'Dynamically synthesized across all curated talks matching active Year, Level, Family & Governance Mode filters';
+        }
+      }
+
+      if (heroMermaid) {
+        const nextCode = buildDynamicSynthesisMermaid(matches, { hasActiveFilter }).trim();
+        const prevCode = (heroMermaid.dataset.lastMermaidCode || '').trim();
+        if (nextCode !== prevCode || heroMermaid.dataset.processed === 'error') {
+          heroMermaid.dataset.lastMermaidCode = nextCode;
+          heroMermaid.removeAttribute('data-processed');
+          heroMermaid.innerHTML = '';
+          heroMermaid.textContent = nextCode;
+          if (overviewDrawer && overviewDrawer.open) {
+            renderMermaidElement(heroMermaid);
+          }
+        }
+      }
     }
 
+    window.reinventSyncOverviewUI = renderOverviewFromState;
     window.reinventExplorerSync = fam => {
-      if (inputFamily && (fam === 'all' || Array.from(inputFamily.options).some(o => o.value === fam))) {
-        inputFamily.value = fam;
-        evaluateExplorer(false);
+      if (window.reinventSetFamilyFilter) {
+        window.reinventSetFamilyFilter(fam || 'all', false, false);
       }
     };
 
-    inputFamily.addEventListener('change', () => evaluateExplorer(true));
-    inputControl.addEventListener('change', () => evaluateExplorer(true));
-    inputLevel.addEventListener('change', () => evaluateExplorer(true));
-    evaluateExplorer(false);
+    if (inputYear) {
+      inputYear.addEventListener('change', () => {
+        if (window.reinventSetYearFilter) window.reinventSetYearFilter(inputYear.value || 'all', true);
+      });
+    }
+    inputFamily.addEventListener('change', () => {
+      if (window.reinventSetFamilyFilter) window.reinventSetFamilyFilter(inputFamily.value || 'all', true, false);
+    });
+    inputControl.addEventListener('change', () => {
+      if (window.reinventSetControlModeFilter) window.reinventSetControlModeFilter(inputControl.value || 'all', true);
+    });
+    inputLevel.addEventListener('change', () => {
+      if (window.reinventSetLevelFilter) window.reinventSetLevelFilter(inputLevel.value || 'all', true);
+    });
+    if (siftResetBtn) {
+      siftResetBtn.addEventListener('click', () => {
+        if (window.reinventResetFilters) window.reinventResetFilters(true);
+      });
+    }
+    if (actionLink) {
+      actionLink.addEventListener('click', e => {
+        if (actionLink.dataset.resetFilters === 'true') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (window.reinventResetFilters) window.reinventResetFilters(true);
+        }
+      });
+    }
+
+    if (typeof window.reinventApplyFilters === 'function') {
+      window.reinventApplyFilters();
+    } else {
+      renderOverviewFromState();
+    }
   }
 
   // ---------------------------------------------------------------------------
