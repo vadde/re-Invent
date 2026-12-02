@@ -2,15 +2,16 @@
 """
 ==============================================================================
 build-docs.py — Zero-Dependency AWS re:Invent Living Documentation Compiler
-Compiles 00 - Compendium foundations and curated annual re:Invent sessions
-(<YEAR>/<Session Folder>/) into a Year 2500 static GitHub Pages Portal
-matching the exact UX, behaviors, and 16-gate engineering invariants of vadde/DSA.
+Compiles curated annual AWS re:Invent Launch Broadcasts (<YEAR>/announcements/)
+and L000-L400 Deep-Dive Sessions (<YEAR>/<Session Folder>/) into a Vision 2500
+static GitHub Pages Command Deck (while keeping 00 - Compendium/ internal only).
 ==============================================================================
 """
 
 import html
 import json
 import re
+import textwrap
 import urllib.parse
 from pathlib import Path
 
@@ -93,6 +94,25 @@ def get_family_for_session(name: str, text_hint: str = "") -> str:
 def extract_level(name: str) -> str:
     m = re.search(r"\b(L\d{3})\b", name, re.IGNORECASE)
     return m.group(1).upper() if m else "L300"
+
+
+def format_level_label(level: str, compact: bool = False) -> str:
+    """Format L100-L500 cleanly and render L000 as Keynote (No Level)."""
+    norm = (level or "").strip().upper()
+    if norm == "L000":
+        return "Keynote" if compact else "Keynote (No Level)"
+    return norm or "L300"
+
+
+def extract_clean_session_title(dir_name: str, meta: dict, body: str = "") -> str:
+    """Prefer explicit curated title, else strip raw 'Day-N__LXXX - ' directory prefixes."""
+    if meta.get("title"):
+        return str(meta["title"]).strip()
+    heading_m = re.search(r"^#\s+(?:Day-\d+\s+L\d{3}\s*[—–-]\s*)?(.+)", body, re.MULTILINE)
+    if heading_m:
+        return heading_m.group(1).strip()
+    stripped = re.sub(r"^(?:Day-\d+__)?(?:L\d{3}\s*-\s*)?", "", dir_name.strip()).strip()
+    return stripped or dir_name.strip()
 
 
 def clean_code_content(code: str) -> str:
@@ -203,7 +223,7 @@ def resolve_markdown_link(link_text: str, url: str, anchor_registry: dict[str, s
     if clean_url.startswith("#"):
         return f'<a href="{html.escape(clean_url)}" class="internal-link">{link_text}</a>'
 
-    if clean_url.startswith("http://") or clean_url.startswith("https://"):
+    if clean_url.startswith(("http://", "https://")):
         return f'<a href="{html.escape(url)}" target="_blank" rel="noopener">{link_text}</a>'
 
     # Map local .md / .py references to known anchors or clean code tags
@@ -263,8 +283,7 @@ def inline_formatting(text: str, anchor_registry: dict[str, str]) -> str:
 
 
 def render_markdown(text: str, anchor_registry: dict[str, str] | None = None) -> str:
-    """Zero-dependency Markdown-to-HTML compiler matching DSA portal markup."""
-    global _MERMAID_DIAGRAM_COUNTER
+    """Zero-dependency Markdown-to-HTML compiler matching portal markup."""
     if not text:
         return ""
     if anchor_registry is None:
@@ -312,7 +331,10 @@ def render_markdown(text: str, anchor_registry: dict[str, str] | None = None) ->
             block_html = f'''<div class="dna-skeleton-box">
               <div class="dna-skeleton-header">
                 <span class="dna-label {badge_class}">{badge_label}</span>
-                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-btn" aria-label="Copy {html.escape(badge_label)} snippet">Copy</button>
+                  <span class="copy-status-tip" role="status"></span>
+                </span>
               </div>
               <div class="code-container">
                 <pre><code class="language-{code_lang}">{html.escape(cleaned_code)}</code></pre>
@@ -401,7 +423,7 @@ def render_markdown(text: str, anchor_registry: dict[str, str] | None = None) ->
         else:
             flush_blockquote()
 
-        if in_list and not (stripped.startswith("- ") or stripped.startswith("* ") or re.match(r"^\d+\.\s", stripped)):
+        if in_list and not (stripped.startswith(("- ", "* ")) or re.match(r"^\d+\.\s", stripped)):
             out_lines.append(f"</{list_type}>")
             in_list = False
             list_type = None
@@ -410,7 +432,7 @@ def render_markdown(text: str, anchor_registry: dict[str, str] | None = None) ->
             out_lines.append("")
             continue
 
-        if stripped.startswith("__BLOCK_PLACEHOLDER_") or stripped.startswith("__MATH_PLACEHOLDER_"):
+        if stripped.startswith(("__BLOCK_PLACEHOLDER_", "__MATH_PLACEHOLDER_")):
             if details_stack and not details_stack[-1]["body_open"]:
                 out_lines.append('<div class="md-details-body">')
                 details_stack[-1]["body_open"] = True
@@ -515,7 +537,7 @@ def render_markdown(text: str, anchor_registry: dict[str, str] | None = None) ->
             out_lines.append(f'<h2 class="md-h2">{inline_formatting(stripped[2:], anchor_registry)}</h2>')
             continue
 
-        if stripped.startswith("- ") or stripped.startswith("* "):
+        if stripped.startswith(("- ", "* ")):
             if not in_list:
                 out_lines.append('<ul class="md-list">')
                 in_list = True
@@ -532,7 +554,7 @@ def render_markdown(text: str, anchor_registry: dict[str, str] | None = None) ->
             out_lines.append(f"<li>{inline_formatting(m_ol.group(1), anchor_registry)}</li>")
             continue
 
-        if stripped.startswith('<div class="table-wrapper">') or stripped.startswith("<table>") or stripped.startswith("</div>"):
+        if stripped.startswith(('<div class="table-wrapper">', "<table>", "</div>")):
             out_lines.append(line)
             continue
 
@@ -576,115 +598,209 @@ def parse_python_module_meta(py_code: str) -> dict:
     return meta
 
 
-def build_compendium(anchor_registry: dict[str, str]):
-    """Compile foundational AWS re:Invent playbooks from 00 - Compendium/."""
-    comp_dir = ROOT_DIR / "00 - Compendium"
-    modules = []
-    if not comp_dir.exists():
-        return modules
+def _unquote_yaml_scalar(value: str) -> str:
+    val = value.strip()
+    if len(val) >= 2 and ((val[0] == '"' and val[-1] == '"') or (val[0] == "'" and val[-1] == "'")):
+        return val[1:-1]
+    return val
 
-    chapters = []
-    for md_file in sorted(comp_dir.glob("*.md")):
-        if md_file.name == "README.md":
+
+def parse_frontmatter(raw: str) -> tuple[dict, str]:
+    """Parse stdlib-only YAML-lite frontmatter blocks without altering mid-doc horizontal rules."""
+    cleaned = raw.lstrip("\ufeff")
+    if not cleaned.startswith("---\n"):
+        return {}, raw
+
+    end_match = re.search(r"\n---\s*(?:\n|$)", cleaned[4:])
+    if not end_match:
+        return {}, raw
+
+    fm_text = cleaned[4 : 4 + end_match.start()]
+    body = cleaned[4 + end_match.end() :].lstrip("\n")
+
+    meta: dict = {}
+    lines = fm_text.splitlines()
+    idx = 0
+    while idx < len(lines):
+        line = lines[idx]
+        if not line.strip() or line.lstrip().startswith("#"):
+            idx += 1
             continue
-        raw = md_file.read_text(encoding="utf-8")
-        title_m = re.search(r"^#\s*(.+)", raw, re.MULTILINE)
-        title = title_m.group(1).strip() if title_m else md_file.stem.replace("_", " ").title()
-        mod_id = f"fund-comp-{md_file.stem}"
-        anchor_registry[md_file.stem] = mod_id
-        chapters.append({
-            "id": mod_id,
-            "file": md_file.name,
-            "title": title,
-            "badge": "Playbook",
-            "services": "AWS Well-Architected, Security, Governance",
-            "html": render_markdown(raw, anchor_registry),
-            "code": "",
-        })
+        m_key = re.match(r"^([a-zA-Z0-9_-]+):\s*(.*)$", line)
+        if not m_key:
+            idx += 1
+            continue
 
-    for py_file in sorted(comp_dir.glob("*.py")):
-        py_code = py_file.read_text(encoding="utf-8")
-        meta = parse_python_module_meta(py_code)
-        title = meta["title"] or py_file.stem.replace("_", " ").title()
-        mod_id = f"fund-ref-{py_file.stem}"
-        anchor_registry[py_file.stem] = mod_id
-        summary_html = f'<p class="md-p">{html.escape(meta["summary"])}</p>' if meta["summary"] else ""
-        chapters.append({
-            "id": mod_id,
-            "file": py_file.name,
-            "title": title,
-            "badge": meta["level"],
-            "services": meta["services"] or "Security",
-            "html": summary_html,
-            "code": meta["code"],
-        })
+        key = m_key.group(1).strip()
+        rest = m_key.group(2).strip()
 
-    if chapters:
-        modules.append({
-            "id": "sec-compendium-playbook",
-            "name": "000. AWS re:Invent Compendium & Standards",
-            "icon": "🏛️",
-            "badge": f"{len(chapters)} Guides",
-            "family": "Security",
-            "chapters": chapters,
-        })
+        if rest == "|":
+            block_lines: list[str] = []
+            idx += 1
+            while idx < len(lines) and (lines[idx].startswith((" ", "\t")) or not lines[idx].strip()):
+                block_lines.append(lines[idx])
+                idx += 1
+            meta[key] = textwrap.dedent("\n".join(block_lines)).strip()
+            continue
 
-    return modules
+        if not rest:
+            items: list[str] = []
+            idx += 1
+            while idx < len(lines):
+                nxt = lines[idx]
+                m_item = re.match(r"^\s*-\s+(.*)$", nxt)
+                if m_item:
+                    items.append(_unquote_yaml_scalar(m_item.group(1)))
+                    idx += 1
+                elif not nxt.strip():
+                    idx += 1
+                else:
+                    break
+            meta[key] = items
+            continue
+
+        meta[key] = _unquote_yaml_scalar(rest)
+        idx += 1
+
+    return meta, body
 
 
-def build_sessions_catalog(anchor_registry: dict[str, str]):
-    """Compile all curated <YEAR>/<Session Folder>/ directories containing Markdown or code."""
+def _parse_metrics_list(raw_metrics: list | str | None) -> list[tuple[str, str]]:
+    """Convert `'Value | Label'` frontmatter entries into `(value, label)` pairs."""
+    if not isinstance(raw_metrics, list):
+        return []
+    parsed: list[tuple[str, str]] = []
+    for entry in raw_metrics:
+        if "|" in str(entry):
+            val, lbl = str(entry).split("|", 1)
+            parsed.append((val.strip(), lbl.strip()))
+    return parsed
+
+
+def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
+    """Compile Tier 1 Major Announcements & Launch Broadcasts from <YEAR>/announcements/*.md."""
     year_dirs = sorted(
         [d for d in ROOT_DIR.iterdir() if d.is_dir() and re.match(r"^\d{4}$", d.name)],
         reverse=True,
     )
+    announcements: list[dict] = []
+    for ydir in year_dirs:
+        year = ydir.name
+        ann_dir = ydir / "announcements"
+        if not ann_dir.is_dir():
+            continue
+        for md_file in sorted(ann_dir.glob("*.md")):
+            if md_file.name.lower() == "readme.md":
+                continue
+            raw = md_file.read_text(encoding="utf-8")
+            meta, _ = parse_frontmatter(raw)
+            if not meta or meta.get("type", "announcement") != "announcement":
+                continue
+            ann_id = str(meta.get("id") or f"announce-{year}-{slugify(md_file.stem)}")
+            anchor_registry[md_file.stem] = ann_id
+            anchor_registry[ann_id] = ann_id
+            linked_sessions = meta.get("linked_sessions", [])
+            if isinstance(linked_sessions, str):
+                linked_sessions = [s.strip() for s in linked_sessions.split(",") if s.strip()]
+            announcements.append({
+                "id": ann_id,
+                "slug": f"{year}/announcements/{md_file.name}",
+                "year": str(meta.get("year") or year),
+                "day": str(meta.get("day") or "Keynote"),
+                "level": str(meta.get("level") or "L300"),
+                "title": str(meta.get("title") or md_file.stem.replace("_", " ").title()),
+                "impact": str(meta.get("impact") or "Keynote Launch"),
+                "family": str(meta.get("family") or "Agentic AI"),
+                "control_mode": str(meta.get("control_mode") or "On-the-Loop"),
+                "services": str(meta.get("services") or "AWS"),
+                "read_time": str(meta.get("read_time") or "2 min"),
+                "linked_sessions": linked_sessions,
+                "metrics": _parse_metrics_list(meta.get("metrics")),
+                "hook": str(meta.get("hook") or ""),
+                "deltas": meta.get("deltas", []) if isinstance(meta.get("deltas"), list) else [],
+                "linkedin_post": str(meta.get("linkedin_post") or ""),
+                "x_post": str(meta.get("x_post") or ""),
+                "agent_context": str(meta.get("agent_context") or ""),
+            })
+    return announcements
+
+
+def build_sessions_catalog(anchor_registry: dict[str, str]):
+    """Compile all curated <YEAR>/<Session Folder>/ workbenches (excluding raw drafts & announcements)."""
+    year_dirs = sorted(
+        [d for d in ROOT_DIR.iterdir() if d.is_dir() and re.match(r"^\d{4}$", d.name)],
+        reverse=True,
+    )
+    ignored_dirs = {"announcements", "_internal"}
+    ignored_md_names = {"session_highlights.md", "raw_notes.md", "scratch.md"}
 
     sessions = []
     topics_index = []
 
     for ydir in year_dirs:
         year = ydir.name
-        session_dirs = sorted([d for d in ydir.iterdir() if d.is_dir()])
+        session_dirs = sorted(
+            [d for d in ydir.iterdir() if d.is_dir() and d.name not in ignored_dirs and not d.name.startswith(".")]
+        )
         for sdir in session_dirs:
-            # Skip raw-screenshot-only folders until curated Markdown/code exists
-            md_files = sorted([f for f in sdir.rglob("*.md") if "_internal" not in f.parts])
+            md_files = sorted([
+                f for f in sdir.rglob("*.md")
+                if "_internal" not in f.parts and f.name.lower() not in ignored_md_names
+            ])
             py_files = sorted([f for f in sdir.rglob("*.py") if "_internal" not in f.parts and "__pycache__" not in f.parts])
             if not md_files and not py_files:
                 continue
 
             session_name = sdir.name
-            session_id = f"session-{year}-{slugify(session_name)}"
-            level = extract_level(session_name)
-
             overview_file = next((f for f in md_files if f.name.lower() in {"readme.md", "overview.md", "session.md"}), None)
-            overview_raw = overview_file.read_text(encoding="utf-8") if overview_file else ""
-            overview_html = render_markdown(overview_raw, anchor_registry) if overview_raw else ""
+            overview_raw_full = overview_file.read_text(encoding="utf-8") if overview_file else ""
+            s_meta, overview_body = parse_frontmatter(overview_raw_full) if overview_file else ({}, "")
 
-            family = get_family_for_session(session_name, overview_raw[:600])
+            clean_title = extract_clean_session_title(session_name, s_meta, overview_body)
+            session_id = str(s_meta.get("id") or f"session-{year}-{slugify(session_name)}")
+            anchor_registry[session_id] = session_id
+            level = str(s_meta.get("level") or extract_level(session_name)).upper()
+            day_match = re.match(r"^(Day-\d+)", session_name, re.IGNORECASE)
+            day = str(s_meta.get("day") or (day_match.group(1) if day_match else "Session"))
+            family = str(s_meta.get("family") or get_family_for_session(session_name, overview_body[:600]))
+            control_mode = str(s_meta.get("control_mode") or "On-the-Loop")
+            services = str(s_meta.get("services") or family)
+            read_time = str(s_meta.get("read_time") or "6 min")
+            tldr = str(s_meta.get("tldr") or "")
+            agent_context = str(s_meta.get("agent_context") or "")
+            metrics = _parse_metrics_list(s_meta.get("metrics"))
+            linked_anns = s_meta.get("linked_announcements", [])
+            if isinstance(linked_anns, str):
+                linked_anns = [a.strip() for a in linked_anns.split(",") if a.strip()]
+
+            overview_html = render_markdown(overview_body, anchor_registry) if overview_body else ""
             modules_list = []
 
             for md_file in md_files:
                 if md_file == overview_file:
                     continue
                 raw = md_file.read_text(encoding="utf-8")
-                title_m = re.search(r"^#\s*(.+)", raw, re.MULTILINE)
-                title = title_m.group(1).strip() if title_m else md_file.stem.replace("_", " ").title()
+                m_meta, m_body = parse_frontmatter(raw)
+                title_m = re.search(r"^#\s*(.+)", m_body, re.MULTILINE)
+                title = str(m_meta.get("title") or (title_m.group(1).strip() if title_m else md_file.stem.replace("_", " ").title()))
                 mod_id = f"topic-{year}-{slugify(sdir.name)}-{slugify(md_file.stem)}"
                 anchor_registry[md_file.stem] = mod_id
+                mod_level = str(m_meta.get("level") or level).upper()
                 modules_list.append({
                     "id": mod_id,
                     "title": title,
-                    "badge": level,
-                    "html": render_markdown(raw, anchor_registry),
+                    "badge": format_level_label(mod_level, compact=True),
+                    "html": render_markdown(m_body, anchor_registry),
                     "code": "",
-                    "services": family,
+                    "services": str(m_meta.get("services") or services),
                 })
                 topics_index.append({
                     "id": mod_id,
                     "title": title,
-                    "session": f"{year} · {session_name}",
-                    "level": level,
-                    "services": family,
+                    "session": f"{year} · {clean_title}",
+                    "year": year,
+                    "level": mod_level,
+                    "services": str(m_meta.get("services") or services),
                 })
 
             for py_file in py_files:
@@ -693,40 +809,52 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 title = meta["title"] or py_file.stem.replace("_", " ").title()
                 mod_id = f"topic-{year}-{slugify(sdir.name)}-{slugify(py_file.stem)}"
                 anchor_registry[py_file.stem] = mod_id
+                py_level = (meta["level"] or level).upper()
                 summary_html = f'<p class="md-p">{html.escape(meta["summary"])}</p>' if meta["summary"] else ""
                 modules_list.append({
                     "id": mod_id,
                     "title": title,
-                    "badge": meta["level"] or level,
+                    "badge": format_level_label(py_level, compact=True),
                     "html": summary_html,
                     "code": meta["code"],
-                    "services": meta["services"] or family,
+                    "services": meta["services"] or services,
                 })
                 topics_index.append({
                     "id": mod_id,
                     "title": title,
-                    "session": f"{year} · {session_name}",
-                    "level": meta["level"] or level,
-                    "services": meta["services"] or family,
+                    "session": f"{year} · {clean_title}",
+                    "year": year,
+                    "level": py_level,
+                    "services": meta["services"] or services,
                 })
 
-            if overview_file and not modules_list:
-                # Index the primary overview under topics so Cmd+K finds it directly
+            if overview_file:
                 topics_index.append({
                     "id": session_id,
-                    "title": session_name,
-                    "session": f"{year} · {family}",
+                    "title": clean_title,
+                    "session": f"{year} · {day} · {family}",
+                    "year": year,
                     "level": level,
-                    "services": family,
+                    "services": services,
                 })
 
             sessions.append({
                 "id": session_id,
                 "slug": f"{year}/{session_name}",
-                "year": year,
-                "name": f"{year} · {session_name}",
+                "year": str(s_meta.get("year") or year),
+                "day": day,
+                "name": clean_title,
                 "level": level,
+                "level_label": format_level_label(level),
+                "level_compact": format_level_label(level, compact=True),
                 "family": family,
+                "control_mode": control_mode,
+                "services": services,
+                "read_time": read_time,
+                "tldr": tldr,
+                "linked_announcements": linked_anns,
+                "metrics": metrics,
+                "agent_context": agent_context,
                 "overview_html": overview_html,
                 "modules": modules_list,
             })
@@ -734,85 +862,82 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
     return sessions, topics_index
 
 
-def generate_html(compendium_modules, sessions, all_topics_index) -> str:
-    family_counts = {fam: 0 for fam in FAMILIES}
-    for s in sessions:
-        fam = s["family"]
-        if fam in family_counts:
-            family_counts[fam] += 1
+BASE_PORTAL_URL = "https://vadde.github.io/re-Invent/"
 
-    family_chips_html = []
-    for fam, fdata in FAMILIES.items():
-        fam_icon = fdata["icon"]
-        fam_count = family_counts.get(fam, 0)
-        family_chips_html.append(f'''
-        <button class="family-chip" data-family-target="{fam}">
-          <span class="family-chip-name">{fam_icon} {fam}</span>
-          <span class="family-count-badge">{fam_count}</span>
-        </button>
-        ''')
-    family_chips_sidebar_html = "".join(family_chips_html)
 
-    family_radar_cards = []
-    for fam, fdata in FAMILIES.items():
-        fam_icon = fdata["icon"]
-        fam_count = family_counts.get(fam, 0)
-        badge_text = f"{fam_count} Sessions" if fam_count != 1 else "1 Session"
-        family_radar_cards.append(f'''
-        <div class="family-radar-card" data-family-card="{fam}">
-          <div class="family-card-top">
-            <span class="family-name">{fam_icon} {fam}</span>
-            <span class="family-count-badge" style="font-size:0.75rem;padding:3px 8px;">{badge_text}</span>
-          </div>
-          <div class="family-gut-say">{fdata["desc"]}</div>
-        </div>
-        ''')
-    family_radar_grid_html = "".join(family_radar_cards)
+def _safe_json_script(data: object) -> str:
+    """Serialize JSON safely for inline <script type='application/json'> without HTML/script injection."""
+    return (
+        json.dumps(data, ensure_ascii=False)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+    )
 
-    # Sidebar Navigation Tree HTML
-    sidebar_parts = ['<div class="nav-tree-section-title">🏛️ Pillar 0 · Compendium Playbook</div>']
-    for mod in compendium_modules:
-        mod_id = mod["id"]
-        items_html = [
-            f'<a href="#{ch["id"]}" class="nav-tree-link">{html.escape(ch["title"])}</a>'
-            for ch in mod["chapters"]
+
+def _render_copy_action(label: str, payload_id: str, css_class: str = "broadcast-btn", aria_label: str | None = None) -> str:
+    """Render an accessible copy button paired with an out-of-button live status region."""
+    aria_attr = f' aria-label="{html.escape(aria_label)}"' if aria_label else ""
+    return (
+        f'<span class="copy-wrap">'
+        f'<button type="button" class="{css_class}" data-copy-payload="{html.escape(payload_id)}"{aria_attr}>'
+        f"{html.escape(label)}</button>"
+        f'<span class="copy-status-tip" role="status"></span>'
+        f"</span>"
+    )
+
+
+def _render_sidebar_tree(announcements: list[dict], sessions: list[dict]) -> str:
+    """Render collapsible multi-year sidebar groups for Launch Broadcasts and Deep-Dive Sessions."""
+    parts: list[str] = [
+        f'<div class="nav-tree-section-title">📣 Launch Broadcasts (<span id="sidebar-launches-count">{len(announcements)}</span>)</div>'
+    ]
+    for ann in announcements:
+        fam_icon = FAMILIES.get(ann["family"], {}).get("icon", "📣")
+        lvl_compact = format_level_label(ann["level"], compact=True)
+        session_links = [
+            f'<a href="#{html.escape(sid)}" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">🔬 Explore {html.escape(lvl_compact)} Deep Dive</a>'
+            for sid in ann["linked_sessions"]
         ]
-        sidebar_parts.append(f'''
-        <div class="nav-tree-group" id="nav-group-{mod_id}" data-family="{mod["family"]}">
-          <div class="nav-tree-header" data-target="#{mod_id}">
+        parts.append(f'''
+        <div class="nav-tree-group" data-year="{html.escape(ann["year"])}" data-level="{html.escape(ann["level"])}" data-family="{html.escape(ann["family"])}" id="nav-group-{html.escape(ann["id"])}">
+          <div class="nav-tree-header" data-target="#{html.escape(ann["id"])}">
             <div class="tree-title-group">
               <span class="tree-chevron">▶</span>
-              <span class="tree-icon">{mod["icon"]}</span>
-              <span class="tree-title-text">{html.escape(mod["name"])}</span>
+              <span class="tree-icon">{fam_icon}</span>
+              <span class="tree-title-text">{html.escape(ann["title"])}</span>
             </div>
-            <span class="nav-pill">{mod["badge"]}</span>
+            <span class="nav-pill">{html.escape(ann["year"])} · {html.escape(lvl_compact)}</span>
           </div>
           <div class="nav-tree-children">
-            {''.join(items_html)}
+            <a href="#{html.escape(ann["id"])}" class="nav-tree-link">📣 View Launch Broadcast</a>
+            {''.join(session_links)}
           </div>
         </div>
         ''')
 
-    sidebar_parts.append(f'<div class="nav-tree-section-title">☁️ Curated Sessions ({len(sessions)})</div>')
+    parts.append(
+        f'<div class="nav-tree-section-title">☁️ Curated Sessions (<span id="sidebar-sessions-count">{len(sessions)}</span>)</div>'
+    )
     if sessions:
         for s in sessions:
             fam_icon = FAMILIES.get(s["family"], {}).get("icon", "☁️")
             mod_links = []
             if s["overview_html"]:
                 mod_links.append(
-                    f'<a href="#{s["id"]}" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">📖 Session Brief &amp; Architecture</a>'
+                    f'<a href="#{html.escape(s["id"])}" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">📖 Session Brief &amp; Architecture</a>'
                 )
             for m in s["modules"]:
-                mod_links.append(f'<a href="#{m["id"]}" class="nav-tree-link">{html.escape(m["title"])}</a>')
-            sidebar_parts.append(f'''
-            <div class="nav-tree-group" data-family="{s["family"]}" id="nav-group-{s["id"]}">
-              <div class="nav-tree-header" data-target="#{s["id"]}">
+                mod_links.append(f'<a href="#{html.escape(m["id"])}" class="nav-tree-link">{html.escape(m["title"])}</a>')
+            parts.append(f'''
+            <div class="nav-tree-group" data-year="{html.escape(s["year"])}" data-level="{html.escape(s["level"])}" data-family="{html.escape(s["family"])}" id="nav-group-{html.escape(s["id"])}">
+              <div class="nav-tree-header" data-target="#{html.escape(s["id"])}">
                 <div class="tree-title-group">
                   <span class="tree-chevron">▶</span>
                   <span class="tree-icon">{fam_icon}</span>
                   <span class="tree-title-text">{html.escape(s["name"])}</span>
                 </div>
-                <span class="nav-pill">{s["level"]}</span>
+                <span class="nav-pill">{html.escape(s["year"])} · {html.escape(s["level_compact"])}</span>
               </div>
               <div class="nav-tree-children">
                 {''.join(mod_links)}
@@ -820,82 +945,142 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
             </div>
             ''')
     else:
-        sidebar_parts.append(
-            '<div style="padding:10px 12px;font-size:0.78rem;color:var(--text-dim);">Awaiting first curated session deep dive under <code>2026/</code>.</div>'
+        parts.append(
+            '<div style="padding:10px 12px;font-size:0.78rem;color:var(--text-dim);">No sessions published yet.</div>'
+        )
+    return "\n".join(parts)
+
+
+def _render_announcements_section(
+    announcements: list[dict],
+    session_by_id: dict[str, dict],
+    copy_payloads: dict[str, str],
+) -> str:
+    """Render Tier 1 Featured Launch Broadcast cards with 1-click Social & Agent Context Pack export."""
+    if not announcements:
+        return '''
+        <section class="broadcast-studio-section" id="sec-announcements">
+          <div class="section-hud-header">
+            <div class="section-hud-title"><span>📣</span><span>Featured Launch Broadcasts</span></div>
+            <span class="hero-tag">Executive Studio</span>
+          </div>
+          <p class="hero-subdeck">Curated AWS re:Invent launch dispatches and Agent Context Capsules are publishing soon.</p>
+        </section>'''
+
+    cards_html: list[str] = []
+    for ann in announcements:
+        ann_id = ann["id"]
+        fam_icon = FAMILIES.get(ann["family"], {}).get("icon", "☁️")
+
+        li_key = f"payload-linkedin-{ann_id}"
+        x_key = f"payload-x-{ann_id}"
+        link_key = f"payload-link-{ann_id}"
+        ctx_key = f"payload-context-{ann_id}"
+
+        copy_payloads[li_key] = ann["linkedin_post"] or f"{ann['title']}\n\n{ann['hook']}\n\n{BASE_PORTAL_URL}#{ann_id}"
+        copy_payloads[x_key] = ann["x_post"] or f"{ann['title']} -> {BASE_PORTAL_URL}#{ann_id}"
+        copy_payloads[link_key] = f"{BASE_PORTAL_URL}#{ann_id}"
+        if ann["agent_context"]:
+            copy_payloads[ctx_key] = ann["agent_context"]
+
+        metrics_html = "".join(
+            f'<div class="metric-chip"><span class="metric-val">{html.escape(val)}</span><span class="metric-lbl">{html.escape(lbl)}</span></div>'
+            for val, lbl in ann["metrics"]
+        )
+        deltas_html = "".join(
+            f"<li>{inline_formatting(delta, {})}</li>" for delta in ann["deltas"]
         )
 
-    sidebar_tree_html = "\n".join(sidebar_parts)
+        cta_links = []
+        for sid in ann["linked_sessions"]:
+            target_s = session_by_id.get(sid)
+            if target_s:
+                cta_links.append(
+                    f'<a href="#{html.escape(sid)}" class="broadcast-cta">Explore {html.escape(target_s["level_compact"])} Architecture Deep Dive →</a>'
+                )
 
-    # Main Content Chapters
-    content_parts = []
-    for mod in compendium_modules:
-        inner_items = []
-        for ch in mod["chapters"]:
-            code_block_html = ""
-            if ch["code"]:
-                code_block_html = f'''
-                <div class="dna-skeleton-box">
-                  <div class="dna-skeleton-header">
-                    <span class="dna-label dna-label-code">⚡ Python 3.12+ Reference Baseline ({html.escape(ch["file"])})</span>
-                    <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
-                  </div>
-                  <div class="code-container">
-                    <pre><code class="language-python">{html.escape(clean_code_content(ch["code"]))}</code></pre>
-                  </div>
-                </div>'''
-            inner_items.append(f'''
-            <details class="problem-card" id="{ch["id"]}">
-              <summary class="problem-summary">
-                <div class="problem-left-cluster">
-                  <span class="difficulty-pill diff-easy">{html.escape(ch["badge"])}</span>
-                  <span class="problem-title">{html.escape(ch["title"])}</span>
-                </div>
-                <span class="problem-chevron">▶</span>
-              </summary>
-              <div class="problem-details-body">
-                {ch["html"]}
-                {code_block_html}
-              </div>
-            </details>
-            ''')
+        action_buttons = [
+            _render_copy_action("Copy LinkedIn Post", li_key, "broadcast-btn", f"Copy LinkedIn post for {ann['title']}"),
+            _render_copy_action("Copy X Post", x_key, "broadcast-btn", f"Copy X post for {ann['title']}"),
+        ]
+        if ann["agent_context"]:
+            action_buttons.append(
+                _render_copy_action("Copy Agent Context (.md)", ctx_key, "broadcast-btn broadcast-btn-accent", f"Copy AI Agent Context Markdown Pack for {ann['title']}")
+            )
+        action_buttons.append(
+            _render_copy_action("Copy Deep Link", link_key, "broadcast-btn", f"Copy canonical deep link for {ann['title']}")
+        )
 
-        content_parts.append(f'''
-        <section class="pattern-chapter is-collapsed" id="{mod["id"]}" data-family="{mod["family"]}">
-          <div class="chapter-header-bar" data-target="#{mod["id"]}">
-            <div class="chapter-header-left">
-              <span class="chapter-chevron">▶</span>
-              <span class="tree-icon" style="font-size:1.3rem;">{mod["icon"]}</span>
-              <h2 class="chapter-title">{html.escape(mod["name"])}</h2>
-            </div>
-            <div class="chapter-header-right">
-              <span class="hero-tag">{html.escape(mod["badge"])}</span>
-              <button class="chapter-toggle-btn">Expand</button>
-            </div>
+        ann_lvl_lbl = format_level_label(ann["level"])
+        cards_html.append(f'''
+        <article class="broadcast-card" id="{html.escape(ann_id)}" data-year="{html.escape(ann["year"])}" data-family="{html.escape(ann["family"])}" data-level="{html.escape(ann["level"])}" data-control-mode="{html.escape(ann["control_mode"])}">
+          <div class="broadcast-meta-row">
+            <span class="hero-tag">{html.escape(ann["impact"])}</span>
+            <span class="year-chip-tag">{html.escape(ann["year"])}</span>
+            <span class="nav-pill">{html.escape(ann["day"])}</span>
+            <span class="nav-pill">{html.escape(ann_lvl_lbl)}</span>
+            <span class="nav-pill">{fam_icon} {html.escape(ann["family"])}</span>
+            <span class="control-mode-pill">⚙️ {html.escape(ann["control_mode"])}</span>
+            <span class="read-time-pill">⏱️ {html.escape(ann["read_time"])}</span>
           </div>
-          <div class="chapter-content-body">
-            {''.join(inner_items)}
+          <h2 class="broadcast-title">{html.escape(ann["title"])}</h2>
+          <p class="broadcast-hook">{html.escape(ann["hook"])}</p>
+          <div class="metrics-strip">{metrics_html}</div>
+          <div class="broadcast-detail-drawer">
+            <ul class="broadcast-deltas">{deltas_html}</ul>
+            <div class="broadcast-services-row"><strong>Services &amp; Primitives:</strong> {html.escape(ann["services"])}</div>
           </div>
-        </section>
-        ''')
+          <div class="broadcast-actions-row">
+            <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
+              {''.join(action_buttons)}
+            </div>
+            {''.join(cta_links)}
+          </div>
+        </article>''')
 
+    return f'''
+    <section class="broadcast-studio-section" id="sec-announcements">
+      <div class="section-hud-header">
+        <div class="section-hud-title">
+          <span>📣</span>
+          <span>Featured Launch Broadcasts &amp; AI-Agent Context Studio</span>
+        </div>
+        <span class="hero-tag">Signal Briefs · 1-Click Export</span>
+      </div>
+      <div class="broadcast-studio-grid">
+        {''.join(cards_html)}
+      </div>
+    </section>'''
+
+
+def _render_sessions_section(
+    sessions: list[dict],
+    ann_by_id: dict[str, dict],
+    copy_payloads: dict[str, str],
+) -> str:
+    """Render Tier 2 L000-L400 Deep-Dive Session Workbenches cleanly with bidirectional links."""
+    content_parts: list[str] = []
     for s in sessions:
         fam_icon = FAMILIES.get(s["family"], {}).get("icon", "☁️")
-        mods_html = []
+        mods_html: list[str] = []
         for m in s["modules"]:
             code_block_html = ""
             if m["code"]:
                 code_block_html = f'''
                 <div class="dna-skeleton-box">
                   <div class="dna-skeleton-header">
-                    <span class="dna-label dna-label-code">⚡ Python 3.12+ Implementation</span>
-                    <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
+                    <span class="dna-label dna-label-code">⚡ Python 3.12+ Reference Baseline</span>
+                    <span class="copy-wrap">
+                      <button type="button" class="copy-btn" aria-label="Copy Python baseline for {html.escape(m["title"])}">Copy</button>
+                      <span class="copy-status-tip" role="status"></span>
+                    </span>
                   </div>
                   <div class="code-container">
                     <pre><code class="language-python">{html.escape(clean_code_content(m["code"]))}</code></pre>
                   </div>
                 </div>'''
             mods_html.append(f'''
-            <details class="problem-card" id="{m["id"]}">
+            <details class="problem-card" id="{html.escape(m["id"])}">
               <summary class="problem-summary">
                 <div class="problem-left-cluster">
                   <span class="difficulty-pill diff-medium">{html.escape(m["badge"])}</span>
@@ -907,8 +1092,37 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
                 {m["html"]}
                 {code_block_html}
               </div>
-            </details>
-            ''')
+            </details>''')
+
+        launch_chips = [
+            f'<a href="#{html.escape(aid)}" class="launch-link-chip">📣 Related Launch Brief →</a>'
+            for aid in s["linked_announcements"]
+            if aid in ann_by_id
+        ]
+        ctx_btn = ""
+        if s["agent_context"]:
+            s_ctx_key = f"payload-session-context-{s['id']}"
+            copy_payloads[s_ctx_key] = s["agent_context"]
+            ctx_btn = _render_copy_action(
+                "Copy Agent Context (.md)",
+                s_ctx_key,
+                "broadcast-btn broadcast-btn-accent",
+                f"Copy AI Agent Context Pack for {s['name']}",
+            )
+
+        metrics_bar = ""
+        if s["metrics"]:
+            chips = "".join(
+                f'<div class="metric-chip"><span class="metric-val">{html.escape(v)}</span><span class="metric-lbl">{html.escape(l)}</span></div>'
+                for v, l in s["metrics"]
+            )
+            metrics_bar = f'<div class="metrics-strip session-metrics-strip">{chips}</div>'
+
+        tldr_bar = (
+            f'<div class="session-tldr-banner"><strong>Architectural Thesis:</strong> {html.escape(s["tldr"])}</div>'
+            if s["tldr"]
+            else ""
+        )
 
         overview_block = ""
         if s["overview_html"]:
@@ -920,40 +1134,149 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
             )
 
         content_parts.append(f'''
-        <section class="pattern-chapter is-collapsed" id="{s["id"]}" data-family="{s["family"]}">
-          <div class="chapter-header-bar" data-target="#{s["id"]}">
+        <section class="pattern-chapter is-collapsed" id="{html.escape(s["id"])}" data-year="{html.escape(s["year"])}" data-family="{html.escape(s["family"])}" data-level="{html.escape(s["level"])}" data-control-mode="{html.escape(s["control_mode"])}">
+          <div class="chapter-header-bar" data-target="#{html.escape(s["id"])}">
             <div class="chapter-header-left">
               <span class="chapter-chevron">▶</span>
               <span class="tree-icon" style="font-size:1.3rem;">{fam_icon}</span>
               <h2 class="chapter-title">{html.escape(s["name"])}</h2>
             </div>
             <div class="chapter-header-right">
+              <span class="year-chip-tag">{html.escape(s["year"])}</span>
+              <span class="nav-pill">{html.escape(s["day"])}</span>
               <span class="hero-tag">{html.escape(s["family"])}</span>
-              <span class="nav-pill">{html.escape(s["level"])}</span>
-              <button class="chapter-toggle-btn">Expand</button>
+              <span class="nav-pill">{html.escape(s["level_label"])}</span>
+              <button type="button" class="chapter-toggle-btn">Expand</button>
             </div>
           </div>
           <div class="chapter-content-body">
+            <div class="session-workbench-subbar">
+              <div class="session-subbar-chips">
+                <span class="control-mode-pill">⚙️ {html.escape(s["control_mode"])}</span>
+                {''.join(launch_chips)}
+              </div>
+              {ctx_btn}
+            </div>
+            {tldr_bar}
+            {metrics_bar}
             {overview_block}
             <div class="problems-catalog">
               {''.join(mods_html)}
             </div>
           </div>
-        </section>
-        ''')
+        </section>''')
+    return "\n".join(content_parts)
 
-    all_chapters_html = "\n".join(content_parts)
-    total_chapters = len(compendium_modules) + len(sessions)
+
+def _build_explorer_records(announcements: list[dict], sessions: list[dict]) -> list[dict]:
+    """Assemble live catalog records powering the interactive Architecture & Session Explorer."""
+    records: list[dict] = []
+    for s in sessions:
+        records.append({
+            "id": s["id"],
+            "kind": "Session Deep Dive",
+            "title": s["name"],
+            "year": s["year"],
+            "family": s["family"],
+            "familyIcon": FAMILIES.get(s["family"], {}).get("icon", "☁️"),
+            "level": s["level"],
+            "levelLabel": s["level_label"],
+            "controlMode": s["control_mode"],
+            "services": s["services"],
+            "summary": s["tldr"] or f"{s['level_label']} session workbench for {s['family']}.",
+            "metrics": [f"{v} {l}" for v, l in s["metrics"][:4]],
+        })
+    for a in announcements:
+        records.append({
+            "id": a["id"],
+            "kind": "Launch Broadcast",
+            "title": a["title"],
+            "year": a["year"],
+            "family": a["family"],
+            "familyIcon": FAMILIES.get(a["family"], {}).get("icon", "📣"),
+            "level": a["level"],
+            "levelLabel": format_level_label(a["level"]),
+            "controlMode": a["control_mode"],
+            "services": a["services"],
+            "summary": a["hook"],
+            "metrics": [f"{v} {l}" for v, l in a["metrics"][:4]],
+        })
+    return records
+
+
+def generate_html(announcements: list[dict], sessions: list[dict], all_topics_index: list[dict]) -> str:
+    years = sorted({s["year"] for s in sessions} | {a["year"] for a in announcements}, reverse=True)
+    family_counts = {fam: 0 for fam in FAMILIES}
+    for s in sessions:
+        fam = s["family"]
+        if fam in family_counts:
+            family_counts[fam] += 1
+
+    family_chips_sidebar_html = "".join(
+        f'''
+        <button type="button" class="family-chip" data-family-target="{fam}">
+          <span class="family-chip-name">{fdata["icon"]} {fam}</span>
+          <span class="family-count-badge" data-family-count="{fam}">{family_counts.get(fam, 0)}</span>
+        </button>'''
+        for fam, fdata in FAMILIES.items()
+    )
+
+    family_radar_grid_html = "".join(
+        f'''
+        <button type="button" class="family-radar-card" data-family-card="{fam}">
+          <div class="family-card-top">
+            <span class="family-name">{fdata["icon"]} {fam}</span>
+            <span class="family-count-badge" data-family-radar-count="{fam}" style="font-size:0.75rem;padding:3px 8px;">{family_counts.get(fam, 0)} {"Session" if family_counts.get(fam, 0) == 1 else "Sessions"}</span>
+          </div>
+          <div class="family-gut-say">{fdata["desc"]}</div>
+        </button>'''
+        for fam, fdata in FAMILIES.items()
+    )
+
+    year_buttons = [
+        f'<button type="button" class="year-pill-btn" data-year-target="all" aria-pressed="true">All Years <span class="pill-count">({len(sessions)})</span></button>'
+    ]
+    for y in years:
+        y_count = sum(1 for s in sessions if s["year"] == y)
+        year_buttons.append(
+            f'<button type="button" class="year-pill-btn" data-year-target="{html.escape(y)}" aria-pressed="false">{html.escape(y)} <span class="pill-count">({y_count})</span></button>'
+        )
+
+    session_by_id = {s["id"]: s for s in sessions}
+    ann_by_id = {a["id"]: a for a in announcements}
+    copy_payloads: dict[str, str] = {}
+
+    sidebar_tree_html = _render_sidebar_tree(announcements, sessions)
+    announcements_section_html = _render_announcements_section(announcements, session_by_id, copy_payloads)
+    all_chapters_html = _render_sessions_section(sessions, ann_by_id, copy_payloads)
+
+    explorer_records = _build_explorer_records(announcements, sessions)
+    default_rec = explorer_records[0] if explorer_records else {
+        "id": "sec-hero",
+        "familyIcon": "☁️",
+        "family": "Agentic AI",
+        "title": "Curated Sessions Launching Soon",
+        "summary": "Select a curated session below to inspect production architecture boundaries and bounds.",
+    }
+    family_options_html = "".join(
+        f'<option value="{html.escape(fam)}">{fdata["icon"]} {html.escape(fam)}</option>'
+        for fam, fdata in FAMILIES.items()
+    )
+    control_modes = sorted({r["controlMode"] for r in explorer_records if r.get("controlMode")})
+    control_options_html = "".join(
+        f'<option value="{html.escape(cm)}">{html.escape(cm)}</option>' for cm in control_modes
+    )
+
     total_modules = len(all_topics_index)
-    total_diagrams = _MERMAID_DIAGRAM_COUNTER + 1  # +1 for master hero flowchart
+    total_diagrams = _MERMAID_DIAGRAM_COUNTER + 1  # +1 for external synthesis diagram
 
     return f'''<!DOCTYPE html>
 <html lang="en" data-theme="liquid">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AWS re:Invent Compendium — Cloud Architecture &amp; Agentic Systems Command Deck</title>
-  <meta name="description" content="Curated AWS re:Invent annual architecture compendium featuring Agentic AI, Zero-Trust Security, Data Foundations, and Well-Architected deep dives.">
+  <title>AWS re:Invent Intelligence Deck — Launch Broadcasts, Deep-Dive Architectures &amp; Agent Packs</title>
+  <meta name="description" content="Curated AWS re:Invent annual cloud architecture deck featuring Launch Broadcasts, L000-L400 technical deep dives, empirical operating bounds, and 1-click AI-Agent Context Packs.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300f2fe'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%23ff4de1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' font-family='sans-serif' font-size='22' font-weight='900' fill='white' text-anchor='middle' dominant-baseline='middle'%3EAWS%3C/text%3E%3C/svg%3E">
 
   <link rel="stylesheet" href="./style.css">
@@ -979,86 +1302,91 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
     }});
   </script>
 </head>
-<body>
+<body data-density="architect">
   <div class="canvas-ambient-halo" aria-hidden="true">
     <div class="halo-orb-pointer" id="halo-orb"></div>
     <div class="halo-orb-aurora"></div>
   </div>
 
+  <div id="portal-live-status" class="portal-live-status" role="status" aria-live="polite"></div>
+
   <header class="header-glass">
     <div class="header-left-cluster">
-      <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open Navigation">☰</button>
-      <button class="sidebar-dock-toggle" id="sidebar-dock-toggle" aria-label="Toggle Navigation Sidebar" title="Toggle Sidebar (⌘B / [)">
+      <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open Navigation">☰</button>
+      <button type="button" class="sidebar-dock-toggle" id="sidebar-dock-toggle" aria-label="Toggle Navigation Sidebar" title="Toggle Sidebar (⌘B / [)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
           <line x1="9" y1="3" x2="9" y2="21"></line>
         </svg>
       </button>
-      <a href="#" class="brand-badge">
+      <a href="#sec-hero" class="brand-badge">
         <div class="brand-logo-icon">☁️</div>
         <div class="brand-text-group">
           <span class="brand-title">AWS RE:INVENT</span>
-          <span class="brand-subtitle">Annual Cloud &amp; Agentic Compendium</span>
+          <span class="brand-subtitle">Cloud &amp; Agentic Architecture Deck</span>
         </div>
       </a>
     </div>
 
-    <div class="header-telemetry-cluster">
+    <div class="header-telemetry-cluster" id="header-telemetry">
       <div class="telemetry-chip">
         <span class="pulse-dot"></span>
-        <span>CHAPTERS: <strong>{total_chapters}</strong></span>
+        <span>YEARS: <strong id="telemetry-years">{len(years)}</strong></span>
       </div>
       <div class="telemetry-chip">
-        <span>SESSIONS: <strong>{len(sessions)}</strong></span>
+        <span>LAUNCHES: <strong id="telemetry-launches">{len(announcements)}</strong></span>
       </div>
       <div class="telemetry-chip">
-        <span>MODULES: <strong>{total_modules}</strong></span>
+        <span>SESSIONS: <strong id="telemetry-sessions">{len(sessions)}</strong></span>
       </div>
       <div class="telemetry-chip">
-        <span>DIAGRAMS: <strong>{total_diagrams}</strong></span>
+        <span>MODULES: <strong id="telemetry-modules">{total_modules}</strong></span>
+      </div>
+      <div class="telemetry-chip">
+        <span>DIAGRAMS: <strong id="telemetry-diagrams">{total_diagrams}</strong></span>
       </div>
     </div>
 
     <div class="header-controls-cluster">
-      <button class="hud-search-btn" id="hud-search-trigger" title="Global Fuzzy Search (⌘K)">
-        <span>Search sessions...</span>
+      <button type="button" class="hud-search-btn" id="hud-search-trigger" title="Global Fuzzy Search (⌘K)">
+        <span>Search launches &amp; sessions...</span>
         <span class="kbd-shortcut">⌘K</span>
       </button>
 
       <div class="theme-picker-group">
-        <button class="theme-pill-btn active" data-theme-set="liquid" title="Deep Space Liquid Glass">Liquid</button>
-        <button class="theme-pill-btn" data-theme-set="mica" title="Fluent Aero Mica">Mica</button>
-        <button class="theme-pill-btn" data-theme-set="holo" title="Holo 2050 Cyberpunk">Holo</button>
-        <button class="theme-pill-btn" data-theme-set="matrix" title="Matrix Obsidian">Matrix</button>
+        <button type="button" class="theme-pill-btn active" data-theme-set="liquid" title="Deep Space Liquid Glass">Liquid</button>
+        <button type="button" class="theme-pill-btn" data-theme-set="mica" title="Fluent Aero Mica">Mica</button>
+        <button type="button" class="theme-pill-btn" data-theme-set="holo" title="Holo 2050 Cyberpunk">Holo</button>
+        <button type="button" class="theme-pill-btn" data-theme-set="matrix" title="Matrix Obsidian">Matrix</button>
       </div>
 
       <div class="hud-zoom-stepper" id="hud-zoom-stepper" role="group" aria-label="Reading Canvas Zoom &amp; Fit Controls">
-        <button class="zoom-btn zoom-out" id="zoom-out-btn" aria-label="Zoom Out" title="Zoom Out (Alt+−)">−</button>
-        <button class="zoom-level-badge" id="zoom-level-badge" aria-label="Current Zoom Level (Click to Reset)" title="Click to Reset (100%)">100%</button>
-        <button class="zoom-btn zoom-in" id="zoom-in-btn" aria-label="Zoom In" title="Zoom In (Alt++)">+</button>
-        <button class="zoom-fit-btn" id="zoom-fit-btn" aria-label="Fit to Screen Width" title="Dynamic Fit to Screen Width (Alt+F)">
+        <button type="button" class="zoom-btn zoom-out" id="zoom-out-btn" aria-label="Zoom Out" title="Zoom Out (Alt+−)">−</button>
+        <button type="button" class="zoom-level-badge" id="zoom-level-badge" aria-label="Current Zoom Level (Click to Reset)" title="Click to Reset (100%)">100%</button>
+        <button type="button" class="zoom-btn zoom-in" id="zoom-in-btn" aria-label="Zoom In" title="Zoom In (Alt++)">+</button>
+        <button type="button" class="zoom-fit-btn" id="zoom-fit-btn" aria-label="Fit to Screen Width" title="Dynamic Fit to Screen Width (Alt+F)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
           <span>Fit</span>
         </button>
       </div>
 
-      <button class="hud-tool-btn" id="audio-toggle-btn" title="Toggle Audio Feedback">🔊</button>
-      <a href="https://github.com/vadde/re-Invent" target="_blank" rel="noopener" class="hud-tool-btn" title="View Source on GitHub">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      <button type="button" class="hud-tool-btn" id="audio-toggle-btn" title="Toggle Audio Feedback">🔊</button>
+      <a href="https://github.com/vadde/re-Invent" target="_blank" rel="noopener" class="hud-tool-btn" title="View Repository on GitHub">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
       </a>
     </div>
   </header>
 
   <div class="layout-container">
     <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" aria-hidden="true"></div>
-    <button class="floating-sidebar-toggle" id="floating-sidebar-toggle" aria-label="Open Navigation Sidebar" title="Open Sidebar (⌘B / [)">
+    <button type="button" class="floating-sidebar-toggle" id="floating-sidebar-toggle" aria-label="Open Navigation Sidebar" title="Open Sidebar (⌘B / [)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
         <line x1="9" y1="3" x2="9" y2="21"></line>
         <path d="m13 15 3-3-3-3"></path>
       </svg>
     </button>
-    <button class="floating-back-to-top" id="floating-back-to-top" aria-label="Back to top" title="Back to Top (Home)">
+    <button type="button" class="floating-back-to-top" id="floating-back-to-top" aria-label="Back to top" title="Back to Top (Home)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m18 15-6-6-6 6"></path>
       </svg>
@@ -1068,9 +1396,9 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
       <div class="sidebar-search-row">
         <div class="sidebar-search-box">
           <span class="sidebar-search-icon">🔍</span>
-          <input type="text" class="sidebar-search-input" id="sidebar-filter-input" placeholder="Filter sessions, tracks &amp; guides...">
+          <input type="text" class="sidebar-search-input" id="sidebar-filter-input" placeholder="Filter launches &amp; sessions...">
         </div>
-        <button class="sidebar-collapse-pill sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation sidebar" title="Collapse sidebar (⌘B / [)">
+        <button type="button" class="sidebar-collapse-pill sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation sidebar" title="Collapse sidebar (⌘B / [)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="9" y1="3" x2="9" y2="21"></line>
@@ -1080,14 +1408,14 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
       </div>
 
       <div class="tree-controls-bar">
-        <button class="mini-tool-btn" id="sidebar-expand-all">⊞ Expand All</button>
-        <button class="mini-tool-btn" id="sidebar-collapse-all">⊟ Collapse All</button>
+        <button type="button" class="mini-tool-btn" id="sidebar-expand-all">⊞ Expand All</button>
+        <button type="button" class="mini-tool-btn" id="sidebar-collapse-all">⊟ Collapse All</button>
       </div>
 
       <div class="family-filter-container">
         <div class="family-filter-header">
           <span>7 Architecture Families</span>
-          <button id="clear-family-filter" style="background:none;border:none;color:var(--accent-cyan);cursor:pointer;font-size:0.7rem;">Reset</button>
+          <button type="button" id="clear-family-filter" style="background:none;border:none;color:var(--accent-cyan);cursor:pointer;font-size:0.7rem;">Reset</button>
         </div>
         <div class="family-filter-chips">
 {family_chips_sidebar_html}
@@ -1105,41 +1433,71 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
       <div class="stage-wrapper">
         <section class="command-deck-hero" id="sec-hero">
           <div class="hero-eyebrow-cluster">
-            <span class="hero-tag">AWS RE:INVENT ANNUAL COMPENDIUM</span>
-            <span class="nav-pill">Zero-Trust Curated Portfolio</span>
+            <span class="hero-tag">AWS RE:INVENT INTELLIGENCE DECK</span>
+            <span class="nav-pill">Keynotes · L100–L500 Deep Dives · Agent Context Packs</span>
           </div>
           <h1 class="hero-headline">The AWS re:Invent Architecture Deck</h1>
           <p class="hero-subdeck">
-            <em>"Capture raw slide evidence privately. Distill architectural truth, security boundaries, and trade-offs publicly."</em>
+            Production cloud shifts, empirical system bounds, and On-the-Loop AI blueprints extracted from AWS re:Invent sessions — engineered for rapid executive skimming, deep engineering dives, and 1-click AI-agent ingestion.
           </p>
+
+          <div class="deck-toolbar-cluster">
+            <div class="toolbar-cluster-block">
+              <span class="toolbar-cluster-label">Conference Year</span>
+              <div class="year-toolbar" id="year-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Conference Year Filter">
+                {''.join(year_buttons)}
+              </div>
+            </div>
+            <div class="toolbar-cluster-block">
+              <span class="toolbar-cluster-label">Session Level</span>
+              <div class="level-toolbar" id="level-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Session Level Filter">
+                <button type="button" class="level-pill-btn" data-level-target="all" aria-pressed="true">All Levels</button>
+                <button type="button" class="level-pill-btn" data-level-target="L000" aria-pressed="false" title="Keynotes & Vision (No Level)">Keynote</button>
+                <button type="button" class="level-pill-btn" data-level-target="L100" aria-pressed="false">L100</button>
+                <button type="button" class="level-pill-btn" data-level-target="L200" aria-pressed="false">L200</button>
+                <button type="button" class="level-pill-btn" data-level-target="L300" aria-pressed="false">L300</button>
+                <button type="button" class="level-pill-btn" data-level-target="L400" aria-pressed="false">L400</button>
+                <button type="button" class="level-pill-btn" data-level-target="L500" aria-pressed="false">L500</button>
+              </div>
+            </div>
+            <div class="toolbar-cluster-block">
+              <span class="toolbar-cluster-label">Reading Density</span>
+              <div class="density-toolbar" id="density-mode-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Reading Density Mode">
+                <button type="button" class="density-pill-btn" data-density-target="architect" aria-pressed="true">🔬 Architect Workbench</button>
+                <button type="button" class="density-pill-btn" data-density-target="skim" aria-pressed="false">⚡ Executive Skim</button>
+              </div>
+            </div>
+          </div>
 
           <div class="three-pillars-grid">
             <div class="pillar-card">
-              <span class="pillar-badge">Pillar 0 · Evidence</span>
-              <h3 class="pillar-title">Private Raw Capture</h3>
-              <p class="pillar-desc">Slide screenshots and session captures stay strictly git-ignored locally while feeding structured technical distillation.</p>
+              <span class="pillar-badge">Tier 1 · Signal Lures</span>
+              <h3 class="pillar-title">Launch Broadcasts</h3>
+              <p class="pillar-desc">Contrarian &lt;15s hooks, quantified org shifts, and share-ready LinkedIn/X posts anchored directly to deep technical sessions.</p>
             </div>
             <div class="pillar-card">
-              <span class="pillar-badge">Pillar 1 · Blueprints</span>
-              <h3 class="pillar-title">7 Cloud Families</h3>
-              <p class="pillar-desc">Agentic AI, Zero-Trust Security, Data Foundations, Serverless Silicon, Networking, DevEx Modernization, and AI ROI.</p>
+              <span class="pillar-badge">Tier 2 · Technical Proof</span>
+              <h3 class="pillar-title">Keynotes &amp; L100–L500</h3>
+              <p class="pillar-desc">Control-plane Mermaid architectures, empirical scaling floors, systemic tension tables, and typed Python baseline contracts.</p>
             </div>
             <div class="pillar-card">
-              <span class="pillar-badge">Pillar 2 · Verification</span>
-              <h3 class="pillar-title">16-Gate Living Portal</h3>
-              <p class="pillar-desc">Automated Gitleaks, link-containment, Mermaid theater diagrams, KaTeX math, and UAX #11 box checks before publish.</p>
+              <span class="pillar-badge">Tier 3 · GenAI Velocity</span>
+              <h3 class="pillar-title">Agent Context Packs</h3>
+              <p class="pillar-desc">Clean Markdown system invariants, trust boundaries, and anti-patterns exported in one click for coding agents and LLM workflows.</p>
             </div>
           </div>
         </section>
 
+{announcements_section_html}
+
         <div class="reading-controls-bar">
           <div class="mode-toggles-cluster">
-            <button class="mode-btn" id="btn-expand-all" title="Expand all chapters">⊞ Expand All</button>
-            <button class="mode-btn active" id="btn-focus-mode" title="Focus mode: Only expand one chapter at a time">🎯 Focus Mode</button>
-            <button class="mode-btn" id="btn-collapse-all" title="Collapse all chapters">⊟ Collapse All</button>
+            <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all sessions">⊞ Expand All</button>
+            <button type="button" class="mode-btn active" id="btn-focus-mode" title="Focus mode: Only expand one session at a time">🎯 Focus Mode</button>
+            <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all sessions">⊟ Collapse All</button>
           </div>
           <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim);">
-            Click chapter headers to toggle accordion
+            Click session headers to inspect diagrams, bounds &amp; code
           </div>
         </div>
 
@@ -1147,54 +1505,55 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
           <div class="section-hud-header">
             <div class="section-hud-title">
               <span>⚡</span>
-              <span>Architecture Triage Radar — Pattern &amp; Guardrail Finder</span>
+              <span>Architecture &amp; Session Explorer</span>
             </div>
-            <span class="hero-tag">Well-Architected Radar</span>
+            <span class="hero-tag">Catalog Navigator</span>
           </div>
           <p style="font-size:0.92rem;color:var(--text-muted);">
-            Select your primary workload domain, architectural goal, and depth level to surface the canonical AWS re:Invent blueprint and security invariant.
+            Filter curated AWS re:Invent broadcasts and session workbenches by cloud family, depth level, or agentic control mode.
           </p>
 
           <div class="sift-simulator-box">
             <div class="sift-input-group">
-              <label class="sift-input-label">1. Workload Domain</label>
+              <label class="sift-input-label" for="sift-input-type">1. Architecture Family</label>
               <select class="sift-select" id="sift-input-type">
-                <option value="agentic_ai">Agentic AI &amp; Bedrock AgentCore</option>
-                <option value="data_foundation">Enterprise Data &amp; Context Plane</option>
-                <option value="modernization">Modernization &amp; AI-Native SDLC</option>
-                <option value="compute_edge">Compute, Nitro &amp; Serverless</option>
-                <option value="leadership">Teams, Governance &amp; AI Value</option>
+                <option value="all">All 7 Cloud Families</option>
+                {family_options_html}
               </select>
             </div>
 
             <div class="sift-input-group">
-              <label class="sift-input-label">2. Primary Concern</label>
+              <label class="sift-input-label" for="sift-target-goal">2. Control &amp; Governance Mode</label>
               <select class="sift-select" id="sift-target-goal">
-                <option value="security_boundary">Zero-Trust Boundary &amp; Identity</option>
-                <option value="data_foundation">Grounding &amp; Lineage Governance</option>
-                <option value="cost_perf">Latency SLA &amp; Cost Optimization</option>
-                <option value="roi_value">Predicting &amp; Proving Value (ROI)</option>
+                <option value="all">All Governance Modes</option>
+                {control_options_html}
               </select>
             </div>
 
             <div class="sift-input-group">
-              <label class="sift-input-label">3. Depth Level</label>
+              <label class="sift-input-label" for="sift-constraint-n">3. Session Level</label>
               <select class="sift-select" id="sift-constraint-n">
-                <option value="l300">L300 (Advanced Architecture)</option>
-                <option value="l400">L400 (Deep Internals &amp; Failure Modes)</option>
-                <option value="l200">L200 (Applied Solution Pattern)</option>
+                <option value="all">All Levels (Keynotes + L100–L500)</option>
+                <option value="L000">Keynotes / General (No AWS Level · L000)</option>
+                <option value="L100">L100 (Foundational Concepts)</option>
+                <option value="L200">L200 (Applied Solution Pattern)</option>
+                <option value="L300">L300 (Advanced Production Architecture)</option>
+                <option value="L400">L400 (Deep Internals &amp; Tail Bounds)</option>
+                <option value="L500">L500 (Master Class &amp; Distinguished Systems)</option>
               </select>
             </div>
           </div>
 
           <div class="sift-output-deck" id="sift-recommendation-card">
             <div class="sift-output-header">
-              <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Recommended Architecture Blueprint</span>
-              <span class="nav-pill" id="sift-family-pill">🤖 Agentic AI · 🛡️ Security</span>
+              <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Artifact</span>
+              <span class="nav-pill" id="sift-family-pill">{default_rec["familyIcon"]} {html.escape(default_rec["family"])}</span>
             </div>
-            <div class="sift-matched-pattern" id="sift-matched-name">AgentCore Identity + Policy Isolation Boundary</div>
-            <div class="sift-mantra-box" id="sift-mantra-text">
-              "Never rely on prompt instructions for authorization. Enforce IAM least-privilege, OAuth delegation, and tool-level guardrails at the control plane."
+            <div class="sift-matched-pattern" id="sift-matched-name">{html.escape(default_rec["title"])}</div>
+            <div class="sift-mantra-box" id="sift-mantra-text">{html.escape(default_rec["summary"])}</div>
+            <div class="sift-action-footer">
+              <div class="sift-metrics-row" id="sift-metrics-row"></div>
+              <a href="#{html.escape(default_rec["id"])}" class="broadcast-cta" id="sift-action-link">Open Curated Architecture →</a>
             </div>
           </div>
         </section>
@@ -1205,10 +1564,10 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
               <span>🧭</span>
               <span>The 7 AWS re:Invent Architecture Families</span>
             </div>
-            <span class="hero-tag">Domain Taxonomy</span>
+            <span class="hero-tag">Domain Matrix · Click to Filter</span>
           </div>
           <p style="font-size:0.92rem;color:var(--text-muted);">
-            <em>"Every session distills into one of seven durable cloud architecture domains across annual conferences."</em>
+            <em>Click any architecture domain to filter matching talks and broadcasts across conference years.</em>
           </p>
           <div class="families-radar-grid">
 {family_radar_grid_html}
@@ -1217,37 +1576,35 @@ def generate_html(compendium_modules, sessions, all_topics_index) -> str:
 
         <section class="canvas-container" id="sec-flowchart">
           <div class="canvas-header-bar">
-            <span class="canvas-type-tag">🗺️ Screenshot-to-Portfolio Curation &amp; Security Pipeline</span>
+            <span class="canvas-type-tag">🗺️ Agentic Production Control Plane — 2026 Architecture Synthesis</span>
             <div class="canvas-controls-group">
-              <button class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
+              <button type="button" class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
               <span class="zoom-level-badge">100%</span>
-              <button class="canvas-tool-btn zoom-in-btn" title="Zoom In">+</button>
-              <button class="canvas-tool-btn zoom-reset-btn" title="Reset Zoom">⟲</button>
-              <button class="canvas-tool-btn fullscreen-btn" title="View Fullscreen Theater">⛶</button>
+              <button type="button" class="canvas-tool-btn zoom-in-btn" title="Zoom In">+</button>
+              <button type="button" class="canvas-tool-btn zoom-reset-btn" title="Reset Zoom">⟲</button>
+              <button type="button" class="canvas-tool-btn fullscreen-btn" title="View Fullscreen Theater">⛶</button>
             </div>
           </div>
           <div class="canvas-viewport">
             <div class="canvas-content-surface">
               <pre class="mermaid" id="mermaid-diagram-master-flowchart">
-flowchart TD
-    RAW["📸 Raw Slide Captures\n2026/Day-N__L300 - Session/\n(Git-Ignored Local Only)"] --> CURATE["🧠 Session Synthesis\nExtract Architecture + Trade-offs\nSanitize IDs &amp; PII"]
-    CURATE --> MD["📝 Curated Markdown &amp; Code\nREADME.md + Mermaid + KaTeX\n(Tracked on Feature Branch)"]
-    MD --> GATE["🛡️ Local + CI 16-Gate Suite\nGitleaks + Ruff + Hygiene\nBoxes + Links + Dynamic Zoom"]
-    GATE --> PR["🔀 Protected PR to main\nCODEOWNERS + Strict Checks"]
-    PR --> PAGES["🚀 GitHub Pages Deploy\nvadde.github.io/re-Invent/"]
+flowchart LR
+    OWNER["👤 Named Owner &amp; Written Context\nSOX-Style Accountability + Markdown Layer"] --> SHADOW["🧪 Shadow Mode A/B\nRead-Only Parallel vs Humans + QA Audit"]
+    SHADOW --> GATE["🛡️ External On-the-Loop Gate\nHard Policy Caps (≤ Limit) + Test Gates"]
+    GATE --> SCALE["📦 ~40-Eng On-Call &amp; Convergence\n1-in-40 Floor + Platform Consolidation"]
               </pre>
             </div>
           </div>
-          <div class="canvas-caption">End-to-end curation security boundary &amp; GitHub Pages publishing pipeline</div>
+          <div class="canvas-caption">External AWS re:Invent 2026 operational control plane: accountability, shadow validation, and hard off-model gates</div>
         </section>
 
         <section class="sift-interactive-panel" id="sec-triage">
           <div class="section-hud-header">
             <div class="section-hud-title">
               <span>⚡</span>
-              <span>Session Level &amp; Architecture Extraction Triage</span>
+              <span>Practitioner Session Depth Guide (Keynotes &amp; L100–L500)</span>
             </div>
-            <span class="hero-tag">Curation Standards</span>
+            <span class="hero-tag">Reader Navigation</span>
           </div>
 
           <div class="table-wrapper">
@@ -1256,34 +1613,46 @@ flowchart TD
                 <tr>
                   <th>Level</th>
                   <th>Audience &amp; Depth</th>
-                  <th>Extraction Focus</th>
-                  <th>Required Portal Artifacts</th>
+                  <th>What You Get in Each Workbench</th>
+                  <th>Best Reading Mode</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><code>L000 / L100</code></td>
-                  <td>Keynotes &amp; Vision</td>
-                  <td>Strategic shifts, new AWS launches, directional bets</td>
-                  <td>Executive TL;DR + Launch Matrix</td>
+                  <td><code>Keynote (L000)</code></td>
+                  <td>Level-Free Keynotes &amp; Vision</td>
+                  <td>General keynote launches &amp; directional industry bets without an AWS L100–L500 track</td>
+                  <td>Executive Skim</td>
+                </tr>
+                <tr>
+                  <td><code>L100</code></td>
+                  <td>Foundational Overview</td>
+                  <td>Core mental models, new service introductions &amp; executive TL;DRs</td>
+                  <td>Executive Skim</td>
                 </tr>
                 <tr>
                   <td><code>L200</code></td>
-                  <td>Introductory Solutions</td>
-                  <td>Service capabilities, integration patterns, use-case fit</td>
-                  <td>Reference Topology + Trade-off Table</td>
+                  <td>Applied Solutions</td>
+                  <td>Service fit trade-offs, integration topologies &amp; reference architectures</td>
+                  <td>Skim + Diagrams</td>
                 </tr>
                 <tr>
                   <td><code>L300</code></td>
-                  <td><span class="badge-kill-mode">⚡ ADVANCED DESIGN</span></td>
-                  <td>Control vs data planes, IAM boundaries, scaling limits</td>
-                  <td>Mermaid Architecture + Failure Modes + Code</td>
+                  <td><span class="badge-kill-mode">⚡ PRODUCTION DESIGN</span></td>
+                  <td>Control planes, IAM/governance bounds, org scaling floors &amp; typed contracts</td>
+                  <td>Architect Workbench</td>
                 </tr>
                 <tr>
                   <td><code>L400</code></td>
                   <td><span class="badge-kill-mode">🚀 DEEP INTERNALS</span></td>
-                  <td>Kernel/protocol internals, p99 tail math, blast radius</td>
-                  <td>KaTeX Bounds + Deep-Dive Modules + Benchmarks</td>
+                  <td>Runtime internals, tail-latency budgets, failure modes &amp; Agent Context Packs</td>
+                  <td>Architect + Context Export</td>
+                </tr>
+                <tr>
+                  <td><code>L500</code></td>
+                  <td><span class="badge-kill-mode">🔬 MASTER CLASS</span></td>
+                  <td>Distinguished engineer protocol traces, silicon physics &amp; extreme-scale tradeoffs</td>
+                  <td>Architect + Context Export</td>
                 </tr>
               </tbody>
             </table>
@@ -1298,10 +1667,10 @@ flowchart TD
   </div>
 
   <div class="search-modal-backdrop" id="search-modal-backdrop" aria-hidden="true">
-    <div class="search-dialog-panel" role="dialog" aria-modal="true" aria-label="Search AWS re:Invent Compendium">
+    <div class="search-dialog-panel" role="dialog" aria-modal="true" aria-label="Search AWS re:Invent Deck">
       <div class="search-dialog-header">
         <span style="color:var(--accent-cyan);font-size:1.1rem;">🔍</span>
-        <input type="text" class="search-dialog-input" id="search-dialog-input" placeholder="Search sessions, tracks, AWS services &amp; playbooks..." autofocus>
+        <input type="text" class="search-dialog-input" id="search-dialog-input" placeholder="Search launch broadcasts, sessions, services &amp; metrics..." autofocus>
       </div>
       <div class="search-dialog-results" id="search-dialog-results"></div>
       <div class="search-dialog-footer">
@@ -1320,12 +1689,12 @@ flowchart TD
         <span class="nav-pill" id="theater-tag">Theater Mode</span>
       </div>
       <div class="theater-controls-cluster">
-        <button class="theater-tool-btn" id="theater-zoom-out" title="Zoom Out (−)">−</button>
+        <button type="button" class="theater-tool-btn" id="theater-zoom-out" title="Zoom Out (−)">−</button>
         <span class="zoom-level-badge" id="theater-zoom-badge">100%</span>
-        <button class="theater-tool-btn" id="theater-zoom-in" title="Zoom In (+)">+</button>
-        <button class="theater-tool-btn" id="theater-zoom-reset" title="Reset Zoom (⟲)">100%</button>
-        <button class="theater-tool-btn" id="theater-zoom-fit" title="Fit to Viewport">Fit</button>
-        <button class="theater-close-btn" id="theater-close-btn" title="Close Theater (Esc)">✕ Close</button>
+        <button type="button" class="theater-tool-btn" id="theater-zoom-in" title="Zoom In (+)">+</button>
+        <button type="button" class="theater-tool-btn" id="theater-zoom-reset" title="Reset Zoom (⟲)">100%</button>
+        <button type="button" class="theater-tool-btn" id="theater-zoom-fit" title="Fit to Viewport">Fit</button>
+        <button type="button" class="theater-close-btn" id="theater-close-btn" title="Close Theater (Esc)">✕ Close</button>
       </div>
     </div>
     <div class="theater-viewport" id="theater-viewport">
@@ -1333,6 +1702,8 @@ flowchart TD
     </div>
   </dialog>
 
+  <script type="application/json" id="portal-explorer-data">{_safe_json_script(explorer_records)}</script>
+  <script type="application/json" id="portal-copy-payloads">{_safe_json_script(copy_payloads)}</script>
   <script src="./app.js"></script>
 </body>
 </html>
@@ -1344,69 +1715,75 @@ def main():
     _MERMAID_DIAGRAM_COUNTER = 0
     anchor_registry: dict[str, str] = {}
 
-    compendium_modules = build_compendium(anchor_registry)
+    announcements = build_announcements_catalog(anchor_registry)
     sessions, topics_index = build_sessions_catalog(anchor_registry)
 
-    # Ensure compendium chapters are searchable in Cmd+K too
-    compendium_topics = []
-    for mod in compendium_modules:
-        for ch in mod["chapters"]:
-            compendium_topics.append({
-                "id": ch["id"],
-                "title": ch["title"],
-                "session": mod["name"],
-                "level": ch["badge"],
-                "services": ch.get("services", mod["family"]),
-            })
-
-    all_topics_index = compendium_topics + topics_index
-    html_page = generate_html(compendium_modules, sessions, all_topics_index)
+    announcement_topics = [
+        {
+            "id": a["id"],
+            "title": a["title"],
+            "session": f"{a['year']} · Launch Broadcast · {a['family']}",
+            "year": a["year"],
+            "level": a["level"],
+            "services": a["services"],
+        }
+        for a in announcements
+    ]
+    all_topics_index = announcement_topics + topics_index
+    html_page = generate_html(announcements, sessions, all_topics_index)
 
     DOCS_SITE_DIR.mkdir(parents=True, exist_ok=True)
     index_path = DOCS_SITE_DIR / "index.html"
     index_path.write_text(html_page, encoding="utf-8")
     print(f"✅ Generated {index_path} ({index_path.stat().st_size / 1024:.1f} KB)")
 
-    CATALOG_DIR.mkdir(parents=True, exist_ok=True)
-    manifest_path = CATALOG_DIR / "manifest.json"
-    manifest_sessions = [
+    years = sorted({s["year"] for s in sessions} | {a["year"] for a in announcements}, reverse=True)
+    manifest_announcements = [
         {
-            "slug": "00 - Compendium",
-            "id": mod["id"],
-            "name": mod["name"],
-            "year": "Core",
-            "level": "Playbook",
-            "family": mod["family"],
-            "topic_count": len(mod["chapters"]),
+            "id": a["id"],
+            "slug": a["slug"],
+            "year": a["year"],
+            "day": a["day"],
+            "level": a["level"],
+            "title": a["title"],
+            "impact": a["impact"],
+            "family": a["family"],
+            "control_mode": a["control_mode"],
+            "linked_sessions": a["linked_sessions"],
         }
-        for mod in compendium_modules
-    ] + [
+        for a in announcements
+    ]
+    manifest_sessions = [
         {
             "slug": s["slug"],
             "id": s["id"],
             "name": s["name"],
             "year": s["year"],
+            "day": s["day"],
             "level": s["level"],
             "family": s["family"],
+            "control_mode": s["control_mode"],
+            "linked_announcements": s["linked_announcements"],
             "topic_count": len(s["modules"]) + (1 if s["overview_html"] else 0),
         }
         for s in sessions
     ]
 
     manifest_data = {
-        "version": "2.0.0",
+        "version": "2.1.0",
+        "years": years,
+        "total_announcements": len(manifest_announcements),
         "total_chapters": len(manifest_sessions),
-        "total_sessions": len(sessions),
+        "total_sessions": len(manifest_sessions),
         "total_topics": len(all_topics_index),
+        "announcements": manifest_announcements,
         "sessions": manifest_sessions,
         "topics": all_topics_index,
     }
-    manifest_path.write_text(json.dumps(manifest_data, indent=2), encoding="utf-8")
-    # Also persist inside docs/site/catalog/manifest.json so direct static inspection stays in sync
-    docs_catalog_dir = DOCS_SITE_DIR / "catalog"
-    docs_catalog_dir.mkdir(parents=True, exist_ok=True)
-    (docs_catalog_dir / "manifest.json").write_text(json.dumps(manifest_data, indent=2), encoding="utf-8")
-    print(f"✅ Generated {manifest_path} ({manifest_path.stat().st_size / 1024:.1f} KB)")
+    for out_dir in (CATALOG_DIR, DOCS_SITE_DIR / "catalog"):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "manifest.json").write_text(json.dumps(manifest_data, indent=2), encoding="utf-8")
+    print(f"✅ Generated {CATALOG_DIR / 'manifest.json'}")
 
 
 if __name__ == "__main__":

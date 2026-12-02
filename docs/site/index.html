@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AWS re:Invent Compendium — Cloud Architecture &amp; Agentic Systems Command Deck</title>
-  <meta name="description" content="Curated AWS re:Invent annual architecture compendium featuring Agentic AI, Zero-Trust Security, Data Foundations, and Well-Architected deep dives.">
+  <title>AWS re:Invent Intelligence Deck — Launch Broadcasts, Deep-Dive Architectures &amp; Agent Packs</title>
+  <meta name="description" content="Curated AWS re:Invent annual cloud architecture deck featuring Launch Broadcasts, L000-L400 technical deep dives, empirical operating bounds, and 1-click AI-Agent Context Packs.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300f2fe'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%23ff4de1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' font-family='sans-serif' font-size='22' font-weight='900' fill='white' text-anchor='middle' dominant-baseline='middle'%3EAWS%3C/text%3E%3C/svg%3E">
 
   <link rel="stylesheet" href="./style.css">
@@ -30,86 +30,91 @@
     });
   </script>
 </head>
-<body>
+<body data-density="architect">
   <div class="canvas-ambient-halo" aria-hidden="true">
     <div class="halo-orb-pointer" id="halo-orb"></div>
     <div class="halo-orb-aurora"></div>
   </div>
 
+  <div id="portal-live-status" class="portal-live-status" role="status" aria-live="polite"></div>
+
   <header class="header-glass">
     <div class="header-left-cluster">
-      <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open Navigation">☰</button>
-      <button class="sidebar-dock-toggle" id="sidebar-dock-toggle" aria-label="Toggle Navigation Sidebar" title="Toggle Sidebar (⌘B / [)">
+      <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open Navigation">☰</button>
+      <button type="button" class="sidebar-dock-toggle" id="sidebar-dock-toggle" aria-label="Toggle Navigation Sidebar" title="Toggle Sidebar (⌘B / [)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
           <line x1="9" y1="3" x2="9" y2="21"></line>
         </svg>
       </button>
-      <a href="#" class="brand-badge">
+      <a href="#sec-hero" class="brand-badge">
         <div class="brand-logo-icon">☁️</div>
         <div class="brand-text-group">
           <span class="brand-title">AWS RE:INVENT</span>
-          <span class="brand-subtitle">Annual Cloud &amp; Agentic Compendium</span>
+          <span class="brand-subtitle">Cloud &amp; Agentic Architecture Deck</span>
         </div>
       </a>
     </div>
 
-    <div class="header-telemetry-cluster">
+    <div class="header-telemetry-cluster" id="header-telemetry">
       <div class="telemetry-chip">
         <span class="pulse-dot"></span>
-        <span>CHAPTERS: <strong>1</strong></span>
+        <span>YEARS: <strong id="telemetry-years">1</strong></span>
       </div>
       <div class="telemetry-chip">
-        <span>SESSIONS: <strong>0</strong></span>
+        <span>LAUNCHES: <strong id="telemetry-launches">1</strong></span>
       </div>
       <div class="telemetry-chip">
-        <span>MODULES: <strong>3</strong></span>
+        <span>SESSIONS: <strong id="telemetry-sessions">1</strong></span>
       </div>
       <div class="telemetry-chip">
-        <span>DIAGRAMS: <strong>2</strong></span>
+        <span>MODULES: <strong id="telemetry-modules">3</strong></span>
+      </div>
+      <div class="telemetry-chip">
+        <span>DIAGRAMS: <strong id="telemetry-diagrams">2</strong></span>
       </div>
     </div>
 
     <div class="header-controls-cluster">
-      <button class="hud-search-btn" id="hud-search-trigger" title="Global Fuzzy Search (⌘K)">
-        <span>Search sessions...</span>
+      <button type="button" class="hud-search-btn" id="hud-search-trigger" title="Global Fuzzy Search (⌘K)">
+        <span>Search launches &amp; sessions...</span>
         <span class="kbd-shortcut">⌘K</span>
       </button>
 
       <div class="theme-picker-group">
-        <button class="theme-pill-btn active" data-theme-set="liquid" title="Deep Space Liquid Glass">Liquid</button>
-        <button class="theme-pill-btn" data-theme-set="mica" title="Fluent Aero Mica">Mica</button>
-        <button class="theme-pill-btn" data-theme-set="holo" title="Holo 2050 Cyberpunk">Holo</button>
-        <button class="theme-pill-btn" data-theme-set="matrix" title="Matrix Obsidian">Matrix</button>
+        <button type="button" class="theme-pill-btn active" data-theme-set="liquid" title="Deep Space Liquid Glass">Liquid</button>
+        <button type="button" class="theme-pill-btn" data-theme-set="mica" title="Fluent Aero Mica">Mica</button>
+        <button type="button" class="theme-pill-btn" data-theme-set="holo" title="Holo 2050 Cyberpunk">Holo</button>
+        <button type="button" class="theme-pill-btn" data-theme-set="matrix" title="Matrix Obsidian">Matrix</button>
       </div>
 
       <div class="hud-zoom-stepper" id="hud-zoom-stepper" role="group" aria-label="Reading Canvas Zoom &amp; Fit Controls">
-        <button class="zoom-btn zoom-out" id="zoom-out-btn" aria-label="Zoom Out" title="Zoom Out (Alt+−)">−</button>
-        <button class="zoom-level-badge" id="zoom-level-badge" aria-label="Current Zoom Level (Click to Reset)" title="Click to Reset (100%)">100%</button>
-        <button class="zoom-btn zoom-in" id="zoom-in-btn" aria-label="Zoom In" title="Zoom In (Alt++)">+</button>
-        <button class="zoom-fit-btn" id="zoom-fit-btn" aria-label="Fit to Screen Width" title="Dynamic Fit to Screen Width (Alt+F)">
+        <button type="button" class="zoom-btn zoom-out" id="zoom-out-btn" aria-label="Zoom Out" title="Zoom Out (Alt+−)">−</button>
+        <button type="button" class="zoom-level-badge" id="zoom-level-badge" aria-label="Current Zoom Level (Click to Reset)" title="Click to Reset (100%)">100%</button>
+        <button type="button" class="zoom-btn zoom-in" id="zoom-in-btn" aria-label="Zoom In" title="Zoom In (Alt++)">+</button>
+        <button type="button" class="zoom-fit-btn" id="zoom-fit-btn" aria-label="Fit to Screen Width" title="Dynamic Fit to Screen Width (Alt+F)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
           <span>Fit</span>
         </button>
       </div>
 
-      <button class="hud-tool-btn" id="audio-toggle-btn" title="Toggle Audio Feedback">🔊</button>
-      <a href="https://github.com/vadde/re-Invent" target="_blank" rel="noopener" class="hud-tool-btn" title="View Source on GitHub">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      <button type="button" class="hud-tool-btn" id="audio-toggle-btn" title="Toggle Audio Feedback">🔊</button>
+      <a href="https://github.com/vadde/re-Invent" target="_blank" rel="noopener" class="hud-tool-btn" title="View Repository on GitHub">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
       </a>
     </div>
   </header>
 
   <div class="layout-container">
     <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" aria-hidden="true"></div>
-    <button class="floating-sidebar-toggle" id="floating-sidebar-toggle" aria-label="Open Navigation Sidebar" title="Open Sidebar (⌘B / [)">
+    <button type="button" class="floating-sidebar-toggle" id="floating-sidebar-toggle" aria-label="Open Navigation Sidebar" title="Open Sidebar (⌘B / [)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
         <line x1="9" y1="3" x2="9" y2="21"></line>
         <path d="m13 15 3-3-3-3"></path>
       </svg>
     </button>
-    <button class="floating-back-to-top" id="floating-back-to-top" aria-label="Back to top" title="Back to Top (Home)">
+    <button type="button" class="floating-back-to-top" id="floating-back-to-top" aria-label="Back to top" title="Back to Top (Home)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m18 15-6-6-6 6"></path>
       </svg>
@@ -119,9 +124,9 @@
       <div class="sidebar-search-row">
         <div class="sidebar-search-box">
           <span class="sidebar-search-icon">🔍</span>
-          <input type="text" class="sidebar-search-input" id="sidebar-filter-input" placeholder="Filter sessions, tracks &amp; guides...">
+          <input type="text" class="sidebar-search-input" id="sidebar-filter-input" placeholder="Filter launches &amp; sessions...">
         </div>
-        <button class="sidebar-collapse-pill sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation sidebar" title="Collapse sidebar (⌘B / [)">
+        <button type="button" class="sidebar-collapse-pill sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation sidebar" title="Collapse sidebar (⌘B / [)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="9" y1="3" x2="9" y2="21"></line>
@@ -131,74 +136,82 @@
       </div>
 
       <div class="tree-controls-bar">
-        <button class="mini-tool-btn" id="sidebar-expand-all">⊞ Expand All</button>
-        <button class="mini-tool-btn" id="sidebar-collapse-all">⊟ Collapse All</button>
+        <button type="button" class="mini-tool-btn" id="sidebar-expand-all">⊞ Expand All</button>
+        <button type="button" class="mini-tool-btn" id="sidebar-collapse-all">⊟ Collapse All</button>
       </div>
 
       <div class="family-filter-container">
         <div class="family-filter-header">
           <span>7 Architecture Families</span>
-          <button id="clear-family-filter" style="background:none;border:none;color:var(--accent-cyan);cursor:pointer;font-size:0.7rem;">Reset</button>
+          <button type="button" id="clear-family-filter" style="background:none;border:none;color:var(--accent-cyan);cursor:pointer;font-size:0.7rem;">Reset</button>
         </div>
         <div class="family-filter-chips">
 
-        <button class="family-chip" data-family-target="Agentic AI">
+        <button type="button" class="family-chip" data-family-target="Agentic AI">
           <span class="family-chip-name">🤖 Agentic AI</span>
-          <span class="family-count-badge">0</span>
+          <span class="family-count-badge" data-family-count="Agentic AI">0</span>
         </button>
-        
-        <button class="family-chip" data-family-target="Security">
+        <button type="button" class="family-chip" data-family-target="Security">
           <span class="family-chip-name">🛡️ Security</span>
-          <span class="family-count-badge">0</span>
+          <span class="family-count-badge" data-family-count="Security">0</span>
         </button>
-        
-        <button class="family-chip" data-family-target="Data & Analytics">
+        <button type="button" class="family-chip" data-family-target="Data & Analytics">
           <span class="family-chip-name">🗄️ Data & Analytics</span>
-          <span class="family-count-badge">0</span>
+          <span class="family-count-badge" data-family-count="Data & Analytics">0</span>
         </button>
-        
-        <button class="family-chip" data-family-target="Compute & Serverless">
+        <button type="button" class="family-chip" data-family-target="Compute & Serverless">
           <span class="family-chip-name">⚡ Compute & Serverless</span>
-          <span class="family-count-badge">0</span>
+          <span class="family-count-badge" data-family-count="Compute & Serverless">0</span>
         </button>
-        
-        <button class="family-chip" data-family-target="Networking & Edge">
+        <button type="button" class="family-chip" data-family-target="Networking & Edge">
           <span class="family-chip-name">🌐 Networking & Edge</span>
-          <span class="family-count-badge">0</span>
+          <span class="family-count-badge" data-family-count="Networking & Edge">0</span>
         </button>
-        
-        <button class="family-chip" data-family-target="Modernization & DevEx">
+        <button type="button" class="family-chip" data-family-target="Modernization & DevEx">
           <span class="family-chip-name">🏗️ Modernization & DevEx</span>
-          <span class="family-count-badge">0</span>
+          <span class="family-count-badge" data-family-count="Modernization & DevEx">0</span>
         </button>
-        
-        <button class="family-chip" data-family-target="Leadership & Value">
+        <button type="button" class="family-chip" data-family-target="Leadership & Value">
           <span class="family-chip-name">💰 Leadership & Value</span>
-          <span class="family-count-badge">0</span>
+          <span class="family-count-badge" data-family-count="Leadership & Value">1</span>
         </button>
-        
         </div>
       </div>
 
       <nav id="sidebar-tree">
-<div class="nav-tree-section-title">🏛️ Pillar 0 · Compendium Playbook</div>
+<div class="nav-tree-section-title">📣 Launch Broadcasts (<span id="sidebar-launches-count">1</span>)</div>
 
-        <div class="nav-tree-group" id="nav-group-sec-compendium-playbook" data-family="Security">
-          <div class="nav-tree-header" data-target="#sec-compendium-playbook">
+        <div class="nav-tree-group" data-year="2026" data-level="L300" data-family="Leadership &amp; Value" id="nav-group-announce-2026-agentic-teams-on-the-loop">
+          <div class="nav-tree-header" data-target="#announce-2026-agentic-teams-on-the-loop">
             <div class="tree-title-group">
               <span class="tree-chevron">▶</span>
-              <span class="tree-icon">🏛️</span>
-              <span class="tree-title-text">000. AWS re:Invent Compendium &amp; Standards</span>
+              <span class="tree-icon">💰</span>
+              <span class="tree-title-text">Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck</span>
             </div>
-            <span class="nav-pill">3 Guides</span>
+            <span class="nav-pill">2026 · L300</span>
           </div>
           <div class="nav-tree-children">
-            <a href="#fund-comp-01_curation_and_security_playbook" class="nav-tree-link">01. Curation &amp; Security Playbook (Screenshot-to-Portfolio Pipeline)</a><a href="#fund-comp-02_well_architected_and_level_taxonomy" class="nav-tree-link">02. AWS Well-Architected &amp; Session Level Taxonomy</a><a href="#fund-ref-03_agentic_security_baseline" class="nav-tree-link">Zero-Trust Agent Tool Invocation Contract (Reference Baseline)</a>
+            <a href="#announce-2026-agentic-teams-on-the-loop" class="nav-tree-link">📣 View Launch Broadcast</a>
+            <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">🔬 Explore L300 Deep Dive</a>
           </div>
         </div>
         
-<div class="nav-tree-section-title">☁️ Curated Sessions (0)</div>
-<div style="padding:10px 12px;font-size:0.78rem;color:var(--text-dim);">Awaiting first curated session deep dive under <code>2026/</code>.</div>
+<div class="nav-tree-section-title">☁️ Curated Sessions (<span id="sidebar-sessions-count">1</span>)</div>
+
+            <div class="nav-tree-group" data-year="2026" data-level="L300" data-family="Leadership &amp; Value" id="nav-group-session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world">
+              <div class="nav-tree-header" data-target="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world">
+                <div class="tree-title-group">
+                  <span class="tree-chevron">▶</span>
+                  <span class="tree-icon">💰</span>
+                  <span class="tree-title-text">A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World</span>
+                </div>
+                <span class="nav-pill">2026 · L300</span>
+              </div>
+              <div class="nav-tree-children">
+                <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">📖 Session Brief &amp; Architecture</a><a href="#topic-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world-on-the-loop-ownership-gate" class="nav-tree-link">On-the-Loop Agent Ownership, Pager Pool &amp; Shadow Promotion Contract</a>
+              </div>
+            </div>
+            
       </nav>
     </aside>
 
@@ -208,41 +221,107 @@
       <div class="stage-wrapper">
         <section class="command-deck-hero" id="sec-hero">
           <div class="hero-eyebrow-cluster">
-            <span class="hero-tag">AWS RE:INVENT ANNUAL COMPENDIUM</span>
-            <span class="nav-pill">Zero-Trust Curated Portfolio</span>
+            <span class="hero-tag">AWS RE:INVENT INTELLIGENCE DECK</span>
+            <span class="nav-pill">Keynotes · L100–L500 Deep Dives · Agent Context Packs</span>
           </div>
           <h1 class="hero-headline">The AWS re:Invent Architecture Deck</h1>
           <p class="hero-subdeck">
-            <em>"Capture raw slide evidence privately. Distill architectural truth, security boundaries, and trade-offs publicly."</em>
+            Production cloud shifts, empirical system bounds, and On-the-Loop AI blueprints extracted from AWS re:Invent sessions — engineered for rapid executive skimming, deep engineering dives, and 1-click AI-agent ingestion.
           </p>
+
+          <div class="deck-toolbar-cluster">
+            <div class="toolbar-cluster-block">
+              <span class="toolbar-cluster-label">Conference Year</span>
+              <div class="year-toolbar" id="year-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Conference Year Filter">
+                <button type="button" class="year-pill-btn" data-year-target="all" aria-pressed="true">All Years <span class="pill-count">(1)</span></button><button type="button" class="year-pill-btn" data-year-target="2026" aria-pressed="false">2026 <span class="pill-count">(1)</span></button>
+              </div>
+            </div>
+            <div class="toolbar-cluster-block">
+              <span class="toolbar-cluster-label">Session Level</span>
+              <div class="level-toolbar" id="level-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Session Level Filter">
+                <button type="button" class="level-pill-btn" data-level-target="all" aria-pressed="true">All Levels</button>
+                <button type="button" class="level-pill-btn" data-level-target="L000" aria-pressed="false" title="Keynotes & Vision (No Level)">Keynote</button>
+                <button type="button" class="level-pill-btn" data-level-target="L100" aria-pressed="false">L100</button>
+                <button type="button" class="level-pill-btn" data-level-target="L200" aria-pressed="false">L200</button>
+                <button type="button" class="level-pill-btn" data-level-target="L300" aria-pressed="false">L300</button>
+                <button type="button" class="level-pill-btn" data-level-target="L400" aria-pressed="false">L400</button>
+                <button type="button" class="level-pill-btn" data-level-target="L500" aria-pressed="false">L500</button>
+              </div>
+            </div>
+            <div class="toolbar-cluster-block">
+              <span class="toolbar-cluster-label">Reading Density</span>
+              <div class="density-toolbar" id="density-mode-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Reading Density Mode">
+                <button type="button" class="density-pill-btn" data-density-target="architect" aria-pressed="true">🔬 Architect Workbench</button>
+                <button type="button" class="density-pill-btn" data-density-target="skim" aria-pressed="false">⚡ Executive Skim</button>
+              </div>
+            </div>
+          </div>
 
           <div class="three-pillars-grid">
             <div class="pillar-card">
-              <span class="pillar-badge">Pillar 0 · Evidence</span>
-              <h3 class="pillar-title">Private Raw Capture</h3>
-              <p class="pillar-desc">Slide screenshots and session captures stay strictly git-ignored locally while feeding structured technical distillation.</p>
+              <span class="pillar-badge">Tier 1 · Signal Lures</span>
+              <h3 class="pillar-title">Launch Broadcasts</h3>
+              <p class="pillar-desc">Contrarian &lt;15s hooks, quantified org shifts, and share-ready LinkedIn/X posts anchored directly to deep technical sessions.</p>
             </div>
             <div class="pillar-card">
-              <span class="pillar-badge">Pillar 1 · Blueprints</span>
-              <h3 class="pillar-title">7 Cloud Families</h3>
-              <p class="pillar-desc">Agentic AI, Zero-Trust Security, Data Foundations, Serverless Silicon, Networking, DevEx Modernization, and AI ROI.</p>
+              <span class="pillar-badge">Tier 2 · Technical Proof</span>
+              <h3 class="pillar-title">Keynotes &amp; L100–L500</h3>
+              <p class="pillar-desc">Control-plane Mermaid architectures, empirical scaling floors, systemic tension tables, and typed Python baseline contracts.</p>
             </div>
             <div class="pillar-card">
-              <span class="pillar-badge">Pillar 2 · Verification</span>
-              <h3 class="pillar-title">16-Gate Living Portal</h3>
-              <p class="pillar-desc">Automated Gitleaks, link-containment, Mermaid theater diagrams, KaTeX math, and UAX #11 box checks before publish.</p>
+              <span class="pillar-badge">Tier 3 · GenAI Velocity</span>
+              <h3 class="pillar-title">Agent Context Packs</h3>
+              <p class="pillar-desc">Clean Markdown system invariants, trust boundaries, and anti-patterns exported in one click for coding agents and LLM workflows.</p>
             </div>
           </div>
         </section>
 
+
+    <section class="broadcast-studio-section" id="sec-announcements">
+      <div class="section-hud-header">
+        <div class="section-hud-title">
+          <span>📣</span>
+          <span>Featured Launch Broadcasts &amp; AI-Agent Context Studio</span>
+        </div>
+        <span class="hero-tag">Signal Briefs · 1-Click Export</span>
+      </div>
+      <div class="broadcast-studio-grid">
+        
+        <article class="broadcast-card" id="announce-2026-agentic-teams-on-the-loop" data-year="2026" data-family="Leadership &amp; Value" data-level="L300" data-control-mode="Shadow Mode -&gt; On-the-Loop">
+          <div class="broadcast-meta-row">
+            <span class="hero-tag">Org &amp; Architecture Shift</span>
+            <span class="year-chip-tag">2026</span>
+            <span class="nav-pill">Day-1</span>
+            <span class="nav-pill">L300</span>
+            <span class="nav-pill">💰 Leadership &amp; Value</span>
+            <span class="control-mode-pill">⚙️ Shadow Mode -&gt; On-the-Loop</span>
+            <span class="read-time-pill">⏱️ 2 min</span>
+          </div>
+          <h2 class="broadcast-title">Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck</h2>
+          <p class="broadcast-hook">Two-pizza build teams solved coding bottlenecks, not agentic ones. Once agents made execution cheap, 93% human-in-the-loop click-throughs collapsed and the real constraints moved to named SOX-style ownership, external policy gates, and the written Context Layer.</p>
+          <div class="metrics-strip"><div class="metric-chip"><span class="metric-val">26,000+</span><span class="metric-lbl">Production agents running at Amazon (excl. personal tools)</span></div><div class="metric-chip"><span class="metric-val">93%</span><span class="metric-lbl">Approval prompts clicked through blindly (In-the-Loop failure)</span></div><div class="metric-chip"><span class="metric-val">1 in 40</span><span class="metric-lbl">Minimum sustainable on-call rotation container (~40 engineers)</span></div><div class="metric-chip"><span class="metric-val">+34%</span><span class="metric-lbl">Reviewer gain with harness — shifting bottleneck to review</span></div></div>
+          <div class="broadcast-detail-drawer">
+            <ul class="broadcast-deltas"><li>Mandatory Named Owner of Record: Every shared agent requires an accountable human signer for prompts, cost, security, and succession before instantiation.</li><li>On-the-Loop &gt; In-the-Loop: Hard external limits (refund ceilings, test-deletion blocks) replace fragile prompt guardrails and 93% rubber-stamped human prompts.</li><li>Shadow Mode -&gt; Gated Autonomy: Sanctions screening (~2B txns/day across 163 businesses) ran shadow A/B comparisons with zero write power before gated promotion.</li><li>Context Layer & Talent Protection: 27 job families converged on Builder while hiring 11,000+ interns/grads trained via simulators and COE exposure.</li></ul>
+            <div class="broadcast-services-row"><strong>Services &amp; Primitives:</strong> Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator</div>
+          </div>
+          <div class="broadcast-actions-row">
+            <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
+              <span class="copy-wrap"><button type="button" class="broadcast-btn" data-copy-payload="payload-linkedin-announce-2026-agentic-teams-on-the-loop" aria-label="Copy LinkedIn post for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy LinkedIn Post</button><span class="copy-status-tip" role="status"></span></span><span class="copy-wrap"><button type="button" class="broadcast-btn" data-copy-payload="payload-x-announce-2026-agentic-teams-on-the-loop" aria-label="Copy X post for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy X Post</button><span class="copy-status-tip" role="status"></span></span><span class="copy-wrap"><button type="button" class="broadcast-btn broadcast-btn-accent" data-copy-payload="payload-context-announce-2026-agentic-teams-on-the-loop" aria-label="Copy AI Agent Context Markdown Pack for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy Agent Context (.md)</button><span class="copy-status-tip" role="status"></span></span><span class="copy-wrap"><button type="button" class="broadcast-btn" data-copy-payload="payload-link-announce-2026-agentic-teams-on-the-loop" aria-label="Copy canonical deep link for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy Deep Link</button><span class="copy-status-tip" role="status"></span></span>
+            </div>
+            <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="broadcast-cta">Explore L300 Architecture Deep Dive →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
         <div class="reading-controls-bar">
           <div class="mode-toggles-cluster">
-            <button class="mode-btn" id="btn-expand-all" title="Expand all chapters">⊞ Expand All</button>
-            <button class="mode-btn active" id="btn-focus-mode" title="Focus mode: Only expand one chapter at a time">🎯 Focus Mode</button>
-            <button class="mode-btn" id="btn-collapse-all" title="Collapse all chapters">⊟ Collapse All</button>
+            <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all sessions">⊞ Expand All</button>
+            <button type="button" class="mode-btn active" id="btn-focus-mode" title="Focus mode: Only expand one session at a time">🎯 Focus Mode</button>
+            <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all sessions">⊟ Collapse All</button>
           </div>
           <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim);">
-            Click chapter headers to toggle accordion
+            Click session headers to inspect diagrams, bounds &amp; code
           </div>
         </div>
 
@@ -250,54 +329,55 @@
           <div class="section-hud-header">
             <div class="section-hud-title">
               <span>⚡</span>
-              <span>Architecture Triage Radar — Pattern &amp; Guardrail Finder</span>
+              <span>Architecture &amp; Session Explorer</span>
             </div>
-            <span class="hero-tag">Well-Architected Radar</span>
+            <span class="hero-tag">Catalog Navigator</span>
           </div>
           <p style="font-size:0.92rem;color:var(--text-muted);">
-            Select your primary workload domain, architectural goal, and depth level to surface the canonical AWS re:Invent blueprint and security invariant.
+            Filter curated AWS re:Invent broadcasts and session workbenches by cloud family, depth level, or agentic control mode.
           </p>
 
           <div class="sift-simulator-box">
             <div class="sift-input-group">
-              <label class="sift-input-label">1. Workload Domain</label>
+              <label class="sift-input-label" for="sift-input-type">1. Architecture Family</label>
               <select class="sift-select" id="sift-input-type">
-                <option value="agentic_ai">Agentic AI &amp; Bedrock AgentCore</option>
-                <option value="data_foundation">Enterprise Data &amp; Context Plane</option>
-                <option value="modernization">Modernization &amp; AI-Native SDLC</option>
-                <option value="compute_edge">Compute, Nitro &amp; Serverless</option>
-                <option value="leadership">Teams, Governance &amp; AI Value</option>
+                <option value="all">All 7 Cloud Families</option>
+                <option value="Agentic AI">🤖 Agentic AI</option><option value="Security">🛡️ Security</option><option value="Data &amp; Analytics">🗄️ Data &amp; Analytics</option><option value="Compute &amp; Serverless">⚡ Compute &amp; Serverless</option><option value="Networking &amp; Edge">🌐 Networking &amp; Edge</option><option value="Modernization &amp; DevEx">🏗️ Modernization &amp; DevEx</option><option value="Leadership &amp; Value">💰 Leadership &amp; Value</option>
               </select>
             </div>
 
             <div class="sift-input-group">
-              <label class="sift-input-label">2. Primary Concern</label>
+              <label class="sift-input-label" for="sift-target-goal">2. Control &amp; Governance Mode</label>
               <select class="sift-select" id="sift-target-goal">
-                <option value="security_boundary">Zero-Trust Boundary &amp; Identity</option>
-                <option value="data_foundation">Grounding &amp; Lineage Governance</option>
-                <option value="cost_perf">Latency SLA &amp; Cost Optimization</option>
-                <option value="roi_value">Predicting &amp; Proving Value (ROI)</option>
+                <option value="all">All Governance Modes</option>
+                <option value="Shadow Mode -&gt; On-the-Loop">Shadow Mode -&gt; On-the-Loop</option>
               </select>
             </div>
 
             <div class="sift-input-group">
-              <label class="sift-input-label">3. Depth Level</label>
+              <label class="sift-input-label" for="sift-constraint-n">3. Session Level</label>
               <select class="sift-select" id="sift-constraint-n">
-                <option value="l300">L300 (Advanced Architecture)</option>
-                <option value="l400">L400 (Deep Internals &amp; Failure Modes)</option>
-                <option value="l200">L200 (Applied Solution Pattern)</option>
+                <option value="all">All Levels (Keynotes + L100–L500)</option>
+                <option value="L000">Keynotes / General (No AWS Level · L000)</option>
+                <option value="L100">L100 (Foundational Concepts)</option>
+                <option value="L200">L200 (Applied Solution Pattern)</option>
+                <option value="L300">L300 (Advanced Production Architecture)</option>
+                <option value="L400">L400 (Deep Internals &amp; Tail Bounds)</option>
+                <option value="L500">L500 (Master Class &amp; Distinguished Systems)</option>
               </select>
             </div>
           </div>
 
           <div class="sift-output-deck" id="sift-recommendation-card">
             <div class="sift-output-header">
-              <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Recommended Architecture Blueprint</span>
-              <span class="nav-pill" id="sift-family-pill">🤖 Agentic AI · 🛡️ Security</span>
+              <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Artifact</span>
+              <span class="nav-pill" id="sift-family-pill">💰 Leadership &amp; Value</span>
             </div>
-            <div class="sift-matched-pattern" id="sift-matched-name">AgentCore Identity + Policy Isolation Boundary</div>
-            <div class="sift-mantra-box" id="sift-mantra-text">
-              "Never rely on prompt instructions for authorization. Enforce IAM least-privilege, OAuth delegation, and tool-level guardrails at the control plane."
+            <div class="sift-matched-pattern" id="sift-matched-name">A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World</div>
+            <div class="sift-mantra-box" id="sift-mantra-text">When agents commoditize coding, engineering constraints shift to deciding what to build, absorbing review volume, writing down shared context, and governing autonomous actions with external On-the-Loop gates rather than 93%-clicked human approvals.</div>
+            <div class="sift-action-footer">
+              <div class="sift-metrics-row" id="sift-metrics-row"></div>
+              <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="broadcast-cta" id="sift-action-link">Open Curated Architecture →</a>
             </div>
           </div>
         </section>
@@ -308,115 +388,100 @@
               <span>🧭</span>
               <span>The 7 AWS re:Invent Architecture Families</span>
             </div>
-            <span class="hero-tag">Domain Taxonomy</span>
+            <span class="hero-tag">Domain Matrix · Click to Filter</span>
           </div>
           <p style="font-size:0.92rem;color:var(--text-muted);">
-            <em>"Every session distills into one of seven durable cloud architecture domains across annual conferences."</em>
+            <em>Click any architecture domain to filter matching talks and broadcasts across conference years.</em>
           </p>
           <div class="families-radar-grid">
 
-        <div class="family-radar-card" data-family-card="Agentic AI">
+        <button type="button" class="family-radar-card" data-family-card="Agentic AI">
           <div class="family-card-top">
             <span class="family-name">🤖 Agentic AI</span>
-            <span class="family-count-badge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Agentic AI" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
           </div>
           <div class="family-gut-say">Autonomous agents, Bedrock AgentCore, multi-agent orchestration, and frontier reasoning models.</div>
-        </div>
-        
-        <div class="family-radar-card" data-family-card="Security">
+        </button>
+        <button type="button" class="family-radar-card" data-family-card="Security">
           <div class="family-card-top">
             <span class="family-name">🛡️ Security</span>
-            <span class="family-count-badge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Security" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
           </div>
           <div class="family-gut-say">Zero-trust agent identity, Cedar policy boundaries, IAM least privilege, and compliance.</div>
-        </div>
-        
-        <div class="family-radar-card" data-family-card="Data & Analytics">
+        </button>
+        <button type="button" class="family-radar-card" data-family-card="Data & Analytics">
           <div class="family-card-top">
             <span class="family-name">🗄️ Data & Analytics</span>
-            <span class="family-count-badge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Data & Analytics" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
           </div>
           <div class="family-gut-say">Data foundations for AI, Iceberg lakehouses, zero-ETL pipelines, vector/graph stores, and streaming.</div>
-        </div>
-        
-        <div class="family-radar-card" data-family-card="Compute & Serverless">
+        </button>
+        <button type="button" class="family-radar-card" data-family-card="Compute & Serverless">
           <div class="family-card-top">
             <span class="family-name">⚡ Compute & Serverless</span>
-            <span class="family-count-badge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Compute & Serverless" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
           </div>
           <div class="family-gut-say">Nitro/Firecracker micro-VMs, Lambda, EKS containers, and custom AWS AI silicon (Trainium/Inferentia).</div>
-        </div>
-        
-        <div class="family-radar-card" data-family-card="Networking & Edge">
+        </button>
+        <button type="button" class="family-radar-card" data-family-card="Networking & Edge">
           <div class="family-card-top">
             <span class="family-name">🌐 Networking & Edge</span>
-            <span class="family-count-badge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Networking & Edge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
           </div>
           <div class="family-gut-say">VPC Lattice, PrivateLink, global edge delivery, resilient multi-region routing, and low-latency APIs.</div>
-        </div>
-        
-        <div class="family-radar-card" data-family-card="Modernization & DevEx">
+        </button>
+        <button type="button" class="family-radar-card" data-family-card="Modernization & DevEx">
           <div class="family-card-top">
             <span class="family-name">🏗️ Modernization & DevEx</span>
-            <span class="family-count-badge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Modernization & DevEx" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
           </div>
           <div class="family-gut-say">Modernizing legacy systems for AI with AI, spec-driven SDLC, IaC, CI/CD, and observability.</div>
-        </div>
-        
-        <div class="family-radar-card" data-family-card="Leadership & Value">
+        </button>
+        <button type="button" class="family-radar-card" data-family-card="Leadership & Value">
           <div class="family-card-top">
             <span class="family-name">💰 Leadership & Value</span>
-            <span class="family-count-badge" style="font-size:0.75rem;padding:3px 8px;">0 Sessions</span>
+            <span class="family-count-badge" data-family-radar-count="Leadership & Value" style="font-size:0.75rem;padding:3px 8px;">1 Session</span>
           </div>
           <div class="family-gut-say">Two-pizza agentic team topologies, FinOps, unit economics, and predicting/proving AI ROI.</div>
-        </div>
-        
+        </button>
           </div>
         </section>
 
         <section class="canvas-container" id="sec-flowchart">
           <div class="canvas-header-bar">
-            <span class="canvas-type-tag">🗺️ Screenshot-to-Portfolio Curation &amp; Security Pipeline</span>
+            <span class="canvas-type-tag">🗺️ Agentic Production Control Plane — 2026 Architecture Synthesis</span>
             <div class="canvas-controls-group">
-              <button class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
+              <button type="button" class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
               <span class="zoom-level-badge">100%</span>
-              <button class="canvas-tool-btn zoom-in-btn" title="Zoom In">+</button>
-              <button class="canvas-tool-btn zoom-reset-btn" title="Reset Zoom">⟲</button>
-              <button class="canvas-tool-btn fullscreen-btn" title="View Fullscreen Theater">⛶</button>
+              <button type="button" class="canvas-tool-btn zoom-in-btn" title="Zoom In">+</button>
+              <button type="button" class="canvas-tool-btn zoom-reset-btn" title="Reset Zoom">⟲</button>
+              <button type="button" class="canvas-tool-btn fullscreen-btn" title="View Fullscreen Theater">⛶</button>
             </div>
           </div>
           <div class="canvas-viewport">
             <div class="canvas-content-surface">
               <pre class="mermaid" id="mermaid-diagram-master-flowchart">
-flowchart TD
-    RAW["📸 Raw Slide Captures
-2026/Day-N__L300 - Session/
-(Git-Ignored Local Only)"] --> CURATE["🧠 Session Synthesis
-Extract Architecture + Trade-offs
-Sanitize IDs &amp; PII"]
-    CURATE --> MD["📝 Curated Markdown &amp; Code
-README.md + Mermaid + KaTeX
-(Tracked on Feature Branch)"]
-    MD --> GATE["🛡️ Local + CI 16-Gate Suite
-Gitleaks + Ruff + Hygiene
-Boxes + Links + Dynamic Zoom"]
-    GATE --> PR["🔀 Protected PR to main
-CODEOWNERS + Strict Checks"]
-    PR --> PAGES["🚀 GitHub Pages Deploy
-vadde.github.io/re-Invent/"]
+flowchart LR
+    OWNER["👤 Named Owner &amp; Written Context
+SOX-Style Accountability + Markdown Layer"] --> SHADOW["🧪 Shadow Mode A/B
+Read-Only Parallel vs Humans + QA Audit"]
+    SHADOW --> GATE["🛡️ External On-the-Loop Gate
+Hard Policy Caps (≤ Limit) + Test Gates"]
+    GATE --> SCALE["📦 ~40-Eng On-Call &amp; Convergence
+1-in-40 Floor + Platform Consolidation"]
               </pre>
             </div>
           </div>
-          <div class="canvas-caption">End-to-end curation security boundary &amp; GitHub Pages publishing pipeline</div>
+          <div class="canvas-caption">External AWS re:Invent 2026 operational control plane: accountability, shadow validation, and hard off-model gates</div>
         </section>
 
         <section class="sift-interactive-panel" id="sec-triage">
           <div class="section-hud-header">
             <div class="section-hud-title">
               <span>⚡</span>
-              <span>Session Level &amp; Architecture Extraction Triage</span>
+              <span>Practitioner Session Depth Guide (Keynotes &amp; L100–L500)</span>
             </div>
-            <span class="hero-tag">Curation Standards</span>
+            <span class="hero-tag">Reader Navigation</span>
           </div>
 
           <div class="table-wrapper">
@@ -425,34 +490,46 @@ vadde.github.io/re-Invent/"]
                 <tr>
                   <th>Level</th>
                   <th>Audience &amp; Depth</th>
-                  <th>Extraction Focus</th>
-                  <th>Required Portal Artifacts</th>
+                  <th>What You Get in Each Workbench</th>
+                  <th>Best Reading Mode</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><code>L000 / L100</code></td>
-                  <td>Keynotes &amp; Vision</td>
-                  <td>Strategic shifts, new AWS launches, directional bets</td>
-                  <td>Executive TL;DR + Launch Matrix</td>
+                  <td><code>Keynote (L000)</code></td>
+                  <td>Level-Free Keynotes &amp; Vision</td>
+                  <td>General keynote launches &amp; directional industry bets without an AWS L100–L500 track</td>
+                  <td>Executive Skim</td>
+                </tr>
+                <tr>
+                  <td><code>L100</code></td>
+                  <td>Foundational Overview</td>
+                  <td>Core mental models, new service introductions &amp; executive TL;DRs</td>
+                  <td>Executive Skim</td>
                 </tr>
                 <tr>
                   <td><code>L200</code></td>
-                  <td>Introductory Solutions</td>
-                  <td>Service capabilities, integration patterns, use-case fit</td>
-                  <td>Reference Topology + Trade-off Table</td>
+                  <td>Applied Solutions</td>
+                  <td>Service fit trade-offs, integration topologies &amp; reference architectures</td>
+                  <td>Skim + Diagrams</td>
                 </tr>
                 <tr>
                   <td><code>L300</code></td>
-                  <td><span class="badge-kill-mode">⚡ ADVANCED DESIGN</span></td>
-                  <td>Control vs data planes, IAM boundaries, scaling limits</td>
-                  <td>Mermaid Architecture + Failure Modes + Code</td>
+                  <td><span class="badge-kill-mode">⚡ PRODUCTION DESIGN</span></td>
+                  <td>Control planes, IAM/governance bounds, org scaling floors &amp; typed contracts</td>
+                  <td>Architect Workbench</td>
                 </tr>
                 <tr>
                   <td><code>L400</code></td>
                   <td><span class="badge-kill-mode">🚀 DEEP INTERNALS</span></td>
-                  <td>Kernel/protocol internals, p99 tail math, blast radius</td>
-                  <td>KaTeX Bounds + Deep-Dive Modules + Benchmarks</td>
+                  <td>Runtime internals, tail-latency budgets, failure modes &amp; Agent Context Packs</td>
+                  <td>Architect + Context Export</td>
+                </tr>
+                <tr>
+                  <td><code>L500</code></td>
+                  <td><span class="badge-kill-mode">🔬 MASTER CLASS</span></td>
+                  <td>Distinguished engineer protocol traces, silicon physics &amp; extreme-scale tradeoffs</td>
+                  <td>Architect + Context Export</td>
                 </tr>
               </tbody>
             </table>
@@ -461,65 +538,46 @@ vadde.github.io/re-Invent/"]
 
         <div id="all-pattern-chapters">
 
-        <section class="pattern-chapter is-collapsed" id="sec-compendium-playbook" data-family="Security">
-          <div class="chapter-header-bar" data-target="#sec-compendium-playbook">
+        <section class="pattern-chapter is-collapsed" id="session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" data-year="2026" data-family="Leadership &amp; Value" data-level="L300" data-control-mode="Shadow Mode -&gt; On-the-Loop">
+          <div class="chapter-header-bar" data-target="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world">
             <div class="chapter-header-left">
               <span class="chapter-chevron">▶</span>
-              <span class="tree-icon" style="font-size:1.3rem;">🏛️</span>
-              <h2 class="chapter-title">000. AWS re:Invent Compendium &amp; Standards</h2>
+              <span class="tree-icon" style="font-size:1.3rem;">💰</span>
+              <h2 class="chapter-title">A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World</h2>
             </div>
             <div class="chapter-header-right">
-              <span class="hero-tag">3 Guides</span>
-              <button class="chapter-toggle-btn">Expand</button>
+              <span class="year-chip-tag">2026</span>
+              <span class="nav-pill">Day-1</span>
+              <span class="hero-tag">Leadership &amp; Value</span>
+              <span class="nav-pill">L300</span>
+              <button type="button" class="chapter-toggle-btn">Expand</button>
             </div>
           </div>
           <div class="chapter-content-body">
-            
-            <details class="problem-card" id="fund-comp-01_curation_and_security_playbook">
-              <summary class="problem-summary">
-                <div class="problem-left-cluster">
-                  <span class="difficulty-pill diff-easy">Playbook</span>
-                  <span class="problem-title">01. Curation &amp; Security Playbook (Screenshot-to-Portfolio Pipeline)</span>
-                </div>
-                <span class="problem-chevron">▶</span>
-              </summary>
-              <div class="problem-details-body">
-                <h2 class="md-h2">01. Curation & Security Playbook (Screenshot-to-Portfolio Pipeline)</h2>
-
-<blockquote class="callout-glass"><strong>Core Invariant:</strong> Raw slide screenshots stay <strong>100% private and git-ignored</strong> on local disk. Only sanitized, structured architecture intelligence is published to the static portfolio.</blockquote>
-
-<hr class="md-divider">
-
-<h3 class="md-h3">1. Repository Trust & Artifact Boundary</h3>
-
-
-
-<div class="dna-skeleton-box">
-              <div class="dna-skeleton-header">
-                <span class="dna-label dna-label-tree">🌳 Structural Hierarchy & Topology</span>
-                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
+            <div class="session-workbench-subbar">
+              <div class="session-subbar-chips">
+                <span class="control-mode-pill">⚙️ Shadow Mode -&gt; On-the-Loop</span>
+                <a href="#announce-2026-agentic-teams-on-the-loop" class="launch-link-chip">📣 Related Launch Brief →</a>
               </div>
-              <div class="code-container">
-                <pre><code class="language-plaintext">                   [ re-Invent Repository ]
-                  /                        \
-    [ Tracked Public Layer ]        [ Git-Ignored Private Layer ]
-    ├── 00 - Compendium/            ├── 2026/**/Screenshot*.png
-    ├── 2026/**/README.md           ├── 2026/**/raw/
-    └── docs/site/ + scripts/       └── _internal/ + _site/</code></pre>
-              </div>
+              <span class="copy-wrap"><button type="button" class="broadcast-btn broadcast-btn-accent" data-copy-payload="payload-session-context-session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" aria-label="Copy AI Agent Context Pack for A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World">Copy Agent Context (.md)</button><span class="copy-status-tip" role="status"></span></span>
             </div>
+            <div class="session-tldr-banner"><strong>Architectural Thesis:</strong> When agents commoditize coding, engineering constraints shift to deciding what to build, absorbing review volume, writing down shared context, and governing autonomous actions with external On-the-Loop gates rather than 93%-clicked human approvals.</div>
+            <div class="metrics-strip session-metrics-strip"><div class="metric-chip"><span class="metric-val">26,000+</span><span class="metric-lbl">Prod agents at Amazon</span></div><div class="metric-chip"><span class="metric-val">+34%</span><span class="metric-lbl">Reviewer gain per harness</span></div><div class="metric-chip"><span class="metric-val">1 in 40</span><span class="metric-lbl">Viable on-call pool</span></div><div class="metric-chip"><span class="metric-val">93%</span><span class="metric-lbl">Prompt click-through failure</span></div><div class="metric-chip"><span class="metric-val">2B / day</span><span class="metric-lbl">Shadow A/B transactions</span></div><div class="metric-chip"><span class="metric-val">5 -&gt; 1</span><span class="metric-lbl">Platform convergence pattern</span></div></div>
+            <details class="theory-details" open><summary class="theory-summary"><span style="font-family:var(--font-mono);font-size:0.8rem;color:var(--accent-cyan);font-weight:700;">📖 SESSION SYNTHESIS &amp; ARCHITECTURE</span><span class="problem-chevron">▶</span></summary><div class="theory-body-wrapper"><h2 class="md-h2">Day-1 L300 — A Leader's Guide to Advanced Teams Models in an Agentic World</h2>
 
-
-
-<p class="md-p">Every session directory under a conference year (e.g. <code>2026/Day-1__L300 - Securing AI Agents on AgentCore/</code>) acts as a <strong>dual-zone folder</strong>:</p>
-<ul class="md-list">
-<li><strong>Local Capture Zone (Ignored by <code>.gitignore</code>)</strong>: Slide photos (<code>*.png</code>, <code>*.jpg</code>, <code>*.heic</code>, <code>Screenshot*</code>), recordings (<code>*.mp4</code>, <code>*.mov</code>), and working scratch notes (<code>_internal/</code>).</li>
-<li><strong>Published Portfolio Zone (Tracked in Git)</strong>: Curated <code>README.md</code>, optional <code>deep_dive_*.md</code> modules, Mermaid architecture diagrams, KaTeX equations, and sanitized Python/IaC baselines.</li>
-</ul>
+<blockquote class="callout-glass"><strong>Session Position:</strong> Presented transparently as a live operational experiment rather than a finished dogma. Fixed AWS build priority order remains unchanged: <strong>Security -&gt; Durability -&gt; Availability -&gt; Speed</strong>.</blockquote>
 
 <hr class="md-divider">
 
-<h3 class="md-h3">2. End-to-End Curation Pipeline</h3>
+<h3 class="md-h3">1. Empirical Telemetry & Operating Bounds</h3>
+
+
+<div class="table-wrapper"><table><thead><tr><th>Measured Signal</th><th>Empirical Session Observation</th><th>Architectural & Organizational Implication</th></tr></thead><tbody><tr><td><strong>Production Footprint</strong></td><td><code>26,000+</code> agents running in production (excluding personal tools)</td><td>Agent proliferation outpaces manual review unless unified around shared gateways, evals, and named owners.</td></tr><tr><td><strong>Individual Leverage Ceiling</strong></td><td><code>+34%</code> reviewer/developer efficiency gain with an agentic harness</td><td>Coding ceased to be the longest pole; review bandwidth and context switching became the primary throughput cap.</td></tr><tr><td><strong>On-Call Viability Floor</strong></td><td><code>4</code>-person squad fails; <code>~40</code>-person container (<code>1 in 40</code>) sustains rotation</td><td>Small pods experiment cleanly (<code>3–20</code> builders) only when nested inside <code>~40</code>-person containers or op-squad support.</td></tr><tr><td><strong>Brownfield Reality Check</strong></td><td><code>500+</code>-builder brownfield org initial surge returned to baseline</td><td>Local AI tooling without API/data/release dependency cleanup hits downstream org bottlenecks quickly.</td></tr><tr><td><strong>Human-in-the-Loop Failure</strong></td><td><code>93%</code> of permission/approval prompts clicked through routinely</td><td>Attention fatigue turns manual approvals into normalization of deviance; external On-the-Loop mechanisms are mandatory.</td></tr><tr><td><strong>Shadow Validation Scale</strong></td><td><code>~2 billion</code> txns/day across <code>163</code> businesses in sanctions screening</td><td>New decision agents ran alongside investigators in read-only Shadow Mode A/B with quality sampling before acting.</td></tr><tr><td><strong>External Limit Gate</strong></td><td><code>$200</code> agent refund ceiling blocked externally on <code>$350</code> request</td><td>Policy boundaries must reject invalid actions outside the LLM reasoning loop (never inside system prompts alone).</td></tr><tr><td><strong>Platform Convergence</strong></td><td><code>5</code> parallel Lockers teams -&gt; <code>1</code> unified winner (<code>&quot;2 &gt; 0, then 1 &gt; 2&quot;</code>)</td><td>Fund parallel bets early for discovery, then converge onto common gateway, evaluation, and context layers.</td></tr><tr><td><strong>Talent & Role Convergence</strong></td><td><code>11,000+</code> interns/grads hired; <code>27</code> job families -&gt; <code>Builder</code> (<code>L4–L11</code>)</td><td>Protect junior judgment via AWS Fault Injection Simulator, COE reviews, and shadowed on-call rather than eliminating entry roles.</td></tr></tbody></table></div>
+
+
+<hr class="md-divider">
+
+<h3 class="md-h3">2. Control Plane vs Execution Topology (<code>On-the-Loop</code>)</h3>
 
 
 
@@ -538,11 +596,13 @@ vadde.github.io/re-Invent/"]
                 <div class="canvas-content-surface">
                   <pre class="mermaid" id="mermaid-diagram-1">
 flowchart TD
-    A[&quot;📸 Attend Session\nCapture Raw Slides&quot;] --&gt; B[&quot;🧹 Redact &amp; Distill\nStrip Account IDs &amp; PII&quot;]
-    B --&gt; C[&quot;🏗️ Author Markdown\nMermaid + KaTeX + Code&quot;]
-    C --&gt; D[&quot;🧪 Local 16-Gate Suite\nmake ci&quot;]
-    D --&gt; E[&quot;🔀 Protected PR\nGitleaks + CODEOWNERS&quot;]
-    E --&gt; F[&quot;🚀 GitHub Pages\nvadde.github.io/re-Invent/&quot;]
+    OWNER[&quot;👤 Named Owner of Record\nAccountable for Prompt, Cost, Security &amp; Handover&quot;] --&gt; PRECHECK[&quot;❓ 4 Pre-Work Gates\nPurpose · Blast Radius · Check · Owner&quot;]
+    CTX[&quot;📝 Written Markdown Context Layer\nHuman-Authored Domain Invariants&quot;] --&gt; RUNTIME[&quot;🤖 Agentic Runtime Harness\nPrerequisite Sub-Agents Must Finish First&quot;]
+    PRECHECK --&gt; RUNTIME
+    RUNTIME --&gt; SHADOW[&quot;🧪 Stage 1: Shadow Mode A/B\nRead-Only Parallel vs Humans + Sampling&quot;]
+    SHADOW --&gt;|Quality Threshold Verified| GATE[&quot;🛡️ Stage 2: External On-the-Loop Gate\nHard Policy Caps (≤ Limit) + Forced CI/Test Gates&quot;]
+    GATE --&gt; SCALE[&quot;📦 ~40-Eng On-Call Container\nActionable Alerts · COE Feedback -&gt; Pave the Path&quot;]
+    GATE -.-&gt;|Reject Bypass / Deleted Tests| FAIL[&quot;🚫 Blocked Outside Model Loop&quot;]
                   </pre>
                 </div>
               </div>
@@ -553,279 +613,235 @@ flowchart TD
 
 <hr class="md-divider">
 
-<h3 class="md-h3">3. Quantitative Signal-to-Noise & Cost-Safety Formulation</h3>
-
-<p class="md-p">When distilling a 60-minute re:Invent session into an executive and principal-engineer artifact, maximize architectural signal density $S$ per reading minute $T_{\text{read}}$ subject to zero secret exposure $E_{\text{leak}} = 0$:</p>
+<h3 class="md-h3">3. Six Production Team Models (<code>Taxonomy Tree</code>)</h3>
 
 
 
-<div class="katex-display">$$S_{\text{portfolio}} = \frac{\sum_{i=1}^{k} \left( \text{Decisions}_i + \text{Boundaries}_i + \text{Tradeoffs}_i \right)}{T_{\text{read}}} \quad \text{s.t.} \quad E_{\text{leak}} = 0$$</div>
+<div class="dna-skeleton-box">
+              <div class="dna-skeleton-header">
+                <span class="dna-label dna-label-tree">🌳 Structural Hierarchy & Topology</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-btn" aria-label="Copy 🌳 Structural Hierarchy &amp; Topology snippet">Copy</button>
+                  <span class="copy-status-tip" role="status"></span>
+                </span>
+              </div>
+              <div class="code-container">
+                <pre><code class="language-plaintext">                                [ Agentic Production Org Topology (2026) ]
+                               /                                          \
+    [ Core Delivery Containers ]                                          [ Specialized Force Multipliers ]
+    ├── 40-Person Pager Container (1-in-40 floor; graduate + 2nd/3rd)     ├── Strike / Frontier (Project Mantle, Project Weber)
+    ├── 3-20 Builder Squads (inside Pizza-Parlor unblock container)       ├── Mission Squads (multi-leader convergent delivery)
+    └── Op Squads (absorb recurring toil across squads)                   ├── Away Teams (build branch inside host team, return)
+                                                                          └── Tiger Teams, Volunteer Pods &amp; Frontier Pods</code></pre>
+              </div>
+            </div>
 
 
+
+<ul class="md-list">
+<li><strong>Manager Decoupling Risk</strong>: Senior ICs frequently lead delivery squads without formal manager authority, creating silent coordination and burnout risk unless managers partner flexibly across container boundaries.</li>
+<li><strong>Written Context Before Turnover</strong>: Agents cannot read tacit intuition; teams extract engineering context through structured Q&A into shared, permissioned Markdown documents continuously rather than after departures.</li>
+</ul>
+
+<hr class="md-divider">
+
+<h3 class="md-h3">4. Graph Synthesis: Eight Competing Tensions</h3>
+
+
+<div class="table-wrapper"><table><thead><tr><th>Tension Axis</th><th>Left Pressure</th><th>Right Pressure</th><th>Session Design Resolution</th></tr></thead><tbody><tr><td><strong>1. Squad Speed vs Pager Load</strong></td><td>Small <code>3–20</code> pods iterate rapidly</td><td><code>&lt;= 4</code> people burn out on-call</td><td>Pool primary/secondary/tertiary + grad rotations across <code>~40</code>-person containers or Op Squads.</td></tr><tr><td><strong>2. Local Autonomy vs Dependencies</strong></td><td>Unblocked single-team coding</td><td>API, data & release ordering stalls</td><td>Form <em>"Pizza Parlor"</em> cross-squad containers empowered to resolve dependencies directly.</td></tr><tr><td><strong>3. Tacit Context vs Attrition</strong></td><td>Tribal knowledge lives in engineers' heads</td><td>Agents only see written artifacts</td><td>Capture human-authored Markdown Context Layers early (<em>"18-month top regret"</em>).</td></tr><tr><td><strong>4. Manual Approval vs Fatigue</strong></td><td>In-the-loop clicks look cautious</td><td><code>93%</code> prompts get rubber-stamped</td><td>Replace click approvals with external deterministic limits + <em>"pave the path"</em> telemetry.</td></tr><tr><td><strong>5. Generation Gain vs Review Cap</strong></td><td><code>+34%</code> individual build leverage</td><td>Review queues & context switching stall merge</td><td>Treat specification quality, automated test gates, and PR scoping as the real bottleneck.</td></tr><tr><td><strong>6. Experimentation vs Fragmentation</strong></td><td>Single top-down bet misses winners</td><td><code>N</code> bespoke platforms fragment governance</td><td>Run parallel bets (<code>2 &gt; 0</code>), then consolidate (<code>1 &gt; 2</code>) on shared orchestration/gateway/evals.</td></tr><tr><td><strong>7. Near-Term Cuts vs Future Leaders</strong></td><td>Automating junior coding saves short-term headcount</td><td>Pipeline for future L8/L11 judgment dries up</td><td>Keep hiring grads (<code>11,000+</code>); accelerate judgment with Fault Injection Simulator & COEs.</td></tr><tr><td><strong>8. Named Owner vs Career Mobility</strong></td><td>SOX-style named owner enforces rigor</td><td>Owners rotate or leave orgs</td><td>Require explicit ownership succession registration alongside agent deployment checks.</td></tr></tbody></table></div>
+
+
+<hr class="md-divider">
+
+<h3 class="md-h3">5. Actionable Control Contract & Builder Checklist</h3>
 
 
 
 <div class="dna-skeleton-box">
               <div class="dna-skeleton-header">
                 <span class="dna-label dna-label-spec">📋 Technical Specification & Contract</span>
-                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-btn" aria-label="Copy 📋 Technical Specification &amp; Contract snippet">Copy</button>
+                  <span class="copy-status-tip" role="status"></span>
+                </span>
               </div>
               <div class="code-container">
-                <pre><code class="language-plaintext">INVARIANT-01: Zero raw screenshot/media blobs tracked in Git history
-INVARIANT-02: Zero real AWS account IDs (canonical placeholder: 111122223333)
-INVARIANT-03: Zero local filesystem URIs or home-directory paths in Markdown or HTML
-INVARIANT-04: 100% pass across all 16 headless portal quality gates prior to merge</code></pre>
+                <pre><code class="language-plaintext">FOUR PRE-WORK QUESTIONS (ASK BEFORE EVERY AGENTIC INITIATIVE):
+  1. What is it for?            -&gt; Explicit outcome &amp; stop conditions
+  2. What does it touch?        -&gt; Upstream/downstream API, data &amp; tenant blast radius
+  3. How will we check it?      -&gt; Shadow A/B sampling, automated tests &amp; COE telemetry
+  4. Whose name is on it?       -&gt; Named Owner of Record + documented successor</code></pre>
               </div>
             </div>
 
 
 
-<hr class="md-divider">
-
-<h3 class="md-h3">4. Mandatory Security & Privacy Redaction Checklist</h3>
-
 <details class="md-details">
-<summary class="md-summary"><span class="md-summary-title">🔒 Expand Pre-Commit Security & Sanitization Checklist (5 Non-Negotiable Rules)</span><span class="md-summary-chevron">▶</span></summary>
+<summary class="md-summary"><span class="md-summary-title">Expand 8 Operational Playbook Controls & Anti-Pattern Safeguards</span><span class="md-summary-chevron">▶</span></summary>
 <div class="md-details-body">
 
 <ol class="md-list-ol">
-<li><strong>Zero Raw Media Binaries</strong>: Confirm <code>git status</code> shows zero <code>*.png</code>, <code>*.jpg</code>, <code>*.mp4</code>, or <code>Screenshot*</code> files before committing.</li>
-<li><strong>Canonical Account Placeholder</strong>: Replace any 12-digit AWS Account ID observed on slides or console captures with <code>111122223333</code>.</li>
-<li><strong>Zero Credentials or Tokens</strong>: Strip <code>AKIA...</code>, <code>ASIA...</code>, <code>ghp_...</code>, bearer tokens, and presigned S3 URLs. Gitleaks enforces this in pre-commit and CI.</li>
-<li><strong>Zero Internal Corporate Hostnames</strong>: Replace private VPC endpoints or internal company domains with <code>example.internal</code> or <code>api.example.com</code>.</li>
-<li><strong>SPA Link Containment</strong>: Never write local filesystem URIs, home-directory paths, or raw <code>.md</code> links that break single-page navigation under <code>/re-Invent/</code>.</li>
+<li><strong>Assign a Named Owner Before Launch</strong>: Every agent usable by others requires an explicit AppSec/ownership sign-off covering prompts, spend, security, and handoff succession.</li>
+<li><strong>Audit On-Call Pool Capacity First</strong>: Reject dedicated 24/7 pagers on teams under <code>~4</code> engineers; map onto a <code>~40</code>-person container or dedicated Op Squad.</li>
+<li><strong>Require Read-Only Shadow Mode First</strong>: Stream live cases in parallel against human baseline decisions with sampled QA audit before enabling state mutations.</li>
+<li><strong>Enforce Prerequisite Completion Barriers</strong>: Require every upstream verification sub-agent to report explicitly before any final decision agent fires.</li>
+<li><strong>Anchor Hard Limits Outside Prompts</strong>: Refund limits (<code>200</code> max vs <code>350</code> exception), IAM permissions, and failing-test protection live in external policy gateways and CI, never LLM text.</li>
+<li><strong>Observe-Then-Pave Agent Paths</strong>: Telemetry-log actual agent workflows before hardening recurring guardrails into deterministic platform primitives.</li>
+<li><strong>Re-Map Bottlenecks After Every Rollout</strong>: Expect constraints to jump from coding -&gt; review -&gt; cross-team dependencies -&gt; release ordering.</li>
+<li><strong>Run Junior Judgment Simulators</strong>: Expose new engineers early to live Fault Injection Simulator exercises, Correction-of-Error postmortems, and supervised on-call.</li>
 </ol>
 
 </div>
 </details>
-
-                
-              </div>
-            </details>
-            
-            <details class="problem-card" id="fund-comp-02_well_architected_and_level_taxonomy">
+</div></details>
+            <div class="problems-catalog">
+              
+            <details class="problem-card" id="topic-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world-on-the-loop-ownership-gate">
               <summary class="problem-summary">
                 <div class="problem-left-cluster">
-                  <span class="difficulty-pill diff-easy">Playbook</span>
-                  <span class="problem-title">02. AWS Well-Architected &amp; Session Level Taxonomy</span>
+                  <span class="difficulty-pill diff-medium">L300</span>
+                  <span class="problem-title">On-the-Loop Agent Ownership, Pager Pool &amp; Shadow Promotion Contract</span>
                 </div>
                 <span class="problem-chevron">▶</span>
               </summary>
               <div class="problem-details-body">
-                <h2 class="md-h2">02. AWS Well-Architected & Session Level Taxonomy</h2>
-
-<blockquote class="callout-glass"><strong>Extraction Lens:</strong> Every AWS re:Invent talk is distilled through two orthogonal lenses: <strong>Session Depth (<code>L000</code>–<code>L400</code>)</strong> and the <strong>6 AWS Well-Architected Pillars</strong>.</blockquote>
-
-<hr class="md-divider">
-
-<h3 class="md-h3">1. Session Depth & Expected Artifacts</h3>
-
-
-<div class="table-wrapper"><table><thead><tr><th>Level</th><th>Classification</th><th>Architectural Depth</th><th>Primary Output in Portal</th></tr></thead><tbody><tr><td><code>L000</code> / <code>L100</code></td><td>Keynote / Foundations</td><td>Strategic launches, roadmap shifts, mental models</td><td>Executive summary & launch catalog table</td></tr><tr><td><code>L200</code></td><td>Intermediate</td><td>Service mechanics, API capabilities, integration fit</td><td>Reference topology & comparison matrix</td></tr><tr><td><code>L300</code></td><td>Advanced</td><td>Multi-service design, IAM boundaries, failure modes</td><td>Mermaid sequence/control-plane diagrams + code</td></tr><tr><td><code>L400</code></td><td>Deep Internals</td><td>Kernel/Nitro internals, p99 tail math, protocol traces</td><td>KaTeX analytical bounds & deep-dive accordions</td></tr></tbody></table></div>
-
-
-<hr class="md-divider">
-
-<h3 class="md-h3">2. Control Plane vs Data Plane Security Boundary</h3>
-
-
-
-<div class="dna-skeleton-box">
-              <div class="dna-skeleton-header">
-                <span class="dna-label dna-label-memory">🧬 Runtime Plane & Boundary Layout</span>
-                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
-              </div>
-              <div class="code-container">
-                <pre><code class="language-plaintext">┌─────────────────────────────────────────────────────────────────────────┐
-│ CONTROL PLANE (Identity, Cedar/IAM Policy, Guardrails, Audit Ledger)    │
-│   ├── Enforces least privilege BEFORE tool invocation                   │
-│   └── Signs short-lived scoped credentials (STS / OAuth Token Vault)    │
-└────────────────────────────────────┬────────────────────────────────────┘
-                                     │ Scoped Capability Token (TTL ≤ 5m)
-                                     ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│ DATA / EXECUTION PLANE (Micro-VM Sandbox, Bedrock, Lakehouse, VPC)      │
-│   ├── Executes inside isolated Firecracker / AgentCore runtime          │
-│   └── Emits immutable OpenTelemetry traces &amp; token cost telemetry       │
-└─────────────────────────────────────────────────────────────────────────┘</code></pre>
-              </div>
-            </div>
-
-
-
-<hr class="md-divider">
-
-<h3 class="md-h3">3. Execution Telemetry Trace Standard</h3>
-
-
-
-<div class="dna-skeleton-box">
-              <div class="dna-skeleton-header">
-                <span class="dna-label dna-label-trace">⏱️ Execution Trace & Telemetry Flow</span>
-                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
-              </div>
-              <div class="code-container">
-                <pre><code class="language-plaintext">Step 1: [Ingress]       Verify caller OIDC/IAM identity &amp; tenant context
-Step 2: [Policy Gate]   Evaluate Cedar/IAM authorization outside LLM prompt
-Step 3: [Sandbox Run]   Execute tool call inside ephemeral micro-VM boundary
-Step 4: [Audit Sink]    Emit trace span + token/latency metrics to CloudWatch</code></pre>
-              </div>
-            </div>
-
-
-
-<hr class="md-divider">
-
-<h3 class="md-h3">4. Well-Architected Trade-Off Review Template</h3>
-
-
-
-<div class="dna-skeleton-box">
-              <div class="dna-skeleton-header">
-                <span class="dna-label dna-label-blueprint">📜 Architecture Blueprint</span>
-                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
-              </div>
-              <div class="code-container">
-                <pre><code class="language-plaintext">1. OPERATIONAL EXCELLENCE -&gt; What telemetry, runbooks, and rollback gates exist?
-2. SECURITY               -&gt; Where is the trust boundary &amp; credential TTL?
-3. RELIABILITY            -&gt; What happens on dependency timeout, throttle, or AZ loss?
-4. PERFORMANCE EFFICIENCY -&gt; What is the p50/p99 latency budget &amp; concurrency ceiling?
-5. COST OPTIMIZATION      -&gt; What drives unit cost ($ / 1k requests or tokens)?
-6. SUSTAINABILITY         -&gt; Can right-sized silicon (Graviton/Trainium) reduce footprint?</code></pre>
-              </div>
-            </div>
-
-
-
-<details class="md-details">
-<summary class="md-summary"><span class="md-summary-title">📐 View Well-Architected Session Scoring Matrix</span><span class="md-summary-chevron">▶</span></summary>
-<div class="md-details-body">
-
-
-
-<div class="dna-skeleton-box">
-              <div class="dna-skeleton-header">
-                <span class="dna-label dna-label-matrix">📐 Monospace Reference Matrix</span>
-                <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
-              </div>
-              <div class="code-container">
-                <pre><code class="language-plaintext">┌─────────────────────────┬──────────────────────────────┬───────────────────────────┐
-│ Pillar                  │ Primary Question             │ Minimum Evidence Required │
-├─────────────────────────┼──────────────────────────────┼───────────────────────────┤
-│ Security                │ Who can invoke what tool?    │ Trust boundary diagram    │
-│ Reliability             │ How does blast radius stop?  │ Retry / circuit / DLQ     │
-│ Performance &amp; Cost      │ What scales vs bottlenecks?  │ Unit cost &amp; latency math  │
-└─────────────────────────┴──────────────────────────────┴───────────────────────────┘</code></pre>
-              </div>
-            </div>
-
-
-
-</div>
-</details>
-
-                
-              </div>
-            </details>
-            
-            <details class="problem-card" id="fund-ref-03_agentic_security_baseline">
-              <summary class="problem-summary">
-                <div class="problem-left-cluster">
-                  <span class="difficulty-pill diff-easy">L300</span>
-                  <span class="problem-title">Zero-Trust Agent Tool Invocation Contract (Reference Baseline)</span>
-                </div>
-                <span class="problem-chevron">▶</span>
-              </summary>
-              <div class="problem-details-body">
-                <p class="md-p">Sanitized Python 3.12+ dataclass contract illustrating control-plane policy enforcement outside LLM prompts.</p>
+                <p class="md-p">Sanitized Python 3.12+ reference contract encoding re:Invent 2026 Agentic Team governance invariants (named owner of record, 1-in-40 on-call floor, shadow-mode prerequisite barrier, and external ceiling checks).</p>
                 
                 <div class="dna-skeleton-box">
                   <div class="dna-skeleton-header">
-                    <span class="dna-label dna-label-code">⚡ Python 3.12+ Reference Baseline (03_agentic_security_baseline.py)</span>
-                    <button class="copy-btn" onclick="navigator.clipboard.writeText(this.closest('.dna-skeleton-box').querySelector('pre code').innerText);this.innerText='Copied!';setTimeout(()=>this.innerText='Copy',1600);">Copy</button>
+                    <span class="dna-label dna-label-code">⚡ Python 3.12+ Reference Baseline</span>
+                    <span class="copy-wrap">
+                      <button type="button" class="copy-btn" aria-label="Copy Python baseline for On-the-Loop Agent Ownership, Pager Pool &amp; Shadow Promotion Contract">Copy</button>
+                      <span class="copy-status-tip" role="status"></span>
+                    </span>
                   </div>
                   <div class="code-container">
                     <pre><code class="language-python">from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class AutonomyStage(StrEnum):
+    &quot;&quot;&quot;Progressive promotion stages preventing premature write authority.&quot;&quot;&quot;
+
+    SHADOW_READ_ONLY = &quot;shadow_read_only&quot;
+    GATED_ON_THE_LOOP = &quot;gated_on_the_loop&quot;
+
+
+MIN_SUSTAINABLE_PAGER_POOL = 40
+UNVIABLE_SOLO_SQUAD_CEILING = 4
 
 
 @dataclass(frozen=True, slots=True)
-class ToolInvocationPolicy:
-    &quot;&quot;&quot;Least-privilege control-plane policy governing an autonomous agent tool call.&quot;&quot;&quot;
+class AgentDeploymentContract:
+    &quot;&quot;&quot;Explicit pre-instantiation contract tying an agent to human accountability.&quot;&quot;&quot;
 
-    agent_principal_arn: str
-    tenant_id: str
-    allowed_actions: frozenset[str]
-    max_token_ttl_seconds: int = 300
-    require_sandbox_isolation: bool = True
+    agent_id: str
+    named_owner_handle: str
+    successor_owner_handle: str
+    on_call_pool_size: int
+    autonomy_stage: AutonomyStage
+    external_action_limit_usd: float
+    prerequisites_verified: tuple[str, ...] = ()
 
-    def allows(self, action: str, requested_ttl: int) -&gt; bool:
-        &quot;&quot;&quot;Authorize action strictly against explicit allowlist and TTL ceiling.&quot;&quot;&quot;
-        if not self.tenant_id or requested_ttl &lt;= 0:
-            return False
-        if requested_ttl &gt; self.max_token_ttl_seconds:
-            return False
-        return action in self.allowed_actions
-
-
-@dataclass(slots=True)
-class AuditTelemetryRecord:
-    &quot;&quot;&quot;Immutable audit record emitted per tool invocation.&quot;&quot;&quot;
-
-    correlation_id: str
-    tenant_id: str
-    action: str
-    allowed: bool
-    timestamp_utc: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    def validate_instantiation(self) -&gt; tuple[bool, list[str]]:
+        &quot;&quot;&quot;Enforce AppSec/on-call pre-flight gates outside the LLM prompt.&quot;&quot;&quot;
+        violations: list[str] = []
+        if not self.named_owner_handle.strip():
+            violations.append(&quot;Missing named Owner of Record (SOX-style sign-off required).&quot;)
+        if not self.successor_owner_handle.strip() or self.successor_owner_handle == self.named_owner_handle:
+            violations.append(&quot;Distinct documented successor owner required for mobility resilience.&quot;)
+        if self.on_call_pool_size &lt;= UNVIABLE_SOLO_SQUAD_CEILING:
+            violations.append(
+                f&quot;Squad size {self.on_call_pool_size} cannot sustain 24/7 on-call; attach to &gt;= {MIN_SUSTAINABLE_PAGER_POOL}-eng container or Op Squad.&quot;
+            )
+        elif self.on_call_pool_size &lt; MIN_SUSTAINABLE_PAGER_POOL:
+            violations.append(
+                f&quot;Container pool {self.on_call_pool_size} sits below recommended 1-in-{MIN_SUSTAINABLE_PAGER_POOL} rotation floor.&quot;
+            )
+        return (len(violations) == 0), violations
 
 
-def evaluate_tool_request(
-    policy: ToolInvocationPolicy,
-    action: str,
-    requested_ttl: int,
-    correlation_id: str,
-) -&gt; AuditTelemetryRecord:
-    &quot;&quot;&quot;Evaluate a tool request deterministically at the control-plane boundary.&quot;&quot;&quot;
-    permitted = policy.allows(action=action, requested_ttl=requested_ttl)
-    return AuditTelemetryRecord(
-        correlation_id=correlation_id,
-        tenant_id=policy.tenant_id,
-        action=action,
-        allowed=permitted,
-    )
+def evaluate_external_action(
+    contract: AgentDeploymentContract,
+    requested_amount_usd: float,
+    completed_checks: frozenset[str],
+    shadow_qa_sampled: bool,
+) -&gt; tuple[bool, str]:
+    &quot;&quot;&quot;Deterministic On-the-Loop policy gate executed outside the reasoning model.&quot;&quot;&quot;
+    if contract.autonomy_stage is AutonomyStage.SHADOW_READ_ONLY:
+        return False, &quot;Shadow mode active: decision logged for A/B comparison only (zero side effects).&quot;
+
+    if not shadow_qa_sampled:
+        return False, &quot;Blocked: missing shadow A/B quality sampling clearance before gated execution.&quot;
+
+    missing = [req for req in contract.prerequisites_verified if req not in completed_checks]
+    if missing:
+        return False, f&quot;Blocked: incomplete prerequisite agent checks {missing}.&quot;
+
+    if requested_amount_usd &lt;= 0 or requested_amount_usd &gt; contract.external_action_limit_usd:
+        return (
+            False,
+            f&quot;Blocked externally: requested ${requested_amount_usd:.2f} violates hard ceiling ${contract.external_action_limit_usd:.2f}.&quot;,
+        )
+
+    return True, f&quot;Permitted under external On-the-Loop gate (owner={contract.named_owner_handle}).&quot;
 
 
 if __name__ == &quot;__main__&quot;:
-    baseline_policy = ToolInvocationPolicy(
-        agent_principal_arn=&quot;arn:aws:iam::111122223333:role/AgentCoreWorkerRole&quot;,
-        tenant_id=&quot;tenant-alpha&quot;,
-        allowed_actions=frozenset({&quot;s3:GetObject&quot;, &quot;bedrock:InvokeModel&quot;}),
-        max_token_ttl_seconds=300,
+    shadow_contract = AgentDeploymentContract(
+        agent_id=&quot;sanctions-investigator-v1&quot;,
+        named_owner_handle=&quot;owner-alpha&quot;,
+        successor_owner_handle=&quot;owner-backup&quot;,
+        on_call_pool_size=40,
+        autonomy_stage=AutonomyStage.SHADOW_READ_ONLY,
+        external_action_limit_usd=200.0,
+        prerequisites_verified=(&quot;address_check&quot;, &quot;watch_list_check&quot;),
     )
-    assert evaluate_tool_request(baseline_policy, &quot;s3:GetObject&quot;, 120, &quot;req-001&quot;).allowed
-    assert not evaluate_tool_request(baseline_policy, &quot;iam:CreateUser&quot;, 120, &quot;req-002&quot;).allowed</code></pre>
+    ok_init, errs = shadow_contract.validate_instantiation()
+    assert ok_init and not errs
+
+    permitted_shadow, _ = evaluate_external_action(
+        shadow_contract, 150.0, frozenset({&quot;address_check&quot;, &quot;watch_list_check&quot;}), shadow_qa_sampled=True
+    )
+    assert not permitted_shadow
+
+    live_contract = AgentDeploymentContract(
+        agent_id=&quot;refund-handler-v2&quot;,
+        named_owner_handle=&quot;owner-alpha&quot;,
+        successor_owner_handle=&quot;owner-backup&quot;,
+        on_call_pool_size=40,
+        autonomy_stage=AutonomyStage.GATED_ON_THE_LOOP,
+        external_action_limit_usd=200.0,
+        prerequisites_verified=(&quot;address_check&quot;, &quot;policy_check&quot;),
+    )
+    blocked_exception, _ = evaluate_external_action(
+        live_contract, 350.0, frozenset({&quot;address_check&quot;, &quot;policy_check&quot;}), shadow_qa_sampled=True
+    )
+    assert not blocked_exception
+
+    allowed_ok, _ = evaluate_external_action(
+        live_contract, 180.0, frozenset({&quot;address_check&quot;, &quot;policy_check&quot;}), shadow_qa_sampled=True
+    )
+    assert allowed_ok</code></pre>
                   </div>
                 </div>
               </div>
             </details>
-            
+            </div>
           </div>
         </section>
-        
         </div>
       </div>
     </main>
   </div>
 
   <div class="search-modal-backdrop" id="search-modal-backdrop" aria-hidden="true">
-    <div class="search-dialog-panel" role="dialog" aria-modal="true" aria-label="Search AWS re:Invent Compendium">
+    <div class="search-dialog-panel" role="dialog" aria-modal="true" aria-label="Search AWS re:Invent Deck">
       <div class="search-dialog-header">
         <span style="color:var(--accent-cyan);font-size:1.1rem;">🔍</span>
-        <input type="text" class="search-dialog-input" id="search-dialog-input" placeholder="Search sessions, tracks, AWS services &amp; playbooks..." autofocus>
+        <input type="text" class="search-dialog-input" id="search-dialog-input" placeholder="Search launch broadcasts, sessions, services &amp; metrics..." autofocus>
       </div>
       <div class="search-dialog-results" id="search-dialog-results"></div>
       <div class="search-dialog-footer">
@@ -844,12 +860,12 @@ if __name__ == &quot;__main__&quot;:
         <span class="nav-pill" id="theater-tag">Theater Mode</span>
       </div>
       <div class="theater-controls-cluster">
-        <button class="theater-tool-btn" id="theater-zoom-out" title="Zoom Out (−)">−</button>
+        <button type="button" class="theater-tool-btn" id="theater-zoom-out" title="Zoom Out (−)">−</button>
         <span class="zoom-level-badge" id="theater-zoom-badge">100%</span>
-        <button class="theater-tool-btn" id="theater-zoom-in" title="Zoom In (+)">+</button>
-        <button class="theater-tool-btn" id="theater-zoom-reset" title="Reset Zoom (⟲)">100%</button>
-        <button class="theater-tool-btn" id="theater-zoom-fit" title="Fit to Viewport">Fit</button>
-        <button class="theater-close-btn" id="theater-close-btn" title="Close Theater (Esc)">✕ Close</button>
+        <button type="button" class="theater-tool-btn" id="theater-zoom-in" title="Zoom In (+)">+</button>
+        <button type="button" class="theater-tool-btn" id="theater-zoom-reset" title="Reset Zoom (⟲)">100%</button>
+        <button type="button" class="theater-tool-btn" id="theater-zoom-fit" title="Fit to Viewport">Fit</button>
+        <button type="button" class="theater-close-btn" id="theater-close-btn" title="Close Theater (Esc)">✕ Close</button>
       </div>
     </div>
     <div class="theater-viewport" id="theater-viewport">
@@ -857,6 +873,8 @@ if __name__ == &quot;__main__&quot;:
     </div>
   </dialog>
 
+  <script type="application/json" id="portal-explorer-data">[{"id": "session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world", "kind": "Session Deep Dive", "title": "A Leader's Guide to Advanced Teams Models in an Agentic World", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelLabel": "L300", "controlMode": "Shadow Mode -\u003e On-the-Loop", "services": "Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator", "summary": "When agents commoditize coding, engineering constraints shift to deciding what to build, absorbing review volume, writing down shared context, and governing autonomous actions with external On-the-Loop gates rather than 93%-clicked human approvals.", "metrics": ["26,000+ Prod agents at Amazon", "+34% Reviewer gain per harness", "1 in 40 Viable on-call pool", "93% Prompt click-through failure"]}, {"id": "announce-2026-agentic-teams-on-the-loop", "kind": "Launch Broadcast", "title": "Amazon's Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership \u0026 On-the-Loop Controls Became the Bottleneck", "year": "2026", "family": "Leadership \u0026 Value", "familyIcon": "💰", "level": "L300", "levelLabel": "L300", "controlMode": "Shadow Mode -\u003e On-the-Loop", "services": "Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator", "summary": "Two-pizza build teams solved coding bottlenecks, not agentic ones. Once agents made execution cheap, 93% human-in-the-loop click-throughs collapsed and the real constraints moved to named SOX-style ownership, external policy gates, and the written Context Layer.", "metrics": ["26,000+ Production agents running at Amazon (excl. personal tools)", "93% Approval prompts clicked through blindly (In-the-Loop failure)", "1 in 40 Minimum sustainable on-call rotation container (~40 engineers)", "+34% Reviewer gain with harness — shifting bottleneck to review"]}]</script>
+  <script type="application/json" id="portal-copy-payloads">{"payload-linkedin-announce-2026-agentic-teams-on-the-loop": "One of the clearest architectural lessons from AWS re:Invent 2026 (L300 — Teams Models in an Agentic World):\n\nWhen coding execution gets cheap, the bottleneck doesn't vanish — it shifts straight to deciding what should exist, reviewing output, and owning production failures.\n\n4 hard numbers shared from operating 26,000+ production agents:\n1. 93% of permission/approval prompts get clicked through without real inspection -\u003e Human-in-the-loop is security theater; build On-the-Loop hard external gates outside the model.\n2. A 4-person squad cannot sustain an on-call pager -\u003e ~40-person containers (1-in-40) share rotation \u0026 unblock dependencies.\n3. Sanctions screening (~2B txns/day across 163 businesses) launched in zero-action Shadow Mode A/B before gated autonomy.\n4. Protect junior judgment (11,000+ grads/interns trained on simulators \u0026 COE reviews) and extract team knowledge into versioned Markdown Context Layers before it walks out the door.\n\nExplore the full L300 architecture diagram, 6 squad models \u0026 copy-ready Agent Context Pack:\nhttps://vadde.github.io/re-Invent/#announce-2026-agentic-teams-on-the-loop", "payload-x-announce-2026-agentic-teams-on-the-loop": "re:Invent 2026 (L300) lesson across 26,000+ prod agents:\n93% human approval prompts get rubber-stamped. Move controls OUTSIDE the LLM (On-the-Loop gates + Shadow Mode A/B + ~40-eng on-call containers + named owner of record).\nArchitecture + Agent Context Pack -\u003e https://vadde.github.io/re-Invent/#announce-2026-agentic-teams-on-the-loop", "payload-link-announce-2026-agentic-teams-on-the-loop": "https://vadde.github.io/re-Invent/#announce-2026-agentic-teams-on-the-loop", "payload-context-announce-2026-agentic-teams-on-the-loop": "# Agent Context Capsule — AWS re:Invent 2026 (Day-1 L300)\n## Core Thesis\nExecution is cheap; engineering bottlenecks moved to (1) Specification \u0026 Judgment, (2) Output Review Capacity (+34% individual leverage hits context-switch ceilings), and (3) Operational Ownership.\nBuild priority order remains fixed: Security -\u003e Durability -\u003e Availability -\u003e Speed.\n\n## Non-Negotiable Architecture \u0026 Governance Invariants\n1. Named Owner of Record: Never instantiate a shared production agent without a named human owner accountable for prompts, model spend, guardrails, and an explicit succession handover path.\n2. External On-the-Loop Gates Only: Never rely solely on LLM prompt instructions or human click-through approvals (93% normalization-of-deviance rate). Enforce hard spending/action caps and mandatory test execution gates OUTSIDE the model runtime.\n3. Shadow Mode Before Write Autonomy: Validate new agents in read-only Shadow Mode A/B against human decisions with quality sampling before granting action permissions. Enforce prerequisite completion before final decision agents execute.\n4. Context Layer as First-Class Infra: Agents only know what is written down. Require domain engineers to capture invariants and architecture decisions in versioned, access-controlled Markdown files continuously.\n5. Sustainable On-Call Topology: Do not bind a 24/7 pager to a 4-person squad; anchor production on-call inside ~40-person containing structures (1-in-40 floor) or dedicated service/op-squad ownership.\n\n## Avoid These Anti-Patterns\n- Deleting or bypassing failing tests to satisfy an agent run -\u003e block externally in CI/runtime gates.\n- Using prompt-only refund/privilege limits -\u003e enforce hard deterministic API/IAM/policy ceilings.\n- Consolidating too early -\u003e run parallel experiments first (\"2 \u003e 0\"), then converge onto shared evaluation, gateway, and context infrastructure (\"1 \u003e 2\").\n- Gutting junior hiring -\u003e pair graduates with Fault Injection Simulator drills, COE reviews, and shadowed on-call.\n\n## Canonical Deep Dive\nhttps://vadde.github.io/re-Invent/#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world", "payload-session-context-session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world": "# Agent Context Pack — 2026 Day-1 L300: Agentic Team Models \u0026 Governance\n## Enforceable System Rules\n- Every production agent MUST have a named human Owner of Record (prompt, spend, security, succession).\n- Never treat LLM prompt rules or 93%-rubber-stamped approval popups as authorization boundaries; place deterministic caps and test gates outside the model.\n- Promote autonomous agents through Shadow Mode A/B + quality sampling before write/action authority, gating final decisions on all prerequisite sub-checks.\n- Minimum sustainable on-call container: ~40 engineers (avoid pinning pagers on \u003c= 4-person pods).\n- Treat Markdown Context Layers as production infrastructure written by domain owners before knowledge leaves.\n## Deep-Dive Reference\nhttps://vadde.github.io/re-Invent/#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world"}</script>
   <script src="./app.js"></script>
 </body>
 </html>

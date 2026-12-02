@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# test-docs.sh — 16-Gate Headless Verification Suite for re-Invent Documentation
-# Mirrors vadde/DSA 16-gate engineering invariants 1:1.
+# test-docs.sh — 18-Gate Headless Verification Suite for re-Invent Documentation
+# Extends vadde/DSA 16-gate engineering invariants with Vision 2500 Broadcast & Year checks.
 # ==============================================================================
 set -euo pipefail
 
@@ -17,7 +17,7 @@ YELLOW='\033[1;33m'
 NC='\033[0m'
 
 echo "╔══════════════════════════════════════════════════════════════════╗"
-echo "║  🧪 Running re:Invent Living Documentation 16-Gate Audit Suite   ║"
+echo "║  🧪 Running re:Invent Living Documentation 18-Gate Audit Suite   ║"
 echo "╚══════════════════════════════════════════════════════════════════╝"
 
 if [ ! -d "${SITE_DIR}" ] || [ ! -f "${SITE_DIR}/index.html" ]; then
@@ -201,7 +201,17 @@ echo -e "${CYAN}→ 16. Auditing Dynamic Adaptive Zoom & Stage Width Engine...${
 python3 "${SCRIPT_DIR}/audit_dynamic_zoom_engine.py"
 echo -e "   ${GREEN}✅ 100% dynamic zoom synthesis & clearance invariants verified.${NC}"
 
+# Gate 17: Launch Broadcast <-> Session Funnel & Agent Context Capsule Safety
+echo -e "${CYAN}→ 17. Auditing Broadcast Funnel & Agent Context Packs...${NC}"
+python3 "${SCRIPT_DIR}/audit_broadcast_funnel.py"
+echo -e "   ${GREEN}✅ 100% Launch <-> Session bidirectional links & Agent Context packs verified.${NC}"
+
+# Gate 18: Temporal Year Clustering, Density Controls & Zero-Internal-Leak Gate
+echo -e "${CYAN}→ 18. Auditing Year Clustering & Zero-Internal-Leak Compliance...${NC}"
+python3 "${SCRIPT_DIR}/audit_year_clustering.py"
+echo -e "   ${GREEN}✅ 100% Year Switcher, Density controls & clean external isolation verified.${NC}"
+
 echo ""
 echo "╔══════════════════════════════════════════════════════════════════╗"
-echo -e "║  ${GREEN}🎉 ALL 16 QUALITY GATES PASSED DETERMINISTICALLY!              ${NC}║"
+echo -e "║  ${GREEN}🎉 ALL 18 QUALITY GATES PASSED DETERMINISTICALLY!              ${NC}║"
 echo "╚══════════════════════════════════════════════════════════════════╝"

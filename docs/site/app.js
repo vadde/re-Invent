@@ -13,6 +13,10 @@
   // Global UI State
   const STATE = {
     theme: localStorage.getItem('reinvent_theme') || 'liquid',
+    activeYear: localStorage.getItem('reinvent_active_year') || 'all',
+    activeLevel: localStorage.getItem('reinvent_active_level') || 'all',
+    activeFamily: null,
+    density: localStorage.getItem('reinvent_density') || 'architect',
     sidebarWidth: parseInt(localStorage.getItem('reinvent_sidebar_width'), 10) || 330,
     isSidebarCollapsed: localStorage.getItem('reinvent_sidebar_collapsed') === 'true',
     audioEnabled: localStorage.getItem('reinvent_audio_enabled') !== 'false', // Default ON for tactile haptic feedback
@@ -498,6 +502,23 @@
   function navigateToTarget(targetEl) {
     if (!targetEl) return;
 
+    // 0. Ensure any active Year, Level or Family filter does not conceal the deep-linked target
+    const yearScope = targetEl.closest('[data-year]');
+    const targetYear = yearScope ? yearScope.dataset.year : null;
+    if (targetYear && STATE.activeYear !== 'all' && STATE.activeYear !== targetYear && window.reinventSetYearFilter) {
+      window.reinventSetYearFilter('all', false);
+    }
+    const levelScope = targetEl.closest('[data-level]');
+    const targetLevel = levelScope ? levelScope.dataset.level : null;
+    if (targetLevel && STATE.activeLevel !== 'all' && STATE.activeLevel !== targetLevel && window.reinventSetLevelFilter) {
+      window.reinventSetLevelFilter('all', false);
+    }
+    const familyScope = targetEl.closest('[data-family]');
+    const targetFam = familyScope ? familyScope.dataset.family : null;
+    if (targetFam && STATE.activeFamily && STATE.activeFamily !== targetFam && window.reinventSetFamilyFilter) {
+      window.reinventSetFamilyFilter(null, false);
+    }
+
     STATE.isProgrammaticScroll = true;
     clearTimeout(STATE.programmaticScrollTimer);
 
@@ -782,14 +803,6 @@
       }
     });
 
-    // Code copy buttons celebration chime
-    document.addEventListener('click', e => {
-      const copyBtn = e.target.closest('.copy-btn');
-      if (copyBtn) {
-        HapticAudio.copySuccess();
-      }
-    });
-
     // Interactive step tabs, language tabs, reading mode buttons
     document.addEventListener('click', e => {
       const tab = e.target.closest('.tab-btn, .step-tab-btn, .code-tab-btn, .view-mode-btn');
@@ -818,57 +831,353 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 7. SIDEBAR REAL-TIME FILTER & 7 FAMILY CHIPS
+  // 7. ACCESSIBLE COPY & VOICEOVER-SAFE LIVE STATUS ENGINE
   // ---------------------------------------------------------------------------
+  function initCopySystem() {
+    const payloadScript = document.getElementById('portal-copy-payloads');
+    const liveStatus = document.getElementById('portal-live-status');
+    let payloads = {};
+    if (payloadScript) {
+      try {
+        payloads = JSON.parse(payloadScript.textContent || '{}');
+      } catch (e) {
+        payloads = {};
+      }
+    }
+
+    const buttonTimers = new WeakMap();
+    let toastTimer = null;
+    let lastLiveMessage = '';
+
+    function legacyCopy(text) {
+      const previousFocus = document.activeElement;
+      const field = Object.assign(document.createElement('textarea'), { value: text });
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+      document.body.append(field);
+      field.select();
+      try {
+        return document.execCommand('copy');
+      } finally {
+        field.remove();
+        if (previousFocus && typeof previousFocus.focus === 'function') {
+          previousFocus.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function announceStatus(message) {
+      if (!liveStatus) return;
+      let uniqueMsg = message;
+      if (uniqueMsg === lastLiveMessage) uniqueMsg += '\u00A0';
+      lastLiveMessage = uniqueMsg;
+      clearTimeout(toastTimer);
+      liveStatus.textContent = uniqueMsg;
+      liveStatus.classList.add('visible');
+      toastTimer = setTimeout(() => {
+        liveStatus.classList.remove('visible');
+        liveStatus.textContent = '';
+      }, 2400);
+    }
+
+    function reportCopyOutcome(button, ok, labelHint) {
+      const tip = button.nextElementSibling && button.nextElementSibling.getAttribute('role') === 'status'
+        ? button.nextElementSibling
+        : null;
+      clearTimeout(buttonTimers.get(button));
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      const shortMsg = ok ? 'Copied' : 'Copy failed';
+      if (tip) tip.textContent = '';
+      void button.offsetWidth;
+      button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      if (tip) {
+        requestAnimationFrame(() => {
+          tip.textContent = shortMsg;
+        });
+      }
+      announceStatus(ok ? `${labelHint || 'Snippet'} copied to clipboard` : 'Copy failed — clipboard permission blocked');
+      buttonTimers.set(button, setTimeout(() => {
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        if (tip) tip.textContent = '';
+      }, 2000));
+    }
+
+    async function performCopy(button, text, labelHint) {
+      if (!text) return;
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } else {
+          ok = legacyCopy(text);
+        }
+      } catch (e) {
+        ok = legacyCopy(text);
+      }
+      reportCopyOutcome(button, ok, labelHint);
+      if (ok && HapticAudio && HapticAudio.copySuccess) {
+        HapticAudio.copySuccess();
+      }
+    }
+
+    document.addEventListener('click', e => {
+      const payloadBtn = e.target.closest('[data-copy-payload]');
+      if (payloadBtn) {
+        const key = payloadBtn.getAttribute('data-copy-payload');
+        const text = payloads[key];
+        const hint = payloadBtn.textContent.replace(/^Copy\s+/i, '').trim() || 'Content';
+        performCopy(payloadBtn, text, hint);
+        return;
+      }
+      const codeBtn = e.target.closest('.copy-btn');
+      if (codeBtn) {
+        const box = codeBtn.closest('.dna-skeleton-box');
+        const codeEl = box ? box.querySelector('pre code') : null;
+        if (codeEl) {
+          performCopy(codeBtn, codeEl.innerText.trim(), 'Code snippet');
+        }
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8. TEMPORAL YEAR SWITCHER, DENSITY MODE & SIDEBAR/FAMILY FILTERS
+  // ---------------------------------------------------------------------------
+  function attachToolbarKeyboard(bar) {
+    if (!bar || 'focusGroup' in HTMLElement.prototype) return;
+    const items = Array.from(bar.querySelectorAll('button'));
+    if (!items.length) return;
+    items.forEach((b, i) => {
+      b.tabIndex = i === 0 ? 0 : -1;
+    });
+    bar.addEventListener('focusin', ({ target }) => {
+      if (items.includes(target)) {
+        items.forEach(b => {
+          b.tabIndex = b === target ? 0 : -1;
+        });
+      }
+    });
+    bar.addEventListener('keydown', e => {
+      const idx = items.indexOf(document.activeElement);
+      if (idx === -1) return;
+      const rtl = getComputedStyle(bar).direction === 'rtl';
+      const step = e.key === 'ArrowRight' ? (rtl ? -1 : 1)
+        : e.key === 'ArrowLeft' ? (rtl ? 1 : -1)
+        : null;
+      let next = null;
+      if (step !== null) {
+        next = (idx + step + items.length) % items.length;
+      } else if (e.key === 'Home') {
+        next = 0;
+      } else if (e.key === 'End') {
+        next = items.length - 1;
+      }
+      if (next !== null) {
+        e.preventDefault();
+        items[next].focus();
+      }
+    });
+  }
+
+  function initYearAndDensityControls() {
+    const yearBar = document.getElementById('year-filter-bar');
+    const levelBar = document.getElementById('level-filter-bar');
+    const densityBar = document.getElementById('density-mode-bar');
+    const yearBtns = Array.from(document.querySelectorAll('.year-pill-btn'));
+    const levelBtns = Array.from(document.querySelectorAll('.level-pill-btn'));
+    const densityBtns = Array.from(document.querySelectorAll('.density-pill-btn'));
+
+    attachToolbarKeyboard(yearBar);
+    attachToolbarKeyboard(levelBar);
+    attachToolbarKeyboard(densityBar);
+
+    function applyDensity(mode, playSound = false) {
+      const valid = mode === 'skim' ? 'skim' : 'architect';
+      STATE.density = valid;
+      document.body.setAttribute('data-density', valid);
+      localStorage.setItem('reinvent_density', valid);
+      densityBtns.forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.densityTarget === valid ? 'true' : 'false');
+      });
+      if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+    }
+
+    function applyYearSelection(yearVal, playSound = false) {
+      const exists = yearVal === 'all' || yearBtns.some(b => b.dataset.yearTarget === yearVal);
+      const cleanYear = exists ? yearVal : 'all';
+      STATE.activeYear = cleanYear;
+      localStorage.setItem('reinvent_active_year', cleanYear);
+      yearBtns.forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.yearTarget === cleanYear ? 'true' : 'false');
+      });
+      if (window.reinventApplyFilters) window.reinventApplyFilters();
+      if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+    }
+
+    function applyLevelSelection(levelVal, playSound = false) {
+      const exists = levelVal === 'all' || levelBtns.some(b => b.dataset.levelTarget === levelVal);
+      const cleanLevel = exists ? levelVal : 'all';
+      STATE.activeLevel = cleanLevel;
+      localStorage.setItem('reinvent_active_level', cleanLevel);
+      levelBtns.forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.levelTarget === cleanLevel ? 'true' : 'false');
+      });
+      if (window.reinventApplyFilters) window.reinventApplyFilters();
+      if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+    }
+
+    window.reinventSetYearFilter = applyYearSelection;
+    window.reinventSetLevelFilter = applyLevelSelection;
+
+    yearBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyYearSelection(btn.dataset.yearTarget, true));
+    });
+    levelBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyLevelSelection(btn.dataset.levelTarget, true));
+    });
+    densityBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyDensity(btn.dataset.densityTarget, true));
+    });
+
+    applyDensity(STATE.density, false);
+    applyYearSelection(STATE.activeYear, false);
+    applyLevelSelection(STATE.activeLevel, false);
+  }
+
   function initSidebarFilters() {
     const filterInput = document.getElementById('sidebar-filter-input');
-    const treeGroups = document.querySelectorAll('.nav-tree-group');
-    const familyChips = document.querySelectorAll('.family-chip');
+    const treeGroups = Array.from(document.querySelectorAll('.nav-tree-group'));
+    const familyChips = Array.from(document.querySelectorAll('.family-chip'));
+    const radarCards = Array.from(document.querySelectorAll('.family-radar-card'));
     const resetFamilyBtn = document.getElementById('clear-family-filter');
-
-    let activeFamily = null;
+    const broadcasts = Array.from(document.querySelectorAll('.broadcast-card'));
+    const chapters = Array.from(document.querySelectorAll('.pattern-chapter'));
 
     function applyFilters() {
       const query = filterInput ? filterInput.value.trim().toLowerCase() : '';
-      treeGroups.forEach(group => {
-        const titleText = group.querySelector('.tree-title-text').innerText.toLowerCase();
-        const family = group.dataset.family;
+      const activeYear = STATE.activeYear || 'all';
+      const activeLevel = STATE.activeLevel || 'all';
+      const activeFam = STATE.activeFamily;
 
-        const matchesQuery = !query || titleText.includes(query);
-        const matchesFamily = !activeFamily || family === activeFamily;
+      let visibleLaunches = 0;
+      let visibleSessions = 0;
+      let visibleModules = 0;
+      let visibleDiagrams = document.getElementById('mermaid-diagram-master-flowchart') ? 1 : 0;
+      const visibleYears = new Set();
+      const famCounts = {};
 
-        if (matchesQuery && matchesFamily) {
-          group.style.display = '';
-        } else {
-          group.style.display = 'none';
+      broadcasts.forEach(card => {
+        const y = card.dataset.year || '';
+        const lvl = card.dataset.level || '';
+        const fam = card.dataset.family || '';
+        const matchYear = activeYear === 'all' || y === activeYear;
+        const matchLevel = activeLevel === 'all' || lvl === activeLevel;
+        const matchFam = !activeFam || fam === activeFam;
+        const show = matchYear && matchLevel && matchFam;
+        card.style.display = show ? '' : 'none';
+        if (show) {
+          visibleLaunches += 1;
+          if (y) visibleYears.add(y);
         }
       });
+
+      chapters.forEach(ch => {
+        const y = ch.dataset.year || '';
+        const lvl = ch.dataset.level || '';
+        const fam = ch.dataset.family || '';
+        const matchYear = activeYear === 'all' || y === activeYear;
+        const matchLevel = activeLevel === 'all' || lvl === activeLevel;
+        if (matchYear && matchLevel && fam) {
+          famCounts[fam] = (famCounts[fam] || 0) + 1;
+        }
+        const matchFam = !activeFam || fam === activeFam;
+        const show = matchYear && matchLevel && matchFam;
+        ch.style.display = show ? '' : 'none';
+        if (show) {
+          visibleSessions += 1;
+          if (y) visibleYears.add(y);
+          visibleModules += ch.querySelectorAll('.problem-card').length + (ch.querySelector('.theory-details') ? 1 : 0);
+          visibleDiagrams += ch.querySelectorAll('pre.mermaid').length;
+        }
+      });
+
+      treeGroups.forEach(group => {
+        const titleEl = group.querySelector('.tree-title-text');
+        const titleText = titleEl ? titleEl.innerText.toLowerCase() : '';
+        const family = group.dataset.family || '';
+        const year = group.dataset.year || '';
+        const lvl = group.dataset.level || '';
+
+        const matchesQuery = !query || titleText.includes(query);
+        const matchesFamily = !activeFam || family === activeFam;
+        const matchesYear = activeYear === 'all' || !year || year === activeYear;
+        const matchesLevel = activeLevel === 'all' || !lvl || lvl === activeLevel;
+
+        group.style.display = (matchesQuery && matchesFamily && matchesYear && matchesLevel) ? '' : 'none';
+      });
+
+      document.querySelectorAll('[data-family-count]').forEach(el => {
+        const fam = el.getAttribute('data-family-count');
+        el.innerText = String(famCounts[fam] || 0);
+      });
+      document.querySelectorAll('[data-family-radar-count]').forEach(el => {
+        const fam = el.getAttribute('data-family-radar-count');
+        const c = famCounts[fam] || 0;
+        el.innerText = `${c} ${c === 1 ? 'Session' : 'Sessions'}`;
+      });
+
+      const telYears = document.getElementById('telemetry-years');
+      const telLaunches = document.getElementById('telemetry-launches');
+      const telSessions = document.getElementById('telemetry-sessions');
+      const telModules = document.getElementById('telemetry-modules');
+      const telDiagrams = document.getElementById('telemetry-diagrams');
+      const sideLaunches = document.getElementById('sidebar-launches-count');
+      const sideSessions = document.getElementById('sidebar-sessions-count');
+
+      if (telYears) telYears.innerText = String(visibleYears.size || (activeYear === 'all' ? 0 : 1));
+      if (telLaunches) telLaunches.innerText = String(visibleLaunches);
+      if (telSessions) telSessions.innerText = String(visibleSessions);
+      if (telModules) telModules.innerText = String(visibleModules + visibleLaunches);
+      if (telDiagrams) telDiagrams.innerText = String(visibleDiagrams);
+      if (sideLaunches) sideLaunches.innerText = String(visibleLaunches);
+      if (sideSessions) sideSessions.innerText = String(visibleSessions);
     }
+
+    function setFamilyFilter(fam, playSound = true) {
+      const nextFam = STATE.activeFamily === fam ? null : fam;
+      STATE.activeFamily = nextFam;
+      familyChips.forEach(c => c.classList.toggle('active', c.dataset.familyTarget === nextFam));
+      radarCards.forEach(c => c.setAttribute('aria-pressed', c.dataset.familyCard === nextFam ? 'true' : 'false'));
+      applyFilters();
+      if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+    }
+
+    window.reinventApplyFilters = applyFilters;
+    window.reinventSetFamilyFilter = setFamilyFilter;
 
     if (filterInput) {
       filterInput.addEventListener('input', applyFilters);
     }
 
     familyChips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        const fam = chip.dataset.familyTarget;
-        if (activeFamily === fam) {
-          activeFamily = null;
-          chip.classList.remove('active');
-        } else {
-          familyChips.forEach(c => c.classList.remove('active'));
-          activeFamily = fam;
-          chip.classList.add('active');
-        }
-        applyFilters();
-        HapticAudio.tap();
+      chip.addEventListener('click', () => setFamilyFilter(chip.dataset.familyTarget, true));
+    });
+
+    radarCards.forEach(card => {
+      card.addEventListener('click', () => {
+        setFamilyFilter(card.dataset.familyCard, true);
+        if (window.reinventExplorerSync) window.reinventExplorerSync(STATE.activeFamily || 'all');
       });
     });
 
     if (resetFamilyBtn) {
       resetFamilyBtn.addEventListener('click', () => {
+        STATE.activeFamily = null;
         familyChips.forEach(c => c.classList.remove('active'));
-        activeFamily = null;
+        radarCards.forEach(c => c.setAttribute('aria-pressed', 'false'));
         if (filterInput) filterInput.value = '';
         applyFilters();
         HapticAudio.collapse();
@@ -983,7 +1292,7 @@
     input.addEventListener('input', async () => {
       const q = input.value.trim().toLowerCase();
       if (!q) {
-        resultsContainer.innerHTML = '<div style="padding:16px;color:var(--text-dim);font-size:0.85rem;text-align:center;">Type to search sessions, architecture tracks &amp; services...</div>';
+        resultsContainer.innerHTML = '<div style="padding:16px;color:var(--text-dim);font-size:0.85rem;text-align:center;">Type to search launch broadcasts, sessions, tracks &amp; services...</div>';
         STATE.searchResults = [];
         return;
       }
@@ -991,13 +1300,23 @@
       const manifest = await loadManifest();
       if (!manifest) return;
 
+      const announcements = manifest.announcements || [];
       const chapters = manifest.sessions || manifest.patterns || [];
       const topics = manifest.topics || manifest.problems || [];
+
+      const matchedAnnouncements = announcements.filter(a =>
+        (a.title && a.title.toLowerCase().includes(q)) ||
+        (a.impact && a.impact.toLowerCase().includes(q)) ||
+        (a.family && a.family.toLowerCase().includes(q)) ||
+        (a.control_mode && a.control_mode.toLowerCase().includes(q)) ||
+        (a.year && String(a.year).toLowerCase().includes(q))
+      ).slice(0, 4);
 
       const matchedChapters = chapters.filter(c =>
         (c.name && c.name.toLowerCase().includes(q)) ||
         (c.slug && c.slug.toLowerCase().includes(q)) ||
         (c.family && c.family.toLowerCase().includes(q)) ||
+        (c.control_mode && c.control_mode.toLowerCase().includes(q)) ||
         (c.year && String(c.year).toLowerCase().includes(q)) ||
         (c.level && c.level.toLowerCase().includes(q))
       ).slice(0, 6);
@@ -1013,26 +1332,40 @@
       STATE.searchResults = [];
       let html = '';
 
+      if (matchedAnnouncements.length > 0) {
+        html += '<div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-amber);padding:4px 8px;text-transform:uppercase;">Launch Broadcasts</div>';
+        matchedAnnouncements.forEach(a => {
+          STATE.searchResults.push({ type: 'announcement', target: `#${a.id}` });
+          html += `
+            <a href="#${a.id}" class="search-result-item" data-index="${STATE.searchResults.length - 1}">
+              <span class="item-title">📣 ${escapeHtml(a.title)}</span>
+              <span class="item-meta">${escapeHtml(a.year || '2026')} · ${escapeHtml(a.family || '')}</span>
+            </a>
+          `;
+        });
+      }
+
       if (matchedChapters.length > 0) {
-        html += '<div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-cyan);padding:4px 8px;text-transform:uppercase;">Sessions &amp; Playbooks</div>';
+        html += '<div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-cyan);padding:6px 8px 4px;text-transform:uppercase;">Session Workbenches</div>';
         matchedChapters.forEach(c => {
           STATE.searchResults.push({ type: 'chapter', target: `#${c.id}` });
           const count = typeof c.topic_count === 'number' ? c.topic_count : (c.problem_count || 0);
           html += `
             <a href="#${c.id}" class="search-result-item" data-index="${STATE.searchResults.length - 1}">
               <span class="item-title">📂 ${escapeHtml(c.name)}</span>
-              <span class="item-meta">${escapeHtml(c.family || 'Compendium')} · ${count} Modules</span>
+              <span class="item-meta">${escapeHtml(c.family || 'Architecture')} · ${count} Modules</span>
             </a>
           `;
         });
       }
 
       if (matchedTopics.length > 0) {
-        html += '<div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-violet);padding:8px 8px 4px;text-transform:uppercase;">Deep Dives &amp; Modules</div>';
+        html += '<div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-violet);padding:8px 8px 4px;text-transform:uppercase;">Deep Dives &amp; Contracts</div>';
         matchedTopics.forEach(t => {
           STATE.searchResults.push({ type: 'topic', target: `#${t.id}` });
           const parentName = t.session || t.pattern || '';
-          const metaBadge = t.level || t.difficulty || 'L300';
+          const rawBadge = t.level || t.difficulty || 'L300';
+          const metaBadge = rawBadge === 'L000' ? 'Keynote (No Level)' : rawBadge;
           html += `
             <a href="#${t.id}" class="search-result-item" data-index="${STATE.searchResults.length - 1}">
               <span class="item-title">⚡ ${escapeHtml(t.title)}</span>
@@ -1043,7 +1376,7 @@
       }
 
       if (!html) {
-        html = '<div style="padding:20px;color:var(--text-dim);font-size:0.88rem;text-align:center;">No matching sessions, tracks, or modules found.</div>';
+        html = '<div style="padding:20px;color:var(--text-dim);font-size:0.88rem;text-align:center;">No matching launches, sessions, or modules found.</div>';
       }
 
       resultsContainer.innerHTML = html;
@@ -1098,88 +1431,82 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 9. AWS RE:INVENT ARCHITECTURE TRIAGE RADAR (4S Protocol)
+  // 9. DATA-DRIVEN ARCHITECTURE & SESSION EXPLORER
   // ---------------------------------------------------------------------------
   function initSiftSimulator() {
-    const inputType = document.getElementById('sift-input-type');
-    const targetGoal = document.getElementById('sift-target-goal');
-    const constraintN = document.getElementById('sift-constraint-n');
+    const inputFamily = document.getElementById('sift-input-type');
+    const inputControl = document.getElementById('sift-target-goal');
+    const inputLevel = document.getElementById('sift-constraint-n');
     const patternName = document.getElementById('sift-matched-name');
     const familyPill = document.getElementById('sift-family-pill');
     const mantraText = document.getElementById('sift-mantra-text');
+    const metricsRow = document.getElementById('sift-metrics-row');
+    const actionLink = document.getElementById('sift-action-link');
+    const dataScript = document.getElementById('portal-explorer-data');
 
-    if (!inputType || !targetGoal || !constraintN || !patternName) return;
+    if (!inputFamily || !inputControl || !inputLevel || !patternName) return;
 
-    function evaluateSift() {
-      const domain = inputType.value;
-      const goal = targetGoal.value;
-      const scale = constraintN.value;
-
-      let name = 'AgentCore Identity + Policy Isolation Boundary';
-      let fam = '🤖 Agentic AI · 🛡️ Security';
-      let mantra = 'Never rely on prompt instructions for authorization. Enforce IAM least-privilege, OAuth delegation, and tool-level guardrails at the control plane.';
-
-      if (domain === 'agentic_ai') {
-        if (goal === 'security_boundary') {
-          name = 'AgentCore Identity + Policy Isolation Boundary';
-          fam = '🛡️ Security';
-          mantra = 'Never rely on prompt instructions for authorization. Enforce IAM least-privilege, OAuth delegation, and tool-level guardrails at the control plane.';
-        } else if (goal === 'data_foundation') {
-          name = 'Unified Agentic Data & Knowledge Plane (Lakehouse + Vector/Graph)';
-          fam = '🗄️ Data & Analytics';
-          mantra = 'Ground autonomous agents in governed, lineage-tracked operational and analytical stores with fine-grained attribute access controls.';
-        } else if (goal === 'roi_value') {
-          name = 'Unit-Economics Telemetry & Eval-Driven Agent Governance';
-          fam = '💰 Leadership & Value';
-          mantra = 'Measure cost-per-resolved-task, latency SLA adherence, and automated evaluation pass rates before scaling agent autonomy.';
-        } else {
-          name = 'Multi-Agent Orchestration & Tool Sandbox Architecture';
-          fam = '🤖 Agentic AI';
-          mantra = 'Decompose workflows into bounded specialist agents with deterministic state checkpoints, idempotent tools, and bounded retry budgets.';
-        }
-      } else if (domain === 'data_foundation') {
-        if (goal === 'security_boundary') {
-          name = 'Zero-ETL Governed Lakehouse & Attribute-Based Access';
-          fam = '🛡️ Security · 🗄️ Data & Analytics';
-          mantra = 'Centralize catalog governance, row/column masking, and lineage auditing so AI pipelines inherit least-privilege boundaries automatically.';
-        } else {
-          name = 'Real-Time Streaming + Multimodal Context Layer';
-          fam = '🗄️ Data & Analytics';
-          mantra = 'Pair low-latency event streams with semantic indexing and Iceberg lakehouse tables to keep agent memory fresh without brittle ETL.';
-        }
-      } else if (domain === 'modernization') {
-        if (goal === 'cost_perf' || scale === 'l400') {
-          name = 'AI-Native Refactoring + Strangler Fig Architecture';
-          fam = '🏗️ Modernization & DevEx';
-          mantra = 'Extract high-churn domains behind typed contracts, validate parity with automated golden tests, and deploy via progressive canary gates.';
-        } else {
-          name = 'Spec-Driven Agentic SDLC & Automated Verification';
-          fam = '🏗️ Modernization & DevEx';
-          mantra = 'Pair coding agents with deterministic CI gates, architectural fitness functions, and living documentation contracts.';
-        }
-      } else if (domain === 'compute_edge') {
-        name = 'Serverless & Container Micro-VM Isolation (Nitro / Firecracker)';
-        fam = '⚡ Compute & Serverless';
-        mantra = 'Isolate untrusted workloads and tool execution inside hardware-enforced micro-VMs with sub-second cold-start budgets.';
-      } else if (domain === 'leadership') {
-        name = 'Two-Pizza Agentic Teams & FinOps Value Realization';
-        fam = '💰 Leadership & Value';
-        mantra = 'Align platform engineering, security, and product owners around measurable business KPIs, bounded blast radius, and continuous AI ROI.';
+    let records = [];
+    if (dataScript) {
+      try {
+        records = JSON.parse(dataScript.textContent || '[]');
+      } catch (e) {
+        records = [];
       }
-
-      if (scale === 'l400' && !name.includes('L400')) {
-        mantra += ' [L400 Deep Dive: Audit failure modes, blast radius, and p99 tail-latency bounds.]';
-      }
-
-      patternName.innerText = name;
-      familyPill.innerText = fam;
-      mantraText.innerText = `"${mantra}"`;
-      HapticAudio.tap();
     }
 
-    inputType.addEventListener('change', evaluateSift);
-    targetGoal.addEventListener('change', evaluateSift);
-    constraintN.addEventListener('change', evaluateSift);
+    function evaluateExplorer(emitSound = true) {
+      const familyVal = inputFamily.value;
+      const controlVal = inputControl.value;
+      const levelVal = inputLevel.value;
+
+      const matches = records.filter(r => {
+        const famOk = familyVal === 'all' || r.family === familyVal;
+        const ctrlOk = controlVal === 'all' || r.controlMode === controlVal;
+        const lvlOk = levelVal === 'all' || (r.level && r.level.toUpperCase().startsWith(levelVal.toUpperCase()));
+        return famOk && ctrlOk && lvlOk;
+      });
+
+      if (matches.length > 0) {
+        const top = matches[0];
+        const lvlTxt = top.levelLabel || (top.level === 'L000' ? 'Keynote (No Level)' : top.level);
+        patternName.innerText = `${top.title} (${matches.length} curated ${matches.length === 1 ? 'match' : 'matches'})`;
+        familyPill.innerText = `${top.familyIcon || '☁️'} ${top.year} · ${top.family} · ${lvlTxt}`;
+        mantraText.innerText = top.summary || '';
+        if (metricsRow) {
+          metricsRow.innerHTML = (top.metrics || [])
+            .map(m => `<span class="nav-pill">${escapeHtml(m)}</span>`)
+            .join('');
+        }
+        if (actionLink) {
+          actionLink.setAttribute('href', `#${top.id}`);
+          actionLink.innerText = `Open ${top.kind} →`;
+        }
+      } else {
+        patternName.innerText = 'No published session in this exact filter slice yet';
+        familyPill.innerText = familyVal === 'all' ? 'All Cloud Domains' : familyVal;
+        mantraText.innerText = 'Switch filters to All or explore our inaugural curated 2026 Agentic Teams Launch & L300 Workbench below.';
+        if (metricsRow) metricsRow.innerHTML = '';
+        if (actionLink && records.length > 0) {
+          actionLink.setAttribute('href', `#${records[0].id}`);
+          actionLink.innerText = 'Jump to Featured 2026 Workbench →';
+        }
+      }
+
+      if (emitSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+    }
+
+    window.reinventExplorerSync = fam => {
+      if (inputFamily && (fam === 'all' || Array.from(inputFamily.options).some(o => o.value === fam))) {
+        inputFamily.value = fam;
+        evaluateExplorer(false);
+      }
+    };
+
+    inputFamily.addEventListener('change', () => evaluateExplorer(true));
+    inputControl.addEventListener('change', () => evaluateExplorer(true));
+    inputLevel.addEventListener('change', () => evaluateExplorer(true));
+    evaluateExplorer(false);
   }
 
   // ---------------------------------------------------------------------------
@@ -1577,6 +1904,13 @@
 
   function triggerDiagramRenders(container) {
     renderVisibleDiagrams(container);
+    if (!window.mermaid || !container || STATE.isBatchExpanding) return;
+    container.querySelectorAll('.mermaid:not([data-processed="true"]):not([data-processed="rendering"])').forEach(el => {
+      if (!el.closest('details:not([open])')) {
+        if (mermaidObserver) mermaidObserver.unobserve(el);
+        renderMermaidElement(el);
+      }
+    });
   }
 
   function initLazyRenderers() {
@@ -1708,18 +2042,19 @@
         return;
       }
 
-      // Find the chapter currently active on screen
+      // Find the chapter currently active on screen (skipping year/family-hidden chapters)
+      const visibleChapters = chapters.filter(ch => ch.style.display !== 'none');
       let activeChapter = null;
-      for (let i = chapters.length - 1; i >= 0; i--) {
-        const ch = chapters[i];
+      for (let i = visibleChapters.length - 1; i >= 0; i--) {
+        const ch = visibleChapters[i];
         const rect = ch.getBoundingClientRect();
         if (rect.top <= headerHeight + 60) {
           activeChapter = ch;
           break;
         }
       }
-      if (!activeChapter && chapters.length > 0) {
-        activeChapter = chapters[0];
+      if (!activeChapter && visibleChapters.length > 0) {
+        activeChapter = visibleChapters[0];
       }
 
       if (!activeChapter) return;
@@ -2172,9 +2507,11 @@
     initSidebarResizer();
     initMobileDrawer();
     initDesktopSidebarToggle();
+    initCopySystem();
+    initSidebarFilters();
+    initYearAndDensityControls();
     initCollapsibleChapters();
     initSearchModal();
-    initSidebarFilters();
     initSiftSimulator();
     initZoomableCanvases();
     initLazyRenderers();

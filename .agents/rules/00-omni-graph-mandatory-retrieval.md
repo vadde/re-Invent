@@ -1,24 +1,32 @@
-# Rule 00: Omni-Graph AST & Context-Efficient Retrieval (`re-Invent`)
+# Rule 00: Omni-Graph AST & Agentic Triad Retrieval (`re-Invent`)
 
-> **Precedence**: Specializes and extends global Rule `00-omni-graph-mandatory-retrieval.md` (`~/.gemini/config/rules/`) and Superpower 101 Pillar IV (Extreme Tool & Computational Maximalism).
+> **Precedence**: Extends Global Rule `00-omni-graph-mandatory-retrieval.md` (`~/.gemini/config/rules/`) and Global Skill `~/.gemini/config/skills/omni-graph/SKILL.md`.
 
 ---
 
-## 1. Mandatory Graph-First Operations
+## 1. The Agentic Triad Execution Order (Tier 1 -> Tier 2 -> Tier 3)
 
-1. **Locate Before Reading**: Query Omni-Graph (`/api/workspaces`, `/api/galaxies`, `/api/search`, `/api/query`) before inspecting files cleanly.
-2. **Bounded Read Ceilings**: Enforce global hook limits strictly — `<= 150` lines per targeted slice for source code files and `<= 450` lines for Markdown docs. Never dump large code files wholesale.
-3. **Caller Blast-Radius Verification**: Before altering shared compiler functions (`scripts/`), DOM contracts, CSS tokens, or JS handlers (`docs/site/`), query `/api/references?symbol=<name>&workspace=re-Invent` and `/api/condense?symbol=<name>&hops=2` whenever indexed.
+Always query Omni-Graph BEFORE reading files >150 lines or running shell searches, honoring the deterministic fallback hierarchy:
+
+1. **Tier 1 — Native MCP Tools (`omni-graph` server, FIRST CHOICE)**:
+   - `omni_galaxies(workspace="re-Invent", limit=15)` — subsystem coupling & instability indices.
+   - `omni_search(query="...", include_docs=true|false, exclude_tests=true|false, path_prefix="...", workspace="re-Invent", k=10)` — vector search (**partitioned by default to code-only; pass `include_docs=true` explicitly when querying `.md` specs/notes**).
+   - `omni_definition(symbol="...", workspace="re-Invent")` — AST line bounds + in-band code body.
+   - `omni_references(symbol="...", workspace="re-Invent")` — incoming callers, importers, and test coverage before refactoring.
+   - `omni_condense(symbol="...", hops=2, workspace="re-Invent")` — PPR call slice (`< 1,490` tokens).
+   - `omni_query(prompt="...", include_docs=true|false, workspace="re-Invent")` — hybrid Graph-RAG synthesis.
+   *(MCP automatically uses `wait_for_sync=true` to avoid torn reads during live edits.)*
+2. **Tier 2 — Ergonomic CLI Wrapper (Fallback if MCP unavailable)**:
+   - Execute `~/.gemini/config/skills/omni-graph/scripts/omni.sh <workspaces|galaxies|symbol|references|condense|search|query|watch status|watch fidelity|worktrees sync>`.
+3. **Tier 3 — REST / Curl API Floor (`http://localhost:8080/api/`)**:
+   - Inspect `/api/workspaces`, `/api/watch/status`, `/api/watch/fidelity?workspace=re-Invent` (`fidelity_score: 1.0`), or `/api/relationships` edge augmentation cleanly from any shell.
 
 ---
 
 ## 2. Partial-Index Coverage Pre-Check & Sibling-Workspace Protocol
 
-Empirical workspace verification matters. Even when Omni-Graph live watch reports `total_nodes > 0`, indexed files may represent only a subset of the repository (`files[]` check):
-
-1. **Inspect Live Coverage First**: Query `GET /api/workspaces` and inspect `re-Invent`'s `files[]` list alongside `GET /api/galaxies?workspace=re-Invent` before trusting an empty search/reference result.
-2. **Report Partial Coverage Transparently**: When target directories (`scripts/`, `docs/`, `specs/`, `.agents/`) are missing from `files[]`, state that exact coverage boundary openly in chat and docs rather than assuming *"no callers exist"*.
-3. **Zero Redundant Ingestion**: Obey global Rule D strictly — **NEVER** call `POST /api/ingest` while `re-Invent` has active live watch and `total_nodes > 0`.
-4. **Cross-Workspace Reference Lookup & Safe Fallback**:
-   - Query indexed sibling workspaces (`DSA`, `AWS`, `GenAI`) via Omni-Graph when comparing shared static portal physics, CSS/DOM contracts, or AWS patterns.
-   - Read unindexed local `re-Invent` source files exclusively via targeted `<= 150`-line slices (`StartLine` / `EndLine`), checking downstream audit scripts (`scripts/audit_*.py`) before finalizing changes.
+1. **Verify Indexed File Coverage First**: Inspect `GET /api/workspaces` (`files[]` list) + `/api/watch/fidelity?workspace=re-Invent` before treating empty search results on unindexed subdirs (`scripts/`, `docs/site/`) as proof of zero callers.
+2. **Declare Partial Coverage Transparently**: Always report exact indexed vs unindexed coverage boundaries in chat and manifests.
+3. **Zero Redundant Ingestion (Rule D)**: NEVER invoke `POST /api/ingest` while `re-Invent` reports `total_nodes > 0` under active live watch.
+4. **Git Worktree Hygiene**: When verifying PR builds inside isolated detached `git worktree` checkouts, run `worktrees sync` (`POST /api/worktrees/sync`) if analyzing the worktree graph, or inspect scoped `<=150L` reads (`StartLine` / `EndLine`).
+5. **Cross-Workspace Reference Lookup**: Query indexed siblings (`DSA`, `AWS`, `GenAI`, `DesignPatterns`, `vadde.github.io`) via `workspace="..."` when comparing shared static portal physics or cloud blueprints.
