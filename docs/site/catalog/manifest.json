@@ -3,10 +3,10 @@
   "years": [
     "2026"
   ],
-  "total_announcements": 2,
-  "total_chapters": 2,
-  "total_sessions": 2,
-  "total_topics": 9,
+  "total_announcements": 3,
+  "total_chapters": 3,
+  "total_sessions": 3,
+  "total_topics": 13,
   "announcements": [
     {
       "id": "announce-2026-agentic-teams-on-the-loop",
@@ -40,6 +40,23 @@
       "control_mode": "Sort-Unlock-Decide-Start \u00b7 Context + MCP Gateway",
       "linked_sessions": [
         "session-2026-modernizing-systems-for-ai"
+      ]
+    },
+    {
+      "id": "announce-2026-predicting-and-proving-ai-value",
+      "slug": "2026/announcements/03_predicting_and_proving_ai_value.md",
+      "year": "2026",
+      "level": "L300",
+      "title": "Why '$40/Seat' AI Budgets Collapse: How Stacked Levers Cut Inference to 0.27x Without Slowing Teams",
+      "impact": "FinOps Shift \u00b7 Outcome Unit Economics",
+      "family": "Leadership & Value",
+      "speakers": [
+        "Lindsey Drake (CFO & VP Finance, Applied AI Solutions, AWS)",
+        "Chris Hennesey (Executive in Residence, AWS)"
+      ],
+      "control_mode": "Cost-Lever Stacking + Quarterly Investment Matrix",
+      "linked_sessions": [
+        "session-2026-predicting-and-proving-ai-value"
       ]
     }
   ],
@@ -77,6 +94,23 @@
         "announce-2026-modernizing-for-ai-with-ai"
       ],
       "topic_count": 3
+    },
+    {
+      "slug": "2026/predicting-and-proving-ai-value",
+      "id": "session-2026-predicting-and-proving-ai-value",
+      "name": "A Leader's Guide to Predicting and Proving AI Value",
+      "year": "2026",
+      "level": "L300",
+      "family": "Leadership & Value",
+      "speakers": [
+        "Lindsey Drake (CFO & VP Finance, Applied AI Solutions, AWS)",
+        "Chris Hennesey (Executive in Residence, AWS)"
+      ],
+      "control_mode": "Cost-Lever Stacking + Quarterly Investment Matrix",
+      "linked_announcements": [
+        "announce-2026-predicting-and-proving-ai-value"
+      ],
+      "topic_count": 3
     }
   ],
   "topics": [
@@ -95,6 +129,14 @@
       "year": "2026",
       "level": "L300",
       "services": "AWS Transform (ARA & MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, AWS Lambda"
+    },
+    {
+      "id": "announce-2026-predicting-and-proving-ai-value",
+      "title": "Why '$40/Seat' AI Budgets Collapse: How Stacked Levers Cut Inference to 0.27x Without Slowing Teams",
+      "session": "2026 \u00b7 Launch Broadcast \u00b7 Leadership & Value",
+      "year": "2026",
+      "level": "L300",
+      "services": "Amazon Bedrock (Intelligent Prompt Routing, Prompt Caching, Batch Inference), AWS Quick, Eval Gates"
     },
     {
       "id": "topic-2026-agentic-team-models-deep-dive-playbook-diagnostics",
@@ -151,6 +193,30 @@
       "year": "2026",
       "level": "L300",
       "services": "AWS Transform (ARA & MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, Apache Spark, AWS Lambda"
+    },
+    {
+      "id": "topic-2026-predicting-and-proving-ai-value-deep-dive-cost-levers-and-investment-matrix",
+      "title": "Deep Dive: 16 Cost Levers, Quarterly Matrix & Value Pods",
+      "session": "2026 \u00b7 A Leader's Guide to Predicting and Proving AI Value",
+      "year": "2026",
+      "level": "L300",
+      "services": "Amazon Bedrock Routing/Caching/Batch, AWS Quick, Role-Tiered Budgets, Quarterly Investment Matrix"
+    },
+    {
+      "id": "topic-2026-predicting-and-proving-ai-value-ai-unit-economics-and-matrix-gate",
+      "title": "Enterprise AI Cost-Lever Stacking, Unit Economics & Quarterly Matrix Gate (Python 3.12+)",
+      "session": "2026 \u00b7 A Leader's Guide to Predicting and Proving AI Value",
+      "year": "2026",
+      "level": "L300",
+      "services": "Amazon Bedrock (Intelligent Prompt Routing, Prompt Caching, Batch Inference), FinOps Chargeback Telemetry"
+    },
+    {
+      "id": "session-2026-predicting-and-proving-ai-value",
+      "title": "A Leader's Guide to Predicting and Proving AI Value",
+      "session": "2026 \u00b7 Leadership & Value",
+      "year": "2026",
+      "level": "L300",
+      "services": "Amazon Bedrock (Prompt Routing, Caching, Batch), AWS Quick, Eval Gates, Chargeback Telemetry"
     }
   ]
 }
