@@ -5,7 +5,7 @@
 [![Security Policy](https://img.shields.io/badge/Security-Gitleaks_%2B_Zero--Trust-a855f7?style=for-the-badge&logo=securityscorecard&logoColor=white)](SECURITY.md)
 
 > 🚀 **Explore the Interactive Living Documentation Portal**: **[https://vadde.github.io/re-Invent/](https://vadde.github.io/re-Invent/)**  
-> Vision 2500 Isomorphic Glass Editorial Deck presenting AWS re:Invent **Launch Broadcasts** and **Curated Sessions** (`Keynote [L000]` & `L100–L500`) as collapsible full-width feed posts — complete with sticky HUD quick-jump pills, unified top filters (`Year`, `Level`, `Family`, `Density`), a collapsible Architecture Overview drawer, `1-Click Agent Context Packs (.md)`, `⌘K` search, and dynamic adaptive zoom while keeping internal authoring docs (`00 - Compendium/`) and raw captures cleanly off the public frontend.
+> Vision 2500 Isomorphic Glass Editorial Feed compiling AWS re:Invent **Launch Broadcasts** and **Curated Sessions** (`Keynote [L000]` & `L100–L500`) across a wide `1240px` blog canvas — featuring a compact top Masthead & Filter Strip (`Year`, `Level`, `Family`, `Density`), bi-directional **`75%–125%`** scale controls, multi-open post comparison, opt-in quiet audio, `💬 Suggest Edit` GitHub collaboration links, `1-Click Agent Context Packs (.md)`, and `⌘K` search while keeping `00 - Compendium/` and raw captures off the public frontend.
 
 ---
 

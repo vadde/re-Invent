@@ -84,7 +84,7 @@ echo -e "   ${GREEN}✅ KaTeX mathematical typesetting engine verified.${NC}"
 
 # Gate 6: Single-Stage Editorial Top HUD, Drawer & Anti-Sidebar Invariants
 echo -e "${CYAN}→ 6. Auditing Single-Stage Top HUD, Quick-Jump Pills & Disclosure invariants...${NC}"
-for req_id in hud-jump-broadcasts hud-jump-sessions floating-back-to-top sec-overview-drawer; do
+for req_id in hud-jump-broadcasts hud-jump-sessions hero-family-select overview-toggle-btn floating-back-to-top sec-overview-drawer; do
   if ! grep -q "id=\"${req_id}\"" "${SITE_DIR}/index.html"; then
     echo -e "${RED}❌ Gate 6 Failed: Missing #${req_id} element in index.html${NC}"
     exit 1
