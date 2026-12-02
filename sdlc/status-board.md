@@ -13,7 +13,8 @@
 | `TASK-001` | Repo Constitution, Metaprompt Control Plane, Vision 2500 UI/UX Rules & Plan | `main` (`PR #6`) | `DEPLOYED` | `DEPLOYED` (PR #6 verified & merged) | [`TASK-001`](manifests/TASK-001-constitution-and-vision-2500-portal.md) |
 | `TASK-002` | Human-AI Pair-Programming Pact, Role-Play Standards & Guardrails Upgrade | `main` (`PR #7`) | `DEPLOYED` | `DEPLOYED` (PR #7 verified & merged; project code frozen until next manifest) | [`TASK-002`](manifests/TASK-002-human-ai-pair-programming-guardrails.md) |
 | `TASK-003` | External Vision 2500 Homepage & First 2026 Spotlight | `main` (`PR #8`) | `DEPLOYED` | `DEPLOYED` (PR #8 merged at `001d319`; Pages live HTTP 200 w/ 18/18 Gates) | [`SPEC-004`](../specs/SPEC-004-external-homepage-and-first-2026-spotlight.md) |
-| `TASK-004` | No-Sidebar Two-Section Social & Editorial Canvas | `feat/no-sidebar-editorial-canvas` | `VERIFIED` | `GATE 4 REVIEW` (Clean-worktree `make ci`, 18/18 Gates & Playwright MCP passed; PR open pending `@vadde` merge approval) | [`SPEC-005`](../specs/SPEC-005-no-sidebar-editorial-canvas.md) |
+| `TASK-004` | No-Sidebar Two-Section Social & Editorial Canvas | `main` (`PR #9`) | `DEPLOYED` | `DEPLOYED` (PR #9 merged at `dc33f03`; Pages live HTTP 200 w/ 18/18 Gates) | [`SPEC-005`](../specs/SPEC-005-no-sidebar-editorial-canvas.md) |
+| `TASK-005` | Holistic Blog Scale, Compact Gaps & Down-Sizable Zoom UX | `feat/holistic-blog-scale-and-zoom-ux` | `VERIFIED` | `GATE 4 REVIEW` (Clean-worktree `make ci`, 18/18 Gates & Playwright MCP passed; PR open pending `@vadde` merge approval) | [`SPEC-006`](../specs/SPEC-006-holistic-blog-scale-and-zoom-ux.md) |
 
 ---
 

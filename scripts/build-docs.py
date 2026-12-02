@@ -961,7 +961,10 @@ def _render_announcements_section(
             _render_copy_action("Copy Deep Link", link_key, "broadcast-btn", f"Copy canonical deep link for {ann['title']}")
         )
 
-        ann_lvl_lbl = format_level_label(ann["level"])
+        ann_lvl_lbl = format_level_label(ann["level"], compact=True)
+        ann_full_lvl = format_level_label(ann["level"])
+        suggest_title = urllib.parse.quote_plus(f"Feedback: {ann['title']}")
+        suggest_url = f"https://github.com/vadde/re-Invent/issues/new?title={suggest_title}"
         cards_html.append(f'''
         <article class="broadcast-card is-collapsed" id="{html.escape(ann_id)}" data-year="{html.escape(ann["year"])}" data-family="{html.escape(ann["family"])}" data-level="{html.escape(ann["level"])}" data-control-mode="{html.escape(ann["control_mode"])}">
           <header class="post-row-header">
@@ -969,13 +972,9 @@ def _render_announcements_section(
               <div class="post-trigger-top">
                 <span class="chapter-chevron" aria-hidden="true">▶</span>
                 <div class="broadcast-meta-row">
-                  <span class="hero-tag">{html.escape(ann["impact"])}</span>
-                  <span class="year-chip-tag">{html.escape(ann["year"])}</span>
-                  <span class="nav-pill">{html.escape(ann["day"])}</span>
-                  <span class="nav-pill">{html.escape(ann_lvl_lbl)}</span>
+                  <span class="year-chip-tag">{html.escape(ann["year"])} · {html.escape(ann_lvl_lbl)}</span>
                   <span class="nav-pill">{fam_icon} {html.escape(ann["family"])}</span>
-                  <span class="control-mode-pill">⚙️ {html.escape(ann["control_mode"])}</span>
-                  <span class="read-time-pill">⏱️ {html.escape(ann["read_time"])}</span>
+                  <span class="meta-inline-note">{html.escape(ann["impact"])} · {html.escape(ann["read_time"])}</span>
                 </div>
                 <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Expand</span>
               </div>
@@ -987,9 +986,15 @@ def _render_announcements_section(
             <div class="post-row-quick-actions" aria-label="Broadcast quick actions">
               {''.join(quick_links)}
               {quick_ctx_btn}
+              <a href="{html.escape(suggest_url)}" target="_blank" rel="noopener noreferrer" class="collab-link-chip" title="Suggest an edit or discuss on GitHub">💬 Discuss</a>
             </div>
           </header>
           <div class="post-collapse-panel broadcast-expand-body" id="{html.escape(panel_id)}">
+            <div class="expanded-meta-strip">
+              <span class="nav-pill">{html.escape(ann["day"])}</span>
+              <span class="nav-pill">{html.escape(ann_full_lvl)}</span>
+              <span class="control-mode-pill">⚙️ {html.escape(ann["control_mode"])}</span>
+            </div>
             <p class="broadcast-hook">{html.escape(ann["hook"])}</p>
             <div class="metrics-strip">{metrics_html}</div>
             <div class="broadcast-detail-drawer">
@@ -999,6 +1004,7 @@ def _render_announcements_section(
             <div class="broadcast-actions-row">
               <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
                 {''.join(action_buttons)}
+                <a href="{html.escape(suggest_url)}" target="_blank" rel="noopener noreferrer" class="collab-link-chip">💬 Suggest Edit</a>
               </div>
               {''.join(cta_links)}
             </div>
@@ -1115,6 +1121,16 @@ def _render_sessions_section(
                 "broadcast-btn broadcast-btn-accent broadcast-btn-compact",
                 f"Copy AI Agent Context Pack for {s['name']}",
             )
+        s_link_key = f"payload-session-link-{s['id']}"
+        copy_payloads[s_link_key] = f"{BASE_PORTAL_URL}#{s['id']}"
+        s_link_btn = _render_copy_action(
+            "Copy Link",
+            s_link_key,
+            "broadcast-btn broadcast-btn-compact",
+            f"Copy canonical link for {s['name']}",
+        )
+        s_issue_title = urllib.parse.quote_plus(f"Session Improvement: {s['name']}")
+        s_issue_url = f"https://github.com/vadde/re-Invent/issues/new?title={s_issue_title}"
 
         content_parts.append(f'''
         <section class="pattern-chapter is-collapsed" id="{html.escape(s["id"])}" data-year="{html.escape(s["year"])}" data-family="{html.escape(s["family"])}" data-level="{html.escape(s["level"])}" data-control-mode="{html.escape(s["control_mode"])}">
@@ -1123,11 +1139,9 @@ def _render_sessions_section(
               <div class="post-trigger-top">
                 <span class="chapter-chevron" aria-hidden="true">▶</span>
                 <div class="chapter-meta-badges">
-                  <span class="year-chip-tag">{html.escape(s["year"])}</span>
-                  <span class="nav-pill">{html.escape(s["day"])}</span>
-                  <span class="nav-pill">{html.escape(s["level_label"])}</span>
+                  <span class="year-chip-tag">{html.escape(s["year"])} · {html.escape(s["level_compact"])}</span>
                   <span class="hero-tag">{fam_icon} {html.escape(s["family"])}</span>
-                  <span class="control-mode-pill">⚙️ {html.escape(s["control_mode"])}</span>
+                  <span class="meta-inline-note">{html.escape(s["day"])} · ⚙️ {html.escape(s["control_mode"])}</span>
                 </div>
                 <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Expand</span>
               </div>
@@ -1139,15 +1153,20 @@ def _render_sessions_section(
             <div class="chapter-header-right post-row-quick-actions" aria-label="Session quick actions">
               {''.join(launch_chips)}
               {quick_ctx_btn}
+              <a href="{html.escape(s_issue_url)}" target="_blank" rel="noopener noreferrer" class="collab-link-chip" title="Suggest an edit or discuss on GitHub">💬 Discuss</a>
             </div>
           </header>
           <div class="chapter-content-body post-collapse-panel" id="{html.escape(panel_id)}">
             <div class="session-workbench-subbar">
               <div class="session-subbar-chips">
+                <span class="nav-pill">{html.escape(s["level_label"])}</span>
                 <span class="control-mode-pill">⚙️ {html.escape(s["control_mode"])}</span>
                 {''.join(launch_chips)}
               </div>
-              {ctx_btn}
+              <div class="session-subbar-actions">
+                {s_link_btn}
+                {ctx_btn}
+              </div>
             </div>
             {tldr_bar}
             {metrics_bar}
@@ -1155,6 +1174,10 @@ def _render_sessions_section(
             <div class="problems-catalog">
               {''.join(mods_html)}
             </div>
+            <footer class="post-collab-bar">
+              <span class="post-collab-prompt">Have a sharper production bound, correction, or trade-off to add?</span>
+              <a href="{html.escape(s_issue_url)}" target="_blank" rel="noopener noreferrer" class="collab-link-chip">💬 Suggest Improvement on GitHub →</a>
+            </footer>
           </div>
         </section>''')
     return "\n".join(content_parts)
@@ -1204,15 +1227,6 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
         if fam in family_counts:
             family_counts[fam] += 1
 
-    family_chips_hero_html = "".join(
-        f'''
-        <button type="button" class="family-chip hero-family-pill" data-family-target="{html.escape(fam)}" aria-pressed="false">
-          <span class="family-chip-name">{fdata["icon"]} {html.escape(fam)}</span>
-          <span class="family-count-badge" data-family-count="{html.escape(fam)}">{family_counts.get(fam, 0)}</span>
-        </button>'''
-        for fam, fdata in FAMILIES.items()
-    )
-
     family_radar_grid_html = "".join(
         f'''
         <button type="button" class="family-radar-card" data-family-card="{fam}">
@@ -1258,7 +1272,6 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
         f'<option value="{html.escape(cm)}">{html.escape(cm)}</option>' for cm in control_modes
     )
 
-    total_modules = len(all_topics_index)
     total_diagrams = _MERMAID_DIAGRAM_COUNTER + 1  # +1 for external synthesis diagram
 
     return f'''<!DOCTYPE html>
@@ -1266,6 +1279,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="text-scale" content="scale">
   <title>AWS re:Invent Intelligence Deck — Launch Broadcasts, Deep-Dive Architectures &amp; Agent Packs</title>
   <meta name="description" content="Curated AWS re:Invent annual cloud architecture deck featuring Launch Broadcasts, L000-L400 technical deep dives, empirical operating bounds, and 1-click AI-Agent Context Packs.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300f2fe'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%23ff4de1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' font-family='sans-serif' font-size='22' font-weight='900' fill='white' text-anchor='middle' dominant-baseline='middle'%3EAWS%3C/text%3E%3C/svg%3E">
@@ -1307,7 +1321,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
         <div class="brand-logo-icon">☁️</div>
         <div class="brand-text-group">
           <span class="brand-title">AWS RE:INVENT</span>
-          <span class="brand-subtitle">Cloud &amp; Agentic Architecture Deck</span>
+          <span class="brand-subtitle">Architecture Blog &amp; Deck</span>
         </div>
       </a>
       <nav class="hud-jump-nav" id="hud-jump-nav" aria-label="Feed Quick Jump">
@@ -1320,25 +1334,6 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
           <span class="hud-count-badge" id="hud-sessions-count">{len(sessions)}</span>
         </a>
       </nav>
-    </div>
-
-    <div class="header-telemetry-cluster" id="header-telemetry">
-      <div class="telemetry-chip">
-        <span class="pulse-dot"></span>
-        <span>YEARS: <strong id="telemetry-years">{len(years)}</strong></span>
-      </div>
-      <div class="telemetry-chip">
-        <span>LAUNCHES: <strong id="telemetry-launches">{len(announcements)}</strong></span>
-      </div>
-      <div class="telemetry-chip">
-        <span>SESSIONS: <strong id="telemetry-sessions">{len(sessions)}</strong></span>
-      </div>
-      <div class="telemetry-chip">
-        <span>MODULES: <strong id="telemetry-modules">{total_modules}</strong></span>
-      </div>
-      <div class="telemetry-chip">
-        <span>DIAGRAMS: <strong id="telemetry-diagrams">{total_diagrams}</strong></span>
-      </div>
     </div>
 
     <div class="header-controls-cluster">
@@ -1354,26 +1349,26 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
         <button type="button" class="theme-pill-btn" data-theme-set="matrix" title="Matrix Obsidian">Matrix</button>
       </div>
 
-      <div class="hud-zoom-stepper" id="hud-zoom-stepper" role="group" aria-label="Reading Canvas Zoom &amp; Fit Controls">
-        <button type="button" class="zoom-btn zoom-out" id="zoom-out-btn" aria-label="Zoom Out" title="Zoom Out (Alt+−)">−</button>
-        <button type="button" class="zoom-level-badge" id="zoom-level-badge" aria-label="Current Zoom Level (Click to Reset)" title="Click to Reset (100%)">100%</button>
-        <button type="button" class="zoom-btn zoom-in" id="zoom-in-btn" aria-label="Zoom In" title="Zoom In (Alt++)">+</button>
-        <button type="button" class="zoom-fit-btn" id="zoom-fit-btn" aria-label="Fit to Screen Width" title="Dynamic Fit to Screen Width (Alt+F)">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-          <span>Fit</span>
+      <div class="hud-zoom-stepper" id="hud-zoom-stepper" role="group" aria-label="Scale &amp; Wide Fit Controls">
+        <button type="button" class="zoom-btn zoom-out" id="zoom-out-btn" aria-label="Scale Down" title="Scale Down (Alt+−)">−</button>
+        <button type="button" class="zoom-level-badge" id="zoom-level-badge" aria-label="Current Scale (Click for 100%)" title="Click to Reset (100%)">100%</button>
+        <button type="button" class="zoom-btn zoom-in" id="zoom-in-btn" aria-label="Scale Up" title="Scale Up (Alt++)">+</button>
+        <button type="button" class="zoom-fit-btn" id="zoom-fit-btn" aria-label="Toggle Wide Canvas Fit" title="Toggle Full-Width Canvas (Alt+F)">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          <span>Wide</span>
         </button>
       </div>
 
-      <button type="button" class="hud-tool-btn" id="audio-toggle-btn" title="Toggle Audio Feedback">🔊</button>
-      <a href="https://github.com/vadde/re-Invent" target="_blank" rel="noopener" class="hud-tool-btn" title="View Repository on GitHub">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      <button type="button" class="hud-tool-btn audio-muted" id="audio-toggle-btn" title="Audio Feedback: MUTED (Click to Enable)" aria-pressed="false">🔇</button>
+      <a href="https://github.com/vadde/re-Invent" target="_blank" rel="noopener" class="hud-tool-btn" title="Collaborate on GitHub">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
       </a>
     </div>
   </header>
 
   <div class="layout-container">
     <button type="button" class="floating-back-to-top" id="floating-back-to-top" aria-label="Back to top" title="Back to Top (Home)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m18 15-6-6-6 6"></path>
       </svg>
     </button>
@@ -1381,26 +1376,30 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
     <main class="content-area">
       <div class="stage-wrapper">
         <section class="command-deck-hero" id="sec-hero">
-          <div class="hero-eyebrow-cluster">
-            <span class="hero-tag">AWS RE:INVENT INTELLIGENCE DECK</span>
-            <span class="nav-pill">Launch Broadcasts · Keynotes &amp; L100–L500 Deep Dives · Agent Context Packs</span>
+          <div class="masthead-top-row">
+            <div class="masthead-title-block">
+              <div class="masthead-headline-row">
+                <h1 class="hero-headline">AWS re:Invent Architecture Feed</h1>
+                <span class="nav-pill" id="masthead-summary-pill">{len(years)} Year · {len(announcements)} Brief · {len(sessions)} Session · {total_diagrams} Diagrams</span>
+              </div>
+              <p class="hero-subdeck">
+                Production cloud shifts, empirical system bounds &amp; 1-click Agent Context Packs — structured for fast social skimming and technical collaboration.
+              </p>
+            </div>
+            <button type="button" class="overview-quick-btn" id="overview-toggle-btn" aria-expanded="false" aria-controls="sec-overview-drawer">🗺️ Architecture Map</button>
           </div>
-          <h1 class="hero-headline">The AWS re:Invent Architecture Deck</h1>
-          <p class="hero-subdeck">
-            Production cloud shifts, empirical system bounds, and On-the-Loop AI blueprints extracted from AWS re:Invent sessions — browse Broadcasts and Session Deep Dives as a clean feed or copy 1-click Agent Context Packs.
-          </p>
 
-          <div class="deck-toolbar-cluster">
+          <div class="deck-toolbar-cluster" aria-label="Feed filters and reading controls">
             <div class="toolbar-cluster-block">
-              <span class="toolbar-cluster-label">Conference Year</span>
+              <span class="toolbar-cluster-label">Year</span>
               <div class="year-toolbar" id="year-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Conference Year Filter">
                 {''.join(year_buttons)}
               </div>
             </div>
             <div class="toolbar-cluster-block">
-              <span class="toolbar-cluster-label">Session Level</span>
+              <span class="toolbar-cluster-label">Level</span>
               <div class="level-toolbar" id="level-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Session Level Filter">
-                <button type="button" class="level-pill-btn" data-level-target="all" aria-pressed="true">All Levels</button>
+                <button type="button" class="level-pill-btn" data-level-target="all" aria-pressed="true">All</button>
                 <button type="button" class="level-pill-btn" data-level-target="L000" aria-pressed="false" title="Keynotes &amp; Vision (No Level)">Keynote</button>
                 <button type="button" class="level-pill-btn" data-level-target="L100" aria-pressed="false">L100</button>
                 <button type="button" class="level-pill-btn" data-level-target="L200" aria-pressed="false">L200</button>
@@ -1410,18 +1409,23 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
               </div>
             </div>
             <div class="toolbar-cluster-block">
-              <span class="toolbar-cluster-label">Reading Density</span>
+              <label class="toolbar-cluster-label" for="hero-family-select">Family</label>
+              <select class="compact-select" id="hero-family-select" aria-label="Filter by Architecture Family">
+                <option value="all">All 7 Families</option>
+                {family_options_html}
+              </select>
+            </div>
+            <div class="toolbar-cluster-block">
+              <span class="toolbar-cluster-label">View</span>
               <div class="density-toolbar" id="density-mode-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Reading Density Mode">
-                <button type="button" class="density-pill-btn" data-density-target="architect" aria-pressed="true">🔬 Architect Workbench</button>
-                <button type="button" class="density-pill-btn" data-density-target="skim" aria-pressed="false">⚡ Executive Skim</button>
+                <button type="button" class="density-pill-btn" data-density-target="architect" aria-pressed="true">🔬 Deep</button>
+                <button type="button" class="density-pill-btn" data-density-target="skim" aria-pressed="false">⚡ Skim</button>
               </div>
             </div>
-            <div class="toolbar-cluster-block toolbar-cluster-full">
-              <span class="toolbar-cluster-label">Architecture Family</span>
-              <div class="family-filter-chips hero-family-toolbar" id="hero-family-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Architecture Family Filter">
-                <button type="button" class="family-chip hero-family-pill active" id="clear-family-filter" data-family-target="all" aria-pressed="true">All Families</button>
-{family_chips_hero_html}
-              </div>
+            <div class="toolbar-cluster-block toolbar-feed-actions">
+              <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all broadcasts and sessions">⊞ Expand All</button>
+              <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all broadcasts and sessions">⊟ Collapse All</button>
+              <button type="button" class="mode-btn" id="btn-focus-mode" title="Focus mode: Collapse other posts when opening one">🎯 Focus</button>
             </div>
           </div>
 
@@ -1429,7 +1433,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
             <summary class="overview-drawer-summary">
               <span class="overview-summary-left">
                 <span>🗺️</span>
-                <span>Architecture Overview, Filter Explorer, 7 Families &amp; Level Guide</span>
+                <span>Architecture Overview, Explorer, 7 Cloud Families &amp; Level Guide</span>
               </span>
               <span class="chapter-toggle-btn overview-summary-pill">Toggle Reference</span>
             </summary>
@@ -1594,17 +1598,6 @@ flowchart LR
             </div>
           </details>
         </section>
-
-        <div class="reading-controls-bar" aria-label="Editorial feed expansion controls">
-          <div class="mode-toggles-cluster">
-            <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all broadcasts and sessions">⊞ Expand All</button>
-            <button type="button" class="mode-btn active" id="btn-focus-mode" title="Focus mode: Only expand one post at a time">🎯 Focus Mode</button>
-            <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all broadcasts and sessions">⊟ Collapse All</button>
-          </div>
-          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim);">
-            Click any post headline to expand inline or follow cross-links directly
-          </div>
-        </div>
 
 {announcements_section_html}
 

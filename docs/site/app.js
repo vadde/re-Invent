@@ -10,17 +10,17 @@
 (function () {
   'use strict';
 
-  // Global UI State
+  // Global UI State (Blog-First Defaults: Quiet Audio OFF, Multi-Open Posts)
   const STATE = {
     theme: localStorage.getItem('reinvent_theme') || 'liquid',
     activeYear: localStorage.getItem('reinvent_active_year') || 'all',
     activeLevel: localStorage.getItem('reinvent_active_level') || 'all',
     activeFamily: null,
     density: localStorage.getItem('reinvent_density') || 'architect',
-    audioEnabled: localStorage.getItem('reinvent_audio_enabled') !== 'false', // Default ON for tactile haptic feedback
+    audioEnabled: localStorage.getItem('reinvent_audio_enabled') === 'true', // Opt-in for external blog visitors
     zoomLevel: parseFloat(localStorage.getItem('reinvent_content_zoom')) || 1.0,
     isFitMode: localStorage.getItem('reinvent_content_fit') === 'true',
-    isFocusMode: true, // Default to Focus Mode (one expanded post at a time)
+    isFocusMode: false, // Multi-open posts by default for side-by-side Broadcast <-> Session comparison
     isBatchExpanding: false, // Prevents synchronous batch render freeze
     manifest: null,
     searchActiveIndex: -1,
@@ -300,6 +300,7 @@
     btn.innerText = STATE.audioEnabled ? '🔊' : '🔇';
     btn.title = STATE.audioEnabled ? 'Audio Feedback: ON (Click to Mute)' : 'Audio Feedback: MUTED (Click to Enable)';
     btn.classList.toggle('audio-muted', !STATE.audioEnabled);
+    btn.setAttribute('aria-pressed', String(STATE.audioEnabled));
   }
 
   function applyTheme(themeName) {
@@ -459,6 +460,7 @@
     const collapseAllBtn = document.getElementById('btn-collapse-all');
     const focusModeBtn = document.getElementById('btn-focus-mode');
     const overviewDrawer = document.getElementById('sec-overview-drawer');
+    const overviewToggleBtn = document.getElementById('overview-toggle-btn');
     const allPosts = Array.from(document.querySelectorAll('.broadcast-card, .pattern-chapter'));
 
     function setActiveReadingBtn(btn) {
@@ -473,6 +475,9 @@
 
     if (overviewDrawer) {
       overviewDrawer.addEventListener('toggle', () => {
+        if (overviewToggleBtn) {
+          overviewToggleBtn.setAttribute('aria-expanded', String(overviewDrawer.open));
+        }
         if (overviewDrawer.open) {
           triggerDiagramRenders(overviewDrawer);
           if (HapticAudio && HapticAudio.expand) HapticAudio.expand();
@@ -480,6 +485,15 @@
           HapticAudio.collapse();
         }
       });
+
+      if (overviewToggleBtn) {
+        overviewToggleBtn.addEventListener('click', () => {
+          overviewDrawer.open = !overviewDrawer.open;
+          if (overviewDrawer.open) {
+            overviewDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      }
     }
 
     // Sync state when browser Find-in-Page matches hidden="until-found" content
@@ -828,13 +842,11 @@
   }
 
   function initFeedFilters() {
-    const heroFamilyBar = document.getElementById('hero-family-filter-bar');
+    const familySelect = document.getElementById('hero-family-select');
     const familyChips = Array.from(document.querySelectorAll('.family-chip'));
     const radarCards = Array.from(document.querySelectorAll('.family-radar-card'));
     const broadcasts = Array.from(document.querySelectorAll('.broadcast-card'));
     const chapters = Array.from(document.querySelectorAll('.pattern-chapter'));
-
-    attachToolbarKeyboard(heroFamilyBar);
 
     function applyFilters() {
       const activeYear = STATE.activeYear || 'all';
@@ -843,7 +855,6 @@
 
       let visibleLaunches = 0;
       let visibleSessions = 0;
-      let visibleModules = 0;
       let visibleDiagrams = document.getElementById('mermaid-diagram-master-flowchart') ? 1 : 0;
       const visibleYears = new Set();
       const famCounts = {};
@@ -878,7 +889,6 @@
         if (show) {
           visibleSessions += 1;
           if (y) visibleYears.add(y);
-          visibleModules += ch.querySelectorAll('.problem-card').length + (ch.querySelector('.theory-details') ? 1 : 0);
           visibleDiagrams += ch.querySelectorAll('pre.mermaid').length;
         }
       });
@@ -893,32 +903,30 @@
         el.innerText = `${c} ${c === 1 ? 'Session' : 'Sessions'}`;
       });
 
-      const telYears = document.getElementById('telemetry-years');
-      const telLaunches = document.getElementById('telemetry-launches');
-      const telSessions = document.getElementById('telemetry-sessions');
-      const telModules = document.getElementById('telemetry-modules');
-      const telDiagrams = document.getElementById('telemetry-diagrams');
       const hudLaunches = document.getElementById('hud-broadcasts-count');
       const hudSessions = document.getElementById('hud-sessions-count');
       const brTag = document.getElementById('broadcasts-count-tag');
       const ssTag = document.getElementById('sessions-count-tag');
+      const mastheadPill = document.getElementById('masthead-summary-pill');
 
-      if (telYears) telYears.innerText = String(visibleYears.size || (activeYear === 'all' ? 0 : 1));
-      if (telLaunches) telLaunches.innerText = String(visibleLaunches);
-      if (telSessions) telSessions.innerText = String(visibleSessions);
-      if (telModules) telModules.innerText = String(visibleModules + visibleLaunches);
-      if (telDiagrams) telDiagrams.innerText = String(visibleDiagrams);
       if (hudLaunches) hudLaunches.innerText = String(visibleLaunches);
       if (hudSessions) hudSessions.innerText = String(visibleSessions);
       if (brTag) brTag.innerText = `${visibleLaunches} ${visibleLaunches === 1 ? 'Brief' : 'Briefs'} · Click Title to Expand`;
       if (ssTag) ssTag.innerText = `${visibleSessions} ${visibleSessions === 1 ? 'Workbench' : 'Workbenches'} · Deep-Dive Proof`;
+      if (mastheadPill) {
+        const yrCount = visibleYears.size || (activeYear === 'all' ? 0 : 1);
+        mastheadPill.innerText = `${yrCount} ${yrCount === 1 ? 'Year' : 'Years'} · ${visibleLaunches} ${visibleLaunches === 1 ? 'Brief' : 'Briefs'} · ${visibleSessions} ${visibleSessions === 1 ? 'Session' : 'Sessions'} · ${visibleDiagrams} Diagrams`;
+      }
     }
 
     function setFamilyFilter(fam, playSound = true) {
       const normalized = (!fam || fam === 'all') ? null : fam;
-      const nextFam = normalized && STATE.activeFamily === normalized ? null : normalized;
+      const nextFam = (normalized && STATE.activeFamily === normalized) ? null : normalized;
       STATE.activeFamily = nextFam;
 
+      if (familySelect) {
+        familySelect.value = nextFam || 'all';
+      }
       familyChips.forEach(c => {
         const target = c.dataset.familyTarget || 'all';
         const pressed = nextFam ? target === nextFam : target === 'all';
@@ -934,6 +942,19 @@
 
     window.reinventApplyFilters = applyFilters;
     window.reinventSetFamilyFilter = setFamilyFilter;
+
+    if (familySelect) {
+      familySelect.addEventListener('change', () => {
+        const val = familySelect.value || 'all';
+        STATE.activeFamily = val === 'all' ? null : val;
+        radarCards.forEach(c => {
+          c.setAttribute('aria-pressed', c.dataset.familyCard === STATE.activeFamily ? 'true' : 'false');
+        });
+        applyFilters();
+        if (window.reinventExplorerSync) window.reinventExplorerSync(STATE.activeFamily || 'all');
+        if (HapticAudio && HapticAudio.tap) HapticAudio.tap();
+      });
+    }
 
     familyChips.forEach(chip => {
       chip.addEventListener('click', () => setFamilyFilter(chip.dataset.familyTarget, true));
@@ -1803,11 +1824,13 @@
 
     if (!stageWrapper) return;
 
-    const BASE_STAGE_WIDTH = 1040;
+    const BASE_STAGE_WIDTH = 1240;
+    const BLOG_ZOOM_STEPS = [75, 85, 90, 100, 115, 125];
+    const MIN_ZOOM = 0.75;
+    const MAX_ZOOM = 1.25;
 
     /**
-     * Dynamically calculates available content width, max fit zoom factor,
-     * and an adaptive step ladder tailored specifically to the screen width.
+     * Computes bi-directional editorial scale steps (75%..125%) without blowing up typography.
      */
     function calculateDynamicFit() {
       const windowWidth = window.innerWidth;
@@ -1817,6 +1840,8 @@
         return {
           windowWidth,
           availWidth: windowWidth,
+          minZoom: 1.0,
+          maxZoom: 1.0,
           fitZoom: 1.0,
           fitPct: 100,
           steps: [100],
@@ -1824,38 +1849,17 @@
         };
       }
 
-      // Full-stage reading gutters (120px aggregate horizontal breathing room)
-      const gutters = 120;
+      const gutters = 56;
       const availWidth = Math.max(BASE_STAGE_WIDTH, windowWidth - gutters);
-
-      // Raw dynamic zoom needed to fit available width
-      const rawFitZoom = Math.min(2.0, Math.max(1.0, availWidth / BASE_STAGE_WIDTH));
-      const fitPct = Math.round(rawFitZoom * 100);
-
-      // Dynamic adaptive step ladder (2 to 4 punchy steps with ~25% increments)
-      let steps;
-      if (fitPct <= 105) {
-        steps = [100];
-      } else if (fitPct <= 130) {
-        // e.g. 14" laptop or tablet landscape (2 steps)
-        steps = [100, fitPct];
-      } else if (fitPct <= 160) {
-        // e.g. 15"/16" laptop standard scaling (3 steps)
-        steps = [100, 125, fitPct];
-      } else if (fitPct <= 185) {
-        // e.g. 16" MacBook Pro Retina scaling (4 steps: 100% -> 125% -> 150% -> 175%)
-        steps = [100, 125, 150, fitPct];
-      } else {
-        // e.g. 2K/4K External Monitor (up to 200%)
-        steps = [100, 125, 150, 175, fitPct];
-      }
 
       return {
         windowWidth,
         availWidth,
-        fitZoom: rawFitZoom,
-        fitPct,
-        steps,
+        minZoom: MIN_ZOOM,
+        maxZoom: MAX_ZOOM,
+        fitZoom: 1.0,
+        fitPct: 100,
+        steps: BLOG_ZOOM_STEPS.slice(),
         isMobile: false
       };
     }
@@ -1930,7 +1934,7 @@
         zoomScale = 1.0;
         isFit = false;
       } else {
-        zoomScale = Math.min(fitData.fitZoom, Math.max(1.0, zoomScale));
+        zoomScale = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoomScale));
       }
 
       // Halts any active smooth scroll animation to ensure stationary landmark capture
@@ -1948,13 +1952,17 @@
 
       const currentPct = Math.round(zoomScale * 100);
 
-      // 2. Apply zoom to reading stage synchronously with zero transition delay
+      // 2. Apply scale synchronously & widen container proportionally when scaling down (<100%)
       stageWrapper.style.transition = 'none';
-      stageWrapper.style.zoom = String(zoomScale);
+      stageWrapper.style.zoom = fitData.isMobile ? '1' : String(zoomScale);
 
-      // In Fit mode or when zoomed > 100%, allow stage to expand to fill available space
-      if (isFit || zoomScale > 1.0) {
+      if (fitData.isMobile) {
+        stageWrapper.style.maxWidth = '';
+      } else if (isFit) {
         stageWrapper.style.maxWidth = '100%';
+      } else if (zoomScale < 1.0) {
+        const compensated = Math.round(BASE_STAGE_WIDTH / zoomScale);
+        stageWrapper.style.maxWidth = `min(100%, ${compensated}px)`;
       } else {
         stageWrapper.style.maxWidth = `${BASE_STAGE_WIDTH}px`;
       }
@@ -1999,15 +2007,15 @@
 
       if (zoomFitBtn) {
         zoomFitBtn.classList.toggle('active', isFit);
-        zoomFitBtn.title = isFit ? `Dynamic Fit Active (${currentPct}%) — Click to Reset` : `Fit to Screen Width (${fitData.fitPct}%) (Alt+F)`;
+        zoomFitBtn.title = isFit ? 'Wide Canvas Active — Click for Standard Width' : 'Expand Wide Canvas Without Enlarging Text (Alt+F)';
       }
 
       if (zoomOutBtn) {
-        zoomOutBtn.disabled = currentPct <= 100;
+        zoomOutBtn.disabled = fitData.isMobile || currentPct <= Math.round(MIN_ZOOM * 100);
       }
 
       if (zoomInBtn) {
-        zoomInBtn.disabled = currentPct >= fitData.fitPct;
+        zoomInBtn.disabled = fitData.isMobile || currentPct >= Math.round(MAX_ZOOM * 100);
       }
 
       // Persist preferences
@@ -2015,7 +2023,7 @@
       localStorage.setItem('reinvent_content_fit', String(isFit));
 
       if (emitSound && HapticAudio) {
-        if (isFit || zoomScale > 1.0) {
+        if (isFit || zoomScale >= 1.0) {
           HapticAudio.expand();
         } else {
           HapticAudio.collapse();
@@ -2028,9 +2036,8 @@
       zoomInBtn.addEventListener('click', () => {
         const fitData = calculateDynamicFit();
         const currentPct = Math.round(STATE.zoomLevel * 100);
-        const nextStep = fitData.steps.find(s => s > currentPct + 2) || fitData.fitPct;
-        const willBeFit = (nextStep >= fitData.fitPct);
-        applyZoom(nextStep / 100, willBeFit, true);
+        const nextStep = fitData.steps.find(s => s > currentPct + 1) || Math.round(MAX_ZOOM * 100);
+        applyZoom(nextStep / 100, STATE.isFitMode, true);
       });
     }
 
@@ -2038,19 +2045,18 @@
       zoomOutBtn.addEventListener('click', () => {
         const fitData = calculateDynamicFit();
         const currentPct = Math.round(STATE.zoomLevel * 100);
-        const prevSteps = fitData.steps.filter(s => s < currentPct - 2);
-        const prevStep = prevSteps.length > 0 ? prevSteps[prevSteps.length - 1] : 100;
-        applyZoom(prevStep / 100, false, true);
+        const prevSteps = fitData.steps.filter(s => s < currentPct - 1);
+        const prevStep = prevSteps.length > 0 ? prevSteps[prevSteps.length - 1] : Math.round(MIN_ZOOM * 100);
+        applyZoom(prevStep / 100, STATE.isFitMode, true);
       });
     }
 
     if (zoomFitBtn) {
       zoomFitBtn.addEventListener('click', () => {
         if (STATE.isFitMode) {
-          applyZoom(1.0, false, true);
+          applyZoom(STATE.zoomLevel, false, true);
         } else {
-          const fitData = calculateDynamicFit();
-          applyZoom(fitData.fitZoom, true, true);
+          applyZoom(STATE.zoomLevel, true, true);
         }
       });
     }
@@ -2106,15 +2112,9 @@
       isFitMode: () => STATE.isFitMode
     };
 
-    // Restore saved state on boot
-    if (STATE.isFitMode) {
-      const fitData = calculateDynamicFit();
-      applyZoom(fitData.fitZoom, true, false);
-    } else if (STATE.zoomLevel > 1.0) {
-      applyZoom(STATE.zoomLevel, false, false);
-    } else {
-      applyZoom(1.0, false, false);
-    }
+    // Restore saved state cleanly within [75%..125%] editorial bounds
+    const clampedBoot = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, STATE.zoomLevel || 1.0));
+    applyZoom(clampedBoot, STATE.isFitMode, false);
   }
 
   // ---------------------------------------------------------------------------

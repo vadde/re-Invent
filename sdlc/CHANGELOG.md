@@ -5,6 +5,12 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 
 ---
 
+## [0.6.0] — 2026-12-02 (`TASK-005` — Holistic Blog Typography Scale, Tight Gaps & Down-Sizable Zoom UX)
+### Changed
+- Re-calibrated visual scale across the entire portal (`SPEC-006`, `PRD-004`): widened reading stage to `1240px`, unlocked OS text-scale cascade (`<meta name="text-scale" content="scale">`), trimmed `.header-glass` to `52px`, consolidated Hero Masthead & Filters (`hero-family-select` dropdown + inline `Expand/Collapse/Focus` + `#overview-toggle-btn`), and compressed card/markdown spacing so **Launch Broadcasts** and **Curated Sessions** both sit clearly above the fold on desktop.
+- Rebuilt `initDynamicZoomEngine()` (`app.js`) + `Gate 16` (`audit_dynamic_zoom_engine.py`) around a **`75% · 85% · 90% · 100% · 115% · 125%`** bi-directional scale ladder with proportional width compensation (`zoom < 1.0` widens container cleanly) and non-inflating `Wide` canvas toggle.
+- Adopted blog-first interaction defaults: multi-open posts (`isFocusMode: false`), opt-in quiet Audio (`OFF` by default), trimmed `2–3` pill post headers, and pre-filled `💬 Suggest Edit / Discuss` GitHub issue links inside Broadcast and Session cards.
+
 ## [0.5.0] — 2026-12-01 (`TASK-004` — No-Sidebar Two-Section Social & Editorial Canvas)
 ### Changed
 - Retired `#main-sidebar`, draggable resizer, dock toggles, mobile overlay drawer, and legacy `330px` zoom offset (`SPEC-005`, `PRD-003`), expanding main stage width cleanly across desktop and mobile (`<= 390px` zero horizontal overflow).

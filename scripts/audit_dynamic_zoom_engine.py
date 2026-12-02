@@ -65,11 +65,11 @@ def test_css_invariants(css_path: Path) -> bool:
             print(f"   {RED}❌ Missing required CSS class '{req_class}' in {css_path.name}{NC}")
             return False
 
-    if "clamp(54px, 4vw, 72px)" not in content:
-        print(f"   {RED}❌ Missing anti-occlusion clearance gutter 'clamp(54px, 4vw, 72px)' in {css_path.name}{NC}")
+    if "--stage-max-width" not in content or "1240px" not in content:
+        print(f"   {RED}❌ Missing editorial wide stage token '--stage-max-width: 1240px' in {css_path.name}{NC}")
         return False
 
-    print(f"   {GREEN}✅ Liquid-glass zoom tokens & anti-occlusion gutters verified in {css_path.name}{NC}")
+    print(f"   {GREEN}✅ Liquid-glass scale tokens & wide editorial gutters verified in {css_path.name}{NC}")
     return True
 
 
@@ -97,49 +97,36 @@ def test_js_invariants(js_path: Path) -> bool:
 
 
 def simulate_viewport_step_engine() -> bool:
-    """Verify multi-viewport mathematical step synthesis invariants."""
-    base_stage_width = 1040
+    """Verify bi-directional blog scale ladder (75%-125%) & proportional width invariants."""
+    base_stage_width = 1240
+    blog_steps = [75, 85, 90, 100, 115, 125]
 
-    def compute_steps(w: int):
+    def compute_steps(w: int, target_pct: int = 100):
         if w <= 768:
-            return 100, [100], True
+            return 100, [100], True, w
 
-        gutters = 120
-        avail_width = max(base_stage_width, w - gutters)
-        raw_zoom = min(2.0, max(1.0, avail_width / base_stage_width))
-        fit_pct = round(raw_zoom * 100)
-
-        if fit_pct <= 105:
-            steps = [100]
-        elif fit_pct <= 130:
-            steps = [100, fit_pct]
-        elif fit_pct <= 160:
-            steps = [100, 125, fit_pct]
-        elif fit_pct <= 185:
-            steps = [100, 125, 150, fit_pct]
-        else:
-            steps = [100, 125, 150, 175, fit_pct]
-
-        return fit_pct, steps, False
+        scale = min(1.25, max(0.75, target_pct / 100.0))
+        compensated_w = min(w, round(base_stage_width / scale)) if scale < 1.0 else base_stage_width
+        return 100, blog_steps, False, compensated_w
 
     test_matrix = [
-        ("4K / Ultrawide (2560px)", 2560, 200, 5),
-        ("1080p Desktop (1920px)", 1920, 173, 4),
-        ('MacBook Pro 16" (1728px)', 1728, 155, 3),
-        ('MacBook 14" (1440px)', 1440, 127, 2),
-        ("Mobile Phone (390px)", 390, 100, 1),
+        ("4K / Ultrawide @ 75% (2560px)", 2560, 75, 1653, 6),
+        ("1080p Desktop @ 85% (1920px)", 1920, 85, 1459, 6),
+        ('MacBook Pro 16" @ 90% (1728px)', 1728, 90, 1378, 6),
+        ('MacBook 14" @ 100% (1440px)', 1440, 100, 1240, 6),
+        ("Mobile Phone (390px)", 390, 100, 390, 1),
     ]
 
-    print("   → Auditing Single-Stage Dynamic Step Synthesis Across Viewports:")
-    for name, width, expected_fit, expected_steps_count in test_matrix:
-        fit_pct, steps, is_mobile = compute_steps(width)
+    print("   → Auditing Bi-Directional Editorial Zoom Ladder (75%–125%) Across Viewports:")
+    for name, width, pct, expected_w, expected_steps_count in test_matrix:
+        _, steps, is_mobile, stage_w = compute_steps(width, pct)
         if is_mobile:
-            assert fit_pct == 100 and steps == [100], f"Failed mobile lock on {name}"
-            print(f"      • {name:<26}: {GREEN}Locked at 100% (Mobile Safeguard Verified){NC}")
+            assert steps == [100], f"Failed mobile lock on {name}"
+            print(f"      • {name:<32}: {GREEN}Locked at 100% (Mobile Safeguard Verified){NC}")
         else:
-            assert fit_pct == expected_fit, f"Unexpected fit for {name}: {fit_pct} != {expected_fit}"
-            assert len(steps) == expected_steps_count, f"Unexpected step count for {name}: {steps}"
-            print(f"      • {name:<26}: {GREEN}Fit={fit_pct}% | Steps={steps} (Clicks to Fit: {len(steps)-1}){NC}")
+            assert len(steps) == expected_steps_count and steps[0] == 75 and steps[-1] == 125, f"Unexpected steps: {steps}"
+            assert stage_w == expected_w, f"Unexpected stage width for {name}: {stage_w} != {expected_w}"
+            print(f"      • {name:<32}: {GREEN}Steps={steps} | StageWidth={stage_w}px{NC}")
 
     return True
 

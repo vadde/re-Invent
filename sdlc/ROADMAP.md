@@ -21,8 +21,11 @@
 ## Phase 2 — Vision 2500 External Homepage & First 2026 Spotlight (`DONE — TASK-003 / PR #8`)
 - Externalized `docs/site/` completely (`00 - Compendium/` removed from public HTML/JSON, zero internal screenshot-pipeline copy on homepage), launching Temporal Year Switcher (`All | 2026`), **Featured Launch Broadcast Studio** (`LinkedIn / X / Deep Link`), **`1-Click Agent Context Packs (.md)`**, Progressive Reading Density (`Executive Skim <-> Architect Workbench`), live Architecture Explorer, **18-Gate CI (`SPEC-004`)**, and inaugural curated `2026` Agentic Teams Launch + `L300` Workbench.
 
-## Phase 2.5 — Single-Stage No-Sidebar Social & Editorial Canvas (`VERIFIED — TASK-004`)
+## Phase 2.5 — Single-Stage No-Sidebar Social & Editorial Canvas (`DONE — TASK-004 / PR #9`)
 - Retired left navigation rail and mobile overlay drawer (`SPEC-005`, `PRD-003`) in favor of full-width **1. Launch Broadcasts** and **2. Curated Sessions** collapsible post feeds beneath unified top filters, Sticky HUD quick-jump pills (`Broadcasts` / `Sessions`), and a single closed Architecture Overview drawer.
+
+## Phase 2.6 — Holistic Blog Typography Scale, Compact Gaps & Down-Sizable Zoom UX (`VERIFIED — TASK-005`)
+- Rebuilt screen proportions cleanly (`SPEC-006`, `PRD-004`) from DSA showcase sizing into a wide `1240px` editorial blog canvas (`52px` slim HUD, slim Masthead + 1-strip Filters w/ `#hero-family-select`, sleek `2–3` badge post cards visible immediately above the fold, **`75%–125%` bi-directional scale** w/ proportional stage expansion, multi-open comparison, opt-in muted Audio, and `Suggest Edit` GitHub collaboration links).
 
 ## Phase 3 — Remaining 2026 Sessions & Broadcast Curation (`NEXT`)
 - Progressively curate the remaining local `2026/Day-1__*` and `2026/Day-2__*` captures through Forensic Data-Point Inventories, LinkedIn/X announcements, Agent Context Capsules, and zero-trust redaction.
