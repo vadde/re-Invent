@@ -14,6 +14,7 @@
   const STATE = {
     theme: localStorage.getItem('reinvent_theme') || 'liquid',
     activeYear: localStorage.getItem('reinvent_active_year') || 'all',
+    activeLevel: localStorage.getItem('reinvent_active_level') || 'all',
     activeFamily: null,
     density: localStorage.getItem('reinvent_density') || 'architect',
     sidebarWidth: parseInt(localStorage.getItem('reinvent_sidebar_width'), 10) || 330,
@@ -501,11 +502,16 @@
   function navigateToTarget(targetEl) {
     if (!targetEl) return;
 
-    // 0. Ensure any active Year or Family filter does not conceal the deep-linked target
+    // 0. Ensure any active Year, Level or Family filter does not conceal the deep-linked target
     const yearScope = targetEl.closest('[data-year]');
     const targetYear = yearScope ? yearScope.dataset.year : null;
     if (targetYear && STATE.activeYear !== 'all' && STATE.activeYear !== targetYear && window.reinventSetYearFilter) {
       window.reinventSetYearFilter('all', false);
+    }
+    const levelScope = targetEl.closest('[data-level]');
+    const targetLevel = levelScope ? levelScope.dataset.level : null;
+    if (targetLevel && STATE.activeLevel !== 'all' && STATE.activeLevel !== targetLevel && window.reinventSetLevelFilter) {
+      window.reinventSetLevelFilter('all', false);
     }
     const familyScope = targetEl.closest('[data-family]');
     const targetFam = familyScope ? familyScope.dataset.family : null;
@@ -978,11 +984,14 @@
 
   function initYearAndDensityControls() {
     const yearBar = document.getElementById('year-filter-bar');
+    const levelBar = document.getElementById('level-filter-bar');
     const densityBar = document.getElementById('density-mode-bar');
     const yearBtns = Array.from(document.querySelectorAll('.year-pill-btn'));
+    const levelBtns = Array.from(document.querySelectorAll('.level-pill-btn'));
     const densityBtns = Array.from(document.querySelectorAll('.density-pill-btn'));
 
     attachToolbarKeyboard(yearBar);
+    attachToolbarKeyboard(levelBar);
     attachToolbarKeyboard(densityBar);
 
     function applyDensity(mode, playSound = false) {
@@ -1008,10 +1017,26 @@
       if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
     }
 
+    function applyLevelSelection(levelVal, playSound = false) {
+      const exists = levelVal === 'all' || levelBtns.some(b => b.dataset.levelTarget === levelVal);
+      const cleanLevel = exists ? levelVal : 'all';
+      STATE.activeLevel = cleanLevel;
+      localStorage.setItem('reinvent_active_level', cleanLevel);
+      levelBtns.forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.levelTarget === cleanLevel ? 'true' : 'false');
+      });
+      if (window.reinventApplyFilters) window.reinventApplyFilters();
+      if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+    }
+
     window.reinventSetYearFilter = applyYearSelection;
+    window.reinventSetLevelFilter = applyLevelSelection;
 
     yearBtns.forEach(btn => {
       btn.addEventListener('click', () => applyYearSelection(btn.dataset.yearTarget, true));
+    });
+    levelBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyLevelSelection(btn.dataset.levelTarget, true));
     });
     densityBtns.forEach(btn => {
       btn.addEventListener('click', () => applyDensity(btn.dataset.densityTarget, true));
@@ -1019,6 +1044,7 @@
 
     applyDensity(STATE.density, false);
     applyYearSelection(STATE.activeYear, false);
+    applyLevelSelection(STATE.activeLevel, false);
   }
 
   function initSidebarFilters() {
@@ -1033,6 +1059,7 @@
     function applyFilters() {
       const query = filterInput ? filterInput.value.trim().toLowerCase() : '';
       const activeYear = STATE.activeYear || 'all';
+      const activeLevel = STATE.activeLevel || 'all';
       const activeFam = STATE.activeFamily;
 
       let visibleLaunches = 0;
@@ -1044,10 +1071,12 @@
 
       broadcasts.forEach(card => {
         const y = card.dataset.year || '';
+        const lvl = card.dataset.level || '';
         const fam = card.dataset.family || '';
         const matchYear = activeYear === 'all' || y === activeYear;
+        const matchLevel = activeLevel === 'all' || lvl === activeLevel;
         const matchFam = !activeFam || fam === activeFam;
-        const show = matchYear && matchFam;
+        const show = matchYear && matchLevel && matchFam;
         card.style.display = show ? '' : 'none';
         if (show) {
           visibleLaunches += 1;
@@ -1057,13 +1086,15 @@
 
       chapters.forEach(ch => {
         const y = ch.dataset.year || '';
+        const lvl = ch.dataset.level || '';
         const fam = ch.dataset.family || '';
         const matchYear = activeYear === 'all' || y === activeYear;
-        if (matchYear && fam) {
+        const matchLevel = activeLevel === 'all' || lvl === activeLevel;
+        if (matchYear && matchLevel && fam) {
           famCounts[fam] = (famCounts[fam] || 0) + 1;
         }
         const matchFam = !activeFam || fam === activeFam;
-        const show = matchYear && matchFam;
+        const show = matchYear && matchLevel && matchFam;
         ch.style.display = show ? '' : 'none';
         if (show) {
           visibleSessions += 1;
@@ -1078,12 +1109,14 @@
         const titleText = titleEl ? titleEl.innerText.toLowerCase() : '';
         const family = group.dataset.family || '';
         const year = group.dataset.year || '';
+        const lvl = group.dataset.level || '';
 
         const matchesQuery = !query || titleText.includes(query);
         const matchesFamily = !activeFam || family === activeFam;
         const matchesYear = activeYear === 'all' || !year || year === activeYear;
+        const matchesLevel = activeLevel === 'all' || !lvl || lvl === activeLevel;
 
-        group.style.display = (matchesQuery && matchesFamily && matchesYear) ? '' : 'none';
+        group.style.display = (matchesQuery && matchesFamily && matchesYear && matchesLevel) ? '' : 'none';
       });
 
       document.querySelectorAll('[data-family-count]').forEach(el => {
@@ -1331,7 +1364,8 @@
         matchedTopics.forEach(t => {
           STATE.searchResults.push({ type: 'topic', target: `#${t.id}` });
           const parentName = t.session || t.pattern || '';
-          const metaBadge = t.level || t.difficulty || 'L300';
+          const rawBadge = t.level || t.difficulty || 'L300';
+          const metaBadge = rawBadge === 'L000' ? 'Keynote (No Level)' : rawBadge;
           html += `
             <a href="#${t.id}" class="search-result-item" data-index="${STATE.searchResults.length - 1}">
               <span class="item-title">⚡ ${escapeHtml(t.title)}</span>
@@ -1435,8 +1469,9 @@
 
       if (matches.length > 0) {
         const top = matches[0];
+        const lvlTxt = top.levelLabel || (top.level === 'L000' ? 'Keynote (No Level)' : top.level);
         patternName.innerText = `${top.title} (${matches.length} curated ${matches.length === 1 ? 'match' : 'matches'})`;
-        familyPill.innerText = `${top.familyIcon || '☁️'} ${top.family} · ${top.level}`;
+        familyPill.innerText = `${top.familyIcon || '☁️'} ${top.year} · ${top.family} · ${lvlTxt}`;
         mantraText.innerText = top.summary || '';
         if (metricsRow) {
           metricsRow.innerHTML = (top.metrics || [])

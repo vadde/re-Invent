@@ -27,7 +27,7 @@
     {
       "slug": "2026/Day-1__L300 - A leader's guide to advanced teams models in an agentic world",
       "id": "session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world",
-      "name": "2026 \u00b7 Day-1__L300 - A leader's guide to advanced teams models in an agentic world",
+      "name": "A Leader's Guide to Advanced Teams Models in an Agentic World",
       "year": "2026",
       "day": "Day-1",
       "level": "L300",
@@ -51,14 +51,14 @@
     {
       "id": "topic-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world-on-the-loop-ownership-gate",
       "title": "On-the-Loop Agent Ownership, Pager Pool & Shadow Promotion Contract",
-      "session": "2026 \u00b7 Day-1__L300 - A leader's guide to advanced teams models in an agentic world",
+      "session": "2026 \u00b7 A Leader's Guide to Advanced Teams Models in an Agentic World",
       "year": "2026",
       "level": "L300",
       "services": "Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator"
     },
     {
       "id": "session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world",
-      "title": "Day-1__L300 - A leader's guide to advanced teams models in an agentic world",
+      "title": "A Leader's Guide to Advanced Teams Models in an Agentic World",
       "session": "2026 \u00b7 Day-1 \u00b7 Leadership & Value",
       "year": "2026",
       "level": "L300",

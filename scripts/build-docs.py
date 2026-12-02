@@ -96,6 +96,25 @@ def extract_level(name: str) -> str:
     return m.group(1).upper() if m else "L300"
 
 
+def format_level_label(level: str, compact: bool = False) -> str:
+    """Format L100-L500 cleanly and render L000 as Keynote (No Level)."""
+    norm = (level or "").strip().upper()
+    if norm == "L000":
+        return "Keynote" if compact else "Keynote (No Level)"
+    return norm or "L300"
+
+
+def extract_clean_session_title(dir_name: str, meta: dict, body: str = "") -> str:
+    """Prefer explicit curated title, else strip raw 'Day-N__LXXX - ' directory prefixes."""
+    if meta.get("title"):
+        return str(meta["title"]).strip()
+    heading_m = re.search(r"^#\s+(?:Day-\d+\s+L\d{3}\s*[—–-]\s*)?(.+)", body, re.MULTILINE)
+    if heading_m:
+        return heading_m.group(1).strip()
+    stripped = re.sub(r"^(?:Day-\d+__)?(?:L\d{3}\s*-\s*)?", "", dir_name.strip()).strip()
+    return stripped or dir_name.strip()
+
+
 def clean_code_content(code: str) -> str:
     """Strip leading/trailing blank lines while preserving column indentation."""
     lines = code.splitlines()
@@ -737,9 +756,10 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
             overview_raw_full = overview_file.read_text(encoding="utf-8") if overview_file else ""
             s_meta, overview_body = parse_frontmatter(overview_raw_full) if overview_file else ({}, "")
 
+            clean_title = extract_clean_session_title(session_name, s_meta, overview_body)
             session_id = str(s_meta.get("id") or f"session-{year}-{slugify(session_name)}")
             anchor_registry[session_id] = session_id
-            level = str(s_meta.get("level") or extract_level(session_name))
+            level = str(s_meta.get("level") or extract_level(session_name)).upper()
             day_match = re.match(r"^(Day-\d+)", session_name, re.IGNORECASE)
             day = str(s_meta.get("day") or (day_match.group(1) if day_match else "Session"))
             family = str(s_meta.get("family") or get_family_for_session(session_name, overview_body[:600]))
@@ -765,10 +785,11 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 title = str(m_meta.get("title") or (title_m.group(1).strip() if title_m else md_file.stem.replace("_", " ").title()))
                 mod_id = f"topic-{year}-{slugify(sdir.name)}-{slugify(md_file.stem)}"
                 anchor_registry[md_file.stem] = mod_id
+                mod_level = str(m_meta.get("level") or level).upper()
                 modules_list.append({
                     "id": mod_id,
                     "title": title,
-                    "badge": str(m_meta.get("level") or level),
+                    "badge": format_level_label(mod_level, compact=True),
                     "html": render_markdown(m_body, anchor_registry),
                     "code": "",
                     "services": str(m_meta.get("services") or services),
@@ -776,9 +797,9 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 topics_index.append({
                     "id": mod_id,
                     "title": title,
-                    "session": f"{year} · {session_name}",
+                    "session": f"{year} · {clean_title}",
                     "year": year,
-                    "level": level,
+                    "level": mod_level,
                     "services": str(m_meta.get("services") or services),
                 })
 
@@ -788,11 +809,12 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 title = meta["title"] or py_file.stem.replace("_", " ").title()
                 mod_id = f"topic-{year}-{slugify(sdir.name)}-{slugify(py_file.stem)}"
                 anchor_registry[py_file.stem] = mod_id
+                py_level = (meta["level"] or level).upper()
                 summary_html = f'<p class="md-p">{html.escape(meta["summary"])}</p>' if meta["summary"] else ""
                 modules_list.append({
                     "id": mod_id,
                     "title": title,
-                    "badge": meta["level"] or level,
+                    "badge": format_level_label(py_level, compact=True),
                     "html": summary_html,
                     "code": meta["code"],
                     "services": meta["services"] or services,
@@ -800,16 +822,16 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 topics_index.append({
                     "id": mod_id,
                     "title": title,
-                    "session": f"{year} · {session_name}",
+                    "session": f"{year} · {clean_title}",
                     "year": year,
-                    "level": meta["level"] or level,
+                    "level": py_level,
                     "services": meta["services"] or services,
                 })
 
             if overview_file:
                 topics_index.append({
                     "id": session_id,
-                    "title": session_name,
+                    "title": clean_title,
                     "session": f"{year} · {day} · {family}",
                     "year": year,
                     "level": level,
@@ -821,8 +843,10 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 "slug": f"{year}/{session_name}",
                 "year": str(s_meta.get("year") or year),
                 "day": day,
-                "name": f"{year} · {session_name}",
+                "name": clean_title,
                 "level": level,
+                "level_label": format_level_label(level),
+                "level_compact": format_level_label(level, compact=True),
                 "family": family,
                 "control_mode": control_mode,
                 "services": services,
@@ -870,19 +894,20 @@ def _render_sidebar_tree(announcements: list[dict], sessions: list[dict]) -> str
     ]
     for ann in announcements:
         fam_icon = FAMILIES.get(ann["family"], {}).get("icon", "📣")
+        lvl_compact = format_level_label(ann["level"], compact=True)
         session_links = [
-            f'<a href="#{html.escape(sid)}" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">🔬 Explore {html.escape(ann["level"])} Deep Dive</a>'
+            f'<a href="#{html.escape(sid)}" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">🔬 Explore {html.escape(lvl_compact)} Deep Dive</a>'
             for sid in ann["linked_sessions"]
         ]
         parts.append(f'''
-        <div class="nav-tree-group" data-year="{html.escape(ann["year"])}" data-family="{html.escape(ann["family"])}" id="nav-group-{html.escape(ann["id"])}">
+        <div class="nav-tree-group" data-year="{html.escape(ann["year"])}" data-level="{html.escape(ann["level"])}" data-family="{html.escape(ann["family"])}" id="nav-group-{html.escape(ann["id"])}">
           <div class="nav-tree-header" data-target="#{html.escape(ann["id"])}">
             <div class="tree-title-group">
               <span class="tree-chevron">▶</span>
               <span class="tree-icon">{fam_icon}</span>
-              <span class="tree-title-text">{html.escape(ann["year"])} · {html.escape(ann["title"])}</span>
+              <span class="tree-title-text">{html.escape(ann["title"])}</span>
             </div>
-            <span class="nav-pill">{html.escape(ann["day"])}</span>
+            <span class="nav-pill">{html.escape(ann["year"])} · {html.escape(lvl_compact)}</span>
           </div>
           <div class="nav-tree-children">
             <a href="#{html.escape(ann["id"])}" class="nav-tree-link">📣 View Launch Broadcast</a>
@@ -905,14 +930,14 @@ def _render_sidebar_tree(announcements: list[dict], sessions: list[dict]) -> str
             for m in s["modules"]:
                 mod_links.append(f'<a href="#{html.escape(m["id"])}" class="nav-tree-link">{html.escape(m["title"])}</a>')
             parts.append(f'''
-            <div class="nav-tree-group" data-year="{html.escape(s["year"])}" data-family="{html.escape(s["family"])}" id="nav-group-{html.escape(s["id"])}">
+            <div class="nav-tree-group" data-year="{html.escape(s["year"])}" data-level="{html.escape(s["level"])}" data-family="{html.escape(s["family"])}" id="nav-group-{html.escape(s["id"])}">
               <div class="nav-tree-header" data-target="#{html.escape(s["id"])}">
                 <div class="tree-title-group">
                   <span class="tree-chevron">▶</span>
                   <span class="tree-icon">{fam_icon}</span>
                   <span class="tree-title-text">{html.escape(s["name"])}</span>
                 </div>
-                <span class="nav-pill">{html.escape(s["level"])}</span>
+                <span class="nav-pill">{html.escape(s["year"])} · {html.escape(s["level_compact"])}</span>
               </div>
               <div class="nav-tree-children">
                 {''.join(mod_links)}
@@ -971,7 +996,7 @@ def _render_announcements_section(
             target_s = session_by_id.get(sid)
             if target_s:
                 cta_links.append(
-                    f'<a href="#{html.escape(sid)}" class="broadcast-cta">Explore {html.escape(target_s["level"])} Architecture Deep Dive →</a>'
+                    f'<a href="#{html.escape(sid)}" class="broadcast-cta">Explore {html.escape(target_s["level_compact"])} Architecture Deep Dive →</a>'
                 )
 
         action_buttons = [
@@ -986,11 +1011,14 @@ def _render_announcements_section(
             _render_copy_action("Copy Deep Link", link_key, "broadcast-btn", f"Copy canonical deep link for {ann['title']}")
         )
 
+        ann_lvl_lbl = format_level_label(ann["level"])
         cards_html.append(f'''
         <article class="broadcast-card" id="{html.escape(ann_id)}" data-year="{html.escape(ann["year"])}" data-family="{html.escape(ann["family"])}" data-level="{html.escape(ann["level"])}" data-control-mode="{html.escape(ann["control_mode"])}">
           <div class="broadcast-meta-row">
             <span class="hero-tag">{html.escape(ann["impact"])}</span>
-            <span class="nav-pill">{html.escape(ann["year"])} · {html.escape(ann["day"])} · {html.escape(ann["level"])}</span>
+            <span class="year-chip-tag">{html.escape(ann["year"])}</span>
+            <span class="nav-pill">{html.escape(ann["day"])}</span>
+            <span class="nav-pill">{html.escape(ann_lvl_lbl)}</span>
             <span class="nav-pill">{fam_icon} {html.escape(ann["family"])}</span>
             <span class="control-mode-pill">⚙️ {html.escape(ann["control_mode"])}</span>
             <span class="read-time-pill">⏱️ {html.escape(ann["read_time"])}</span>
@@ -1114,8 +1142,10 @@ def _render_sessions_section(
               <h2 class="chapter-title">{html.escape(s["name"])}</h2>
             </div>
             <div class="chapter-header-right">
+              <span class="year-chip-tag">{html.escape(s["year"])}</span>
+              <span class="nav-pill">{html.escape(s["day"])}</span>
               <span class="hero-tag">{html.escape(s["family"])}</span>
-              <span class="nav-pill">{html.escape(s["level"])}</span>
+              <span class="nav-pill">{html.escape(s["level_label"])}</span>
               <button type="button" class="chapter-toggle-btn">Expand</button>
             </div>
           </div>
@@ -1150,9 +1180,10 @@ def _build_explorer_records(announcements: list[dict], sessions: list[dict]) -> 
             "family": s["family"],
             "familyIcon": FAMILIES.get(s["family"], {}).get("icon", "☁️"),
             "level": s["level"],
+            "levelLabel": s["level_label"],
             "controlMode": s["control_mode"],
             "services": s["services"],
-            "summary": s["tldr"] or f"{s['level']} session workbench for {s['family']}.",
+            "summary": s["tldr"] or f"{s['level_label']} session workbench for {s['family']}.",
             "metrics": [f"{v} {l}" for v, l in s["metrics"][:4]],
         })
     for a in announcements:
@@ -1164,6 +1195,7 @@ def _build_explorer_records(announcements: list[dict], sessions: list[dict]) -> 
             "family": a["family"],
             "familyIcon": FAMILIES.get(a["family"], {}).get("icon", "📣"),
             "level": a["level"],
+            "levelLabel": format_level_label(a["level"]),
             "controlMode": a["control_mode"],
             "services": a["services"],
             "summary": a["hook"],
@@ -1402,7 +1434,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
         <section class="command-deck-hero" id="sec-hero">
           <div class="hero-eyebrow-cluster">
             <span class="hero-tag">AWS RE:INVENT INTELLIGENCE DECK</span>
-            <span class="nav-pill">Executive Briefs · L000–L400 Deep Dives · Agent Context Packs</span>
+            <span class="nav-pill">Keynotes · L100–L500 Deep Dives · Agent Context Packs</span>
           </div>
           <h1 class="hero-headline">The AWS re:Invent Architecture Deck</h1>
           <p class="hero-subdeck">
@@ -1414,6 +1446,18 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
               <span class="toolbar-cluster-label">Conference Year</span>
               <div class="year-toolbar" id="year-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Conference Year Filter">
                 {''.join(year_buttons)}
+              </div>
+            </div>
+            <div class="toolbar-cluster-block">
+              <span class="toolbar-cluster-label">Session Level</span>
+              <div class="level-toolbar" id="level-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Session Level Filter">
+                <button type="button" class="level-pill-btn" data-level-target="all" aria-pressed="true">All Levels</button>
+                <button type="button" class="level-pill-btn" data-level-target="L000" aria-pressed="false" title="Keynotes & Vision (No Level)">Keynote</button>
+                <button type="button" class="level-pill-btn" data-level-target="L100" aria-pressed="false">L100</button>
+                <button type="button" class="level-pill-btn" data-level-target="L200" aria-pressed="false">L200</button>
+                <button type="button" class="level-pill-btn" data-level-target="L300" aria-pressed="false">L300</button>
+                <button type="button" class="level-pill-btn" data-level-target="L400" aria-pressed="false">L400</button>
+                <button type="button" class="level-pill-btn" data-level-target="L500" aria-pressed="false">L500</button>
               </div>
             </div>
             <div class="toolbar-cluster-block">
@@ -1433,7 +1477,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
             </div>
             <div class="pillar-card">
               <span class="pillar-badge">Tier 2 · Technical Proof</span>
-              <h3 class="pillar-title">L000–L400 Workbenches</h3>
+              <h3 class="pillar-title">Keynotes &amp; L100–L500</h3>
               <p class="pillar-desc">Control-plane Mermaid architectures, empirical scaling floors, systemic tension tables, and typed Python baseline contracts.</p>
             </div>
             <div class="pillar-card">
@@ -1487,13 +1531,15 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
             </div>
 
             <div class="sift-input-group">
-              <label class="sift-input-label" for="sift-constraint-n">3. Session Depth Level</label>
+              <label class="sift-input-label" for="sift-constraint-n">3. Session Level</label>
               <select class="sift-select" id="sift-constraint-n">
-                <option value="all">All Depth Levels (L000–L400)</option>
+                <option value="all">All Levels (Keynotes + L100–L500)</option>
+                <option value="L000">Keynotes / General (No AWS Level · L000)</option>
+                <option value="L100">L100 (Foundational Concepts)</option>
+                <option value="L200">L200 (Applied Solution Pattern)</option>
                 <option value="L300">L300 (Advanced Production Architecture)</option>
                 <option value="L400">L400 (Deep Internals &amp; Tail Bounds)</option>
-                <option value="L200">L200 (Applied Solution Pattern)</option>
-                <option value="L000">L000 / L100 (Keynotes &amp; Vision)</option>
+                <option value="L500">L500 (Master Class &amp; Distinguished Systems)</option>
               </select>
             </div>
           </div>
@@ -1556,7 +1602,7 @@ flowchart LR
           <div class="section-hud-header">
             <div class="section-hud-title">
               <span>⚡</span>
-              <span>Practitioner Session Depth Guide (L000–L400)</span>
+              <span>Practitioner Session Depth Guide (Keynotes &amp; L100–L500)</span>
             </div>
             <span class="hero-tag">Reader Navigation</span>
           </div>
@@ -1573,9 +1619,15 @@ flowchart LR
               </thead>
               <tbody>
                 <tr>
-                  <td><code>L000 / L100</code></td>
-                  <td>Keynotes &amp; Vision</td>
-                  <td>Strategic platform announcements, ecosystem shifts &amp; executive TL;DRs</td>
+                  <td><code>Keynote (L000)</code></td>
+                  <td>Level-Free Keynotes &amp; Vision</td>
+                  <td>General keynote launches &amp; directional industry bets without an AWS L100–L500 track</td>
+                  <td>Executive Skim</td>
+                </tr>
+                <tr>
+                  <td><code>L100</code></td>
+                  <td>Foundational Overview</td>
+                  <td>Core mental models, new service introductions &amp; executive TL;DRs</td>
                   <td>Executive Skim</td>
                 </tr>
                 <tr>
@@ -1594,6 +1646,12 @@ flowchart LR
                   <td><code>L400</code></td>
                   <td><span class="badge-kill-mode">🚀 DEEP INTERNALS</span></td>
                   <td>Runtime internals, tail-latency budgets, failure modes &amp; Agent Context Packs</td>
+                  <td>Architect + Context Export</td>
+                </tr>
+                <tr>
+                  <td><code>L500</code></td>
+                  <td><span class="badge-kill-mode">🔬 MASTER CLASS</span></td>
+                  <td>Distinguished engineer protocol traces, silicon physics &amp; extreme-scale tradeoffs</td>
                   <td>Architect + Context Export</td>
                 </tr>
               </tbody>

@@ -1,6 +1,7 @@
 ---
 type: session
 id: session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world
+title: "A Leader's Guide to Advanced Teams Models in an Agentic World"
 year: 2026
 day: Day-1
 level: L300

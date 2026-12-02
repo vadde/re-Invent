@@ -8,6 +8,7 @@ Leaks & Domain Purity Audit.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -26,6 +27,8 @@ FORBIDDEN_INTERNAL_STRINGS = [
     "Private Raw Capture",
     "16-Gate Living Portal",
 ]
+
+RAW_FOLDER_PREFIX_RE = re.compile(r"Day-\d+__L\d{3}\s*-")
 
 FORBIDDEN_LEGACY_DOMAIN = [
     "LeetCode",
@@ -54,7 +57,16 @@ def audit_target(site_dir: Path) -> list[str]:
     manifest_text = manifest_path.read_text(encoding="utf-8")
     manifest = json.loads(manifest_text)
 
-    for marker in ('id="year-filter-bar"', 'data-year-target="all"', 'id="density-mode-bar"', 'data-density-target="skim"', 'data-density-target="architect"'):
+    for marker in (
+        'id="year-filter-bar"',
+        'data-year-target="all"',
+        'id="level-filter-bar"',
+        'data-level-target="all"',
+        'data-level-target="L500"',
+        'id="density-mode-bar"',
+        'data-density-target="skim"',
+        'data-density-target="architect"',
+    ):
         if marker not in html_text:
             errors.append(f"{site_dir.name}: Missing required switcher markup {marker}")
 
@@ -71,6 +83,13 @@ def audit_target(site_dir: Path) -> list[str]:
     for forbidden in FORBIDDEN_INTERNAL_STRINGS:
         if forbidden in html_text or forbidden in manifest_text:
             errors.append(f"{site_dir.name}: Internal repo/compendium string leaked into public artifact: '{forbidden}'")
+
+    if RAW_FOLDER_PREFIX_RE.search(html_text):
+        errors.append(f"{site_dir.name}: Raw filesystem prefix 'Day-N__LXXX -' leaked into rendered index.html UI.")
+    for item in manifest.get("sessions", []) + manifest.get("topics", []):
+        for field in ("name", "title", "session"):
+            if RAW_FOLDER_PREFIX_RE.search(str(item.get(field, ""))):
+                errors.append(f"{site_dir.name}: Raw filesystem prefix leaked into display field '{field}'.")
 
     for legacy in FORBIDDEN_LEGACY_DOMAIN:
         if legacy in html_text or legacy in manifest_text:

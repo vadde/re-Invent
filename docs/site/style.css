@@ -2770,6 +2770,7 @@ tr:hover td {
 }
 
 .year-toolbar,
+.level-toolbar,
 .density-toolbar {
   display: inline-flex;
   flex-wrap: wrap;
@@ -2778,6 +2779,7 @@ tr:hover td {
 }
 
 .year-pill-btn,
+.level-pill-btn,
 .density-pill-btn,
 .broadcast-btn {
   display: inline-flex;
@@ -2799,6 +2801,7 @@ tr:hover td {
 }
 
 .year-pill-btn[aria-pressed="true"],
+.level-pill-btn[aria-pressed="true"],
 .density-pill-btn[aria-pressed="true"] {
   background: var(--badge-bg);
   border-color: var(--accent-cyan);
@@ -2807,6 +2810,7 @@ tr:hover td {
 }
 
 .year-pill-btn:focus-visible,
+.level-pill-btn:focus-visible,
 .density-pill-btn:focus-visible,
 .broadcast-btn:focus-visible,
 .broadcast-cta:focus-visible,
@@ -2815,6 +2819,19 @@ tr:hover td {
 .copy-btn:focus-visible {
   outline: 2px solid var(--accent-cyan);
   outline-offset: 2px;
+}
+
+.year-chip-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--accent-emerald);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .broadcast-studio-section {
@@ -3131,6 +3148,7 @@ body[data-density="skim"] .problems-catalog {
 
 @media (hover: hover) {
   .year-pill-btn:hover,
+  .level-pill-btn:hover,
   .density-pill-btn:hover,
   .broadcast-btn:hover {
     background: rgba(255, 255, 255, 0.08);
@@ -3152,6 +3170,7 @@ body[data-density="skim"] .problems-catalog {
 
 @media (pointer: coarse) {
   .year-pill-btn,
+  .level-pill-btn,
   .density-pill-btn,
   .broadcast-btn,
   .broadcast-cta,
@@ -3173,6 +3192,7 @@ body[data-density="skim"] .problems-catalog {
 
 @media (forced-colors: active) {
   .year-pill-btn[aria-pressed="true"],
+  .level-pill-btn[aria-pressed="true"],
   .density-pill-btn[aria-pressed="true"],
   .family-radar-card[aria-pressed="true"] {
     forced-color-adjust: none;
@@ -3191,6 +3211,7 @@ body[data-density="skim"] .problems-catalog {
 }
 
 [data-theme="mica"] .year-pill-btn,
+[data-theme="mica"] .level-pill-btn,
 [data-theme="mica"] .density-pill-btn,
 [data-theme="mica"] .broadcast-btn,
 [data-theme="mica"] .read-time-pill {
@@ -3200,6 +3221,7 @@ body[data-density="skim"] .problems-catalog {
 }
 
 [data-theme="mica"] .year-pill-btn[aria-pressed="true"],
+[data-theme="mica"] .level-pill-btn[aria-pressed="true"],
 [data-theme="mica"] .density-pill-btn[aria-pressed="true"],
 [data-theme="mica"] .broadcast-btn-accent,
 [data-theme="mica"] .broadcast-cta,
@@ -3207,6 +3229,12 @@ body[data-density="skim"] .problems-catalog {
   background: rgba(2, 132, 199, 0.12);
   border-color: #0369a1;
   color: #0c4a6e;
+}
+
+[data-theme="mica"] .year-chip-tag {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(4, 120, 87, 0.35);
+  color: #065f46;
 }
 
 [data-theme="mica"] .control-mode-pill {

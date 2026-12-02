@@ -5,7 +5,7 @@
 [![Security Policy](https://img.shields.io/badge/Security-Gitleaks_%2B_Zero--Trust-a855f7?style=for-the-badge&logo=securityscorecard&logoColor=white)](SECURITY.md)
 
 > 🚀 **Explore the Interactive Living Documentation Portal**: **[https://vadde.github.io/re-Invent/](https://vadde.github.io/re-Invent/)**  
-> Vision 2500 Isomorphic Glass Command Deck compiling curated AWS re:Invent Launch Broadcasts, `L000–L400` deep-dive architectures, `1-Click Agent Context Packs (.md)`, Year Switcher (`All | 2026`), `⌘K` search, and dynamic adaptive zoom — while keeping internal curation docs (`00 - Compendium/`) and raw captures cleanly off the public frontend.
+> Vision 2500 Isomorphic Glass Command Deck compiling curated AWS re:Invent Launch Broadcasts, Keynotes (level-free `L000`) & `L100–L500` deep-dive architectures, `1-Click Agent Context Packs (.md)`, Year & Level pill filters (`All | 2026`, `Keynote | L100..L500`), `⌘K` search, and dynamic adaptive zoom — while keeping internal curation docs (`00 - Compendium/`) and raw captures cleanly off the public frontend.
 
 ---
 
