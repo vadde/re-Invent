@@ -18,8 +18,11 @@
 ## Phase 1.5 — Human-AI Pair-Programming Guardrails & Global Alignment (`DONE — TASK-002 / PR #7`)
 - Upgraded Global Superpower 101 (`~/.gemini/config/rules/` + `isomorphic-glass-genai-ux` skill) alongside repo rules, templates (`PRD-TEMPLATE.md`, `TASK-TEMPLATE.md`), and Omni-Graph resilience (`SPEC-003`).
 
-## Phase 2 — Vision 2500 External Homepage & First 2026 Spotlight (`VERIFIED ON BRANCH — TASK-003`)
-- Externalized `docs/site/` completely (`00 - Compendium/` removed from public HTML/sidebar/JSON, zero internal screenshot-pipeline copy on homepage), launching Temporal Year Switcher (`All | 2026`), **Featured Launch Broadcast Studio** (`LinkedIn / X / Deep Link`), **`1-Click Agent Context Packs (.md)`**, Progressive Reading Density (`Executive Skim <-> Architect Workbench`), live Architecture Explorer, **18-Gate CI (`SPEC-004`)**, and inaugural curated `2026` Agentic Teams Launch + `L300` Workbench.
+## Phase 2 — Vision 2500 External Homepage & First 2026 Spotlight (`DONE — TASK-003 / PR #8`)
+- Externalized `docs/site/` completely (`00 - Compendium/` removed from public HTML/JSON, zero internal screenshot-pipeline copy on homepage), launching Temporal Year Switcher (`All | 2026`), **Featured Launch Broadcast Studio** (`LinkedIn / X / Deep Link`), **`1-Click Agent Context Packs (.md)`**, Progressive Reading Density (`Executive Skim <-> Architect Workbench`), live Architecture Explorer, **18-Gate CI (`SPEC-004`)**, and inaugural curated `2026` Agentic Teams Launch + `L300` Workbench.
+
+## Phase 2.5 — Single-Stage No-Sidebar Social & Editorial Canvas (`VERIFIED — TASK-004`)
+- Retired left navigation rail and mobile overlay drawer (`SPEC-005`, `PRD-003`) in favor of full-width **1. Launch Broadcasts** and **2. Curated Sessions** collapsible post feeds beneath unified top filters, Sticky HUD quick-jump pills (`Broadcasts` / `Sessions`), and a single closed Architecture Overview drawer.
 
 ## Phase 3 — Remaining 2026 Sessions & Broadcast Curation (`NEXT`)
 - Progressively curate the remaining local `2026/Day-1__*` and `2026/Day-2__*` captures through Forensic Data-Point Inventories, LinkedIn/X announcements, Agent Context Capsules, and zero-trust redaction.

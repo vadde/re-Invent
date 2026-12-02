@@ -82,47 +82,49 @@ if ! grep -q "renderMathInElement" "${SITE_DIR}/app.js"; then
 fi
 echo -e "   ${GREEN}✅ KaTeX mathematical typesetting engine verified.${NC}"
 
-# Gate 6: Draggable Sidebar Resizer & Collapsible Rail Invariants
-echo -e "${CYAN}→ 6. Auditing Draggable Sidebar Resizer & Collapsible Rail invariants...${NC}"
-for req_id in sidebar-resizer sidebar-dock-toggle sidebar-close-btn floating-sidebar-toggle floating-back-to-top; do
+# Gate 6: Single-Stage Editorial Top HUD, Drawer & Anti-Sidebar Invariants
+echo -e "${CYAN}→ 6. Auditing Single-Stage Top HUD, Quick-Jump Pills & Disclosure invariants...${NC}"
+for req_id in hud-jump-broadcasts hud-jump-sessions floating-back-to-top sec-overview-drawer; do
   if ! grep -q "id=\"${req_id}\"" "${SITE_DIR}/index.html"; then
     echo -e "${RED}❌ Gate 6 Failed: Missing #${req_id} element in index.html${NC}"
     exit 1
   fi
 done
-for css_sym in col-resize body.sidebar-collapsed; do
+for retired_id in main-sidebar sidebar-resizer sidebar-dock-toggle floating-sidebar-toggle mobile-drawer-backdrop; do
+  if grep -q "id=\"${retired_id}\"" "${SITE_DIR}/index.html"; then
+    echo -e "${RED}❌ Gate 6 Failed: Retired sidebar element #${retired_id} must not exist in index.html${NC}"
+    exit 1
+  fi
+done
+for css_sym in .hud-jump-pill .overview-drawer scroll-padding-top scroll-margin-top; do
   if ! grep -q "${css_sym}" "${SITE_DIR}/style.css"; then
     echo -e "${RED}❌ Gate 6 Failed: Missing ${css_sym} rule in style.css${NC}"
     exit 1
   fi
 done
-for js_sym in initSidebarResizer initDesktopSidebarToggle reinvent_sidebar_collapsed HapticAudio reinvent_sidebar_width; do
+for js_sym in initFeedFilters initCollapsibleChapters setPostExpanded HapticAudio; do
   if ! grep -q "${js_sym}" "${SITE_DIR}/app.js"; then
     echo -e "${RED}❌ Gate 6 Failed: Missing ${js_sym} in app.js${NC}"
     exit 1
   fi
 done
-echo -e "   ${GREEN}✅ Draggable sidebar resizer, collapsible toggle & audio engine verified.${NC}"
+echo -e "   ${GREEN}✅ Single-stage HUD quick-jumps, collapsible post rows & audio engine verified.${NC}"
 
-# Gate 7: Year 2500 Mobile Drawer & Anti-Clobbering Invariants
-echo -e "${CYAN}→ 7. Auditing Mobile Navigation Drawer & Anti-Clobbering invariants...${NC}"
-if ! grep -q 'id="mobile-nav-toggle"' "${SITE_DIR}/index.html"; then
-  echo -e "${RED}❌ Gate 7 Failed: Missing #mobile-nav-toggle hamburger button in index.html${NC}"
+# Gate 7: Single-Stage Responsive Viewport & Anti-Clobbering Invariants
+echo -e "${CYAN}→ 7. Auditing Single-Stage Mobile Responsiveness & Anti-Clobbering invariants...${NC}"
+if ! grep -q 'id="hud-jump-nav"' "${SITE_DIR}/index.html"; then
+  echo -e "${RED}❌ Gate 7 Failed: Missing #hud-jump-nav sticky quick-jump bar in index.html${NC}"
   exit 1
 fi
-if ! grep -q 'id="mobile-drawer-backdrop"' "${SITE_DIR}/index.html"; then
-  echo -e "${RED}❌ Gate 7 Failed: Missing #mobile-drawer-backdrop overlay in index.html${NC}"
-  exit 1
-fi
-if ! grep -q 'initMobileDrawer' "${SITE_DIR}/app.js"; then
-  echo -e "${RED}❌ Gate 7 Failed: Missing initMobileDrawer in app.js${NC}"
+if ! grep -q '@media (max-width: 768px)' "${SITE_DIR}/style.css"; then
+  echo -e "${RED}❌ Gate 7 Failed: Missing mobile breakpoint '@media (max-width: 768px)' in style.css${NC}"
   exit 1
 fi
 if ! grep -q 'overflow-x: clip' "${SITE_DIR}/style.css"; then
   echo -e "${RED}❌ Gate 7 Failed: Missing sticky-safe 'overflow-x: clip' in style.css${NC}"
   exit 1
 fi
-echo -e "   ${GREEN}✅ Mobile drawer & sticky-safe anti-clobbering rules verified.${NC}"
+echo -e "   ${GREEN}✅ Single-stage mobile responsiveness & sticky-safe anti-clobbering rules verified.${NC}"
 
 # Gate 8: Table & Touch Containment Invariants
 echo -e "${CYAN}→ 8. Auditing Table & Touch Containment invariants...${NC}"

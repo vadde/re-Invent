@@ -40,13 +40,6 @@
 
   <header class="header-glass">
     <div class="header-left-cluster">
-      <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Open Navigation">☰</button>
-      <button type="button" class="sidebar-dock-toggle" id="sidebar-dock-toggle" aria-label="Toggle Navigation Sidebar" title="Toggle Sidebar (⌘B / [)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-          <line x1="9" y1="3" x2="9" y2="21"></line>
-        </svg>
-      </button>
       <a href="#sec-hero" class="brand-badge">
         <div class="brand-logo-icon">☁️</div>
         <div class="brand-text-group">
@@ -54,6 +47,16 @@
           <span class="brand-subtitle">Cloud &amp; Agentic Architecture Deck</span>
         </div>
       </a>
+      <nav class="hud-jump-nav" id="hud-jump-nav" aria-label="Feed Quick Jump">
+        <a href="#sec-announcements" class="hud-jump-pill" id="hud-jump-broadcasts">
+          <span>📣 Broadcasts</span>
+          <span class="hud-count-badge" id="hud-broadcasts-count">1</span>
+        </a>
+        <a href="#all-pattern-chapters" class="hud-jump-pill" id="hud-jump-sessions">
+          <span>🏛️ Sessions</span>
+          <span class="hud-count-badge" id="hud-sessions-count">1</span>
+        </a>
+      </nav>
     </div>
 
     <div class="header-telemetry-cluster" id="header-telemetry">
@@ -77,7 +80,7 @@
 
     <div class="header-controls-cluster">
       <button type="button" class="hud-search-btn" id="hud-search-trigger" title="Global Fuzzy Search (⌘K)">
-        <span>Search launches &amp; sessions...</span>
+        <span>Search...</span>
         <span class="kbd-shortcut">⌘K</span>
       </button>
 
@@ -106,127 +109,22 @@
   </header>
 
   <div class="layout-container">
-    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" aria-hidden="true"></div>
-    <button type="button" class="floating-sidebar-toggle" id="floating-sidebar-toggle" aria-label="Open Navigation Sidebar" title="Open Sidebar (⌘B / [)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-        <line x1="9" y1="3" x2="9" y2="21"></line>
-        <path d="m13 15 3-3-3-3"></path>
-      </svg>
-    </button>
     <button type="button" class="floating-back-to-top" id="floating-back-to-top" aria-label="Back to top" title="Back to Top (Home)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m18 15-6-6-6 6"></path>
       </svg>
     </button>
 
-    <aside class="sidebar" id="main-sidebar">
-      <div class="sidebar-search-row">
-        <div class="sidebar-search-box">
-          <span class="sidebar-search-icon">🔍</span>
-          <input type="text" class="sidebar-search-input" id="sidebar-filter-input" placeholder="Filter launches &amp; sessions...">
-        </div>
-        <button type="button" class="sidebar-collapse-pill sidebar-close-btn" id="sidebar-close-btn" aria-label="Close navigation sidebar" title="Collapse sidebar (⌘B / [)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="9" y1="3" x2="9" y2="21"></line>
-            <path d="m14 9-3 3 3 3"></path>
-          </svg>
-        </button>
-      </div>
-
-      <div class="tree-controls-bar">
-        <button type="button" class="mini-tool-btn" id="sidebar-expand-all">⊞ Expand All</button>
-        <button type="button" class="mini-tool-btn" id="sidebar-collapse-all">⊟ Collapse All</button>
-      </div>
-
-      <div class="family-filter-container">
-        <div class="family-filter-header">
-          <span>7 Architecture Families</span>
-          <button type="button" id="clear-family-filter" style="background:none;border:none;color:var(--accent-cyan);cursor:pointer;font-size:0.7rem;">Reset</button>
-        </div>
-        <div class="family-filter-chips">
-
-        <button type="button" class="family-chip" data-family-target="Agentic AI">
-          <span class="family-chip-name">🤖 Agentic AI</span>
-          <span class="family-count-badge" data-family-count="Agentic AI">0</span>
-        </button>
-        <button type="button" class="family-chip" data-family-target="Security">
-          <span class="family-chip-name">🛡️ Security</span>
-          <span class="family-count-badge" data-family-count="Security">0</span>
-        </button>
-        <button type="button" class="family-chip" data-family-target="Data & Analytics">
-          <span class="family-chip-name">🗄️ Data & Analytics</span>
-          <span class="family-count-badge" data-family-count="Data & Analytics">0</span>
-        </button>
-        <button type="button" class="family-chip" data-family-target="Compute & Serverless">
-          <span class="family-chip-name">⚡ Compute & Serverless</span>
-          <span class="family-count-badge" data-family-count="Compute & Serverless">0</span>
-        </button>
-        <button type="button" class="family-chip" data-family-target="Networking & Edge">
-          <span class="family-chip-name">🌐 Networking & Edge</span>
-          <span class="family-count-badge" data-family-count="Networking & Edge">0</span>
-        </button>
-        <button type="button" class="family-chip" data-family-target="Modernization & DevEx">
-          <span class="family-chip-name">🏗️ Modernization & DevEx</span>
-          <span class="family-count-badge" data-family-count="Modernization & DevEx">0</span>
-        </button>
-        <button type="button" class="family-chip" data-family-target="Leadership & Value">
-          <span class="family-chip-name">💰 Leadership & Value</span>
-          <span class="family-count-badge" data-family-count="Leadership & Value">1</span>
-        </button>
-        </div>
-      </div>
-
-      <nav id="sidebar-tree">
-<div class="nav-tree-section-title">📣 Launch Broadcasts (<span id="sidebar-launches-count">1</span>)</div>
-
-        <div class="nav-tree-group" data-year="2026" data-level="L300" data-family="Leadership &amp; Value" id="nav-group-announce-2026-agentic-teams-on-the-loop">
-          <div class="nav-tree-header" data-target="#announce-2026-agentic-teams-on-the-loop">
-            <div class="tree-title-group">
-              <span class="tree-chevron">▶</span>
-              <span class="tree-icon">💰</span>
-              <span class="tree-title-text">Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck</span>
-            </div>
-            <span class="nav-pill">2026 · L300</span>
-          </div>
-          <div class="nav-tree-children">
-            <a href="#announce-2026-agentic-teams-on-the-loop" class="nav-tree-link">📣 View Launch Broadcast</a>
-            <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">🔬 Explore L300 Deep Dive</a>
-          </div>
-        </div>
-        
-<div class="nav-tree-section-title">☁️ Curated Sessions (<span id="sidebar-sessions-count">1</span>)</div>
-
-            <div class="nav-tree-group" data-year="2026" data-level="L300" data-family="Leadership &amp; Value" id="nav-group-session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world">
-              <div class="nav-tree-header" data-target="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world">
-                <div class="tree-title-group">
-                  <span class="tree-chevron">▶</span>
-                  <span class="tree-icon">💰</span>
-                  <span class="tree-title-text">A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World</span>
-                </div>
-                <span class="nav-pill">2026 · L300</span>
-              </div>
-              <div class="nav-tree-children">
-                <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="nav-tree-link" style="color:var(--accent-cyan);font-weight:600;">📖 Session Brief &amp; Architecture</a><a href="#topic-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world-on-the-loop-ownership-gate" class="nav-tree-link">On-the-Loop Agent Ownership, Pager Pool &amp; Shadow Promotion Contract</a>
-              </div>
-            </div>
-            
-      </nav>
-    </aside>
-
-    <div class="sidebar-resizer" id="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label="Resize navigation sidebar" title="Drag to adjust sidebar width (Double-click to reset)"></div>
-
     <main class="content-area">
       <div class="stage-wrapper">
         <section class="command-deck-hero" id="sec-hero">
           <div class="hero-eyebrow-cluster">
             <span class="hero-tag">AWS RE:INVENT INTELLIGENCE DECK</span>
-            <span class="nav-pill">Keynotes · L100–L500 Deep Dives · Agent Context Packs</span>
+            <span class="nav-pill">Launch Broadcasts · Keynotes &amp; L100–L500 Deep Dives · Agent Context Packs</span>
           </div>
           <h1 class="hero-headline">The AWS re:Invent Architecture Deck</h1>
           <p class="hero-subdeck">
-            Production cloud shifts, empirical system bounds, and On-the-Loop AI blueprints extracted from AWS re:Invent sessions — engineered for rapid executive skimming, deep engineering dives, and 1-click AI-agent ingestion.
+            Production cloud shifts, empirical system bounds, and On-the-Loop AI blueprints extracted from AWS re:Invent sessions — browse Broadcasts and Session Deep Dives as a clean feed or copy 1-click Agent Context Packs.
           </p>
 
           <div class="deck-toolbar-cluster">
@@ -240,7 +138,7 @@
               <span class="toolbar-cluster-label">Session Level</span>
               <div class="level-toolbar" id="level-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Session Level Filter">
                 <button type="button" class="level-pill-btn" data-level-target="all" aria-pressed="true">All Levels</button>
-                <button type="button" class="level-pill-btn" data-level-target="L000" aria-pressed="false" title="Keynotes & Vision (No Level)">Keynote</button>
+                <button type="button" class="level-pill-btn" data-level-target="L000" aria-pressed="false" title="Keynotes &amp; Vision (No Level)">Keynote</button>
                 <button type="button" class="level-pill-btn" data-level-target="L100" aria-pressed="false">L100</button>
                 <button type="button" class="level-pill-btn" data-level-target="L200" aria-pressed="false">L200</button>
                 <button type="button" class="level-pill-btn" data-level-target="L300" aria-pressed="false">L300</button>
@@ -255,145 +153,121 @@
                 <button type="button" class="density-pill-btn" data-density-target="skim" aria-pressed="false">⚡ Executive Skim</button>
               </div>
             </div>
-          </div>
+            <div class="toolbar-cluster-block toolbar-cluster-full">
+              <span class="toolbar-cluster-label">Architecture Family</span>
+              <div class="family-filter-chips hero-family-toolbar" id="hero-family-filter-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Architecture Family Filter">
+                <button type="button" class="family-chip hero-family-pill active" id="clear-family-filter" data-family-target="all" aria-pressed="true">All Families</button>
 
-          <div class="three-pillars-grid">
-            <div class="pillar-card">
-              <span class="pillar-badge">Tier 1 · Signal Lures</span>
-              <h3 class="pillar-title">Launch Broadcasts</h3>
-              <p class="pillar-desc">Contrarian &lt;15s hooks, quantified org shifts, and share-ready LinkedIn/X posts anchored directly to deep technical sessions.</p>
-            </div>
-            <div class="pillar-card">
-              <span class="pillar-badge">Tier 2 · Technical Proof</span>
-              <h3 class="pillar-title">Keynotes &amp; L100–L500</h3>
-              <p class="pillar-desc">Control-plane Mermaid architectures, empirical scaling floors, systemic tension tables, and typed Python baseline contracts.</p>
-            </div>
-            <div class="pillar-card">
-              <span class="pillar-badge">Tier 3 · GenAI Velocity</span>
-              <h3 class="pillar-title">Agent Context Packs</h3>
-              <p class="pillar-desc">Clean Markdown system invariants, trust boundaries, and anti-patterns exported in one click for coding agents and LLM workflows.</p>
-            </div>
-          </div>
-        </section>
-
-
-    <section class="broadcast-studio-section" id="sec-announcements">
-      <div class="section-hud-header">
-        <div class="section-hud-title">
-          <span>📣</span>
-          <span>Featured Launch Broadcasts &amp; AI-Agent Context Studio</span>
-        </div>
-        <span class="hero-tag">Signal Briefs · 1-Click Export</span>
-      </div>
-      <div class="broadcast-studio-grid">
-        
-        <article class="broadcast-card" id="announce-2026-agentic-teams-on-the-loop" data-year="2026" data-family="Leadership &amp; Value" data-level="L300" data-control-mode="Shadow Mode -&gt; On-the-Loop">
-          <div class="broadcast-meta-row">
-            <span class="hero-tag">Org &amp; Architecture Shift</span>
-            <span class="year-chip-tag">2026</span>
-            <span class="nav-pill">Day-1</span>
-            <span class="nav-pill">L300</span>
-            <span class="nav-pill">💰 Leadership &amp; Value</span>
-            <span class="control-mode-pill">⚙️ Shadow Mode -&gt; On-the-Loop</span>
-            <span class="read-time-pill">⏱️ 2 min</span>
-          </div>
-          <h2 class="broadcast-title">Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck</h2>
-          <p class="broadcast-hook">Two-pizza build teams solved coding bottlenecks, not agentic ones. Once agents made execution cheap, 93% human-in-the-loop click-throughs collapsed and the real constraints moved to named SOX-style ownership, external policy gates, and the written Context Layer.</p>
-          <div class="metrics-strip"><div class="metric-chip"><span class="metric-val">26,000+</span><span class="metric-lbl">Production agents running at Amazon (excl. personal tools)</span></div><div class="metric-chip"><span class="metric-val">93%</span><span class="metric-lbl">Approval prompts clicked through blindly (In-the-Loop failure)</span></div><div class="metric-chip"><span class="metric-val">1 in 40</span><span class="metric-lbl">Minimum sustainable on-call rotation container (~40 engineers)</span></div><div class="metric-chip"><span class="metric-val">+34%</span><span class="metric-lbl">Reviewer gain with harness — shifting bottleneck to review</span></div></div>
-          <div class="broadcast-detail-drawer">
-            <ul class="broadcast-deltas"><li>Mandatory Named Owner of Record: Every shared agent requires an accountable human signer for prompts, cost, security, and succession before instantiation.</li><li>On-the-Loop &gt; In-the-Loop: Hard external limits (refund ceilings, test-deletion blocks) replace fragile prompt guardrails and 93% rubber-stamped human prompts.</li><li>Shadow Mode -&gt; Gated Autonomy: Sanctions screening (~2B txns/day across 163 businesses) ran shadow A/B comparisons with zero write power before gated promotion.</li><li>Context Layer & Talent Protection: 27 job families converged on Builder while hiring 11,000+ interns/grads trained via simulators and COE exposure.</li></ul>
-            <div class="broadcast-services-row"><strong>Services &amp; Primitives:</strong> Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator</div>
-          </div>
-          <div class="broadcast-actions-row">
-            <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
-              <span class="copy-wrap"><button type="button" class="broadcast-btn" data-copy-payload="payload-linkedin-announce-2026-agentic-teams-on-the-loop" aria-label="Copy LinkedIn post for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy LinkedIn Post</button><span class="copy-status-tip" role="status"></span></span><span class="copy-wrap"><button type="button" class="broadcast-btn" data-copy-payload="payload-x-announce-2026-agentic-teams-on-the-loop" aria-label="Copy X post for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy X Post</button><span class="copy-status-tip" role="status"></span></span><span class="copy-wrap"><button type="button" class="broadcast-btn broadcast-btn-accent" data-copy-payload="payload-context-announce-2026-agentic-teams-on-the-loop" aria-label="Copy AI Agent Context Markdown Pack for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy Agent Context (.md)</button><span class="copy-status-tip" role="status"></span></span><span class="copy-wrap"><button type="button" class="broadcast-btn" data-copy-payload="payload-link-announce-2026-agentic-teams-on-the-loop" aria-label="Copy canonical deep link for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy Deep Link</button><span class="copy-status-tip" role="status"></span></span>
-            </div>
-            <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="broadcast-cta">Explore L300 Architecture Deep Dive →</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-        <div class="reading-controls-bar">
-          <div class="mode-toggles-cluster">
-            <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all sessions">⊞ Expand All</button>
-            <button type="button" class="mode-btn active" id="btn-focus-mode" title="Focus mode: Only expand one session at a time">🎯 Focus Mode</button>
-            <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all sessions">⊟ Collapse All</button>
-          </div>
-          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim);">
-            Click session headers to inspect diagrams, bounds &amp; code
-          </div>
-        </div>
-
-        <section class="sift-interactive-panel" id="sec-sift">
-          <div class="section-hud-header">
-            <div class="section-hud-title">
-              <span>⚡</span>
-              <span>Architecture &amp; Session Explorer</span>
-            </div>
-            <span class="hero-tag">Catalog Navigator</span>
-          </div>
-          <p style="font-size:0.92rem;color:var(--text-muted);">
-            Filter curated AWS re:Invent broadcasts and session workbenches by cloud family, depth level, or agentic control mode.
-          </p>
-
-          <div class="sift-simulator-box">
-            <div class="sift-input-group">
-              <label class="sift-input-label" for="sift-input-type">1. Architecture Family</label>
-              <select class="sift-select" id="sift-input-type">
-                <option value="all">All 7 Cloud Families</option>
-                <option value="Agentic AI">🤖 Agentic AI</option><option value="Security">🛡️ Security</option><option value="Data &amp; Analytics">🗄️ Data &amp; Analytics</option><option value="Compute &amp; Serverless">⚡ Compute &amp; Serverless</option><option value="Networking &amp; Edge">🌐 Networking &amp; Edge</option><option value="Modernization &amp; DevEx">🏗️ Modernization &amp; DevEx</option><option value="Leadership &amp; Value">💰 Leadership &amp; Value</option>
-              </select>
-            </div>
-
-            <div class="sift-input-group">
-              <label class="sift-input-label" for="sift-target-goal">2. Control &amp; Governance Mode</label>
-              <select class="sift-select" id="sift-target-goal">
-                <option value="all">All Governance Modes</option>
-                <option value="Shadow Mode -&gt; On-the-Loop">Shadow Mode -&gt; On-the-Loop</option>
-              </select>
-            </div>
-
-            <div class="sift-input-group">
-              <label class="sift-input-label" for="sift-constraint-n">3. Session Level</label>
-              <select class="sift-select" id="sift-constraint-n">
-                <option value="all">All Levels (Keynotes + L100–L500)</option>
-                <option value="L000">Keynotes / General (No AWS Level · L000)</option>
-                <option value="L100">L100 (Foundational Concepts)</option>
-                <option value="L200">L200 (Applied Solution Pattern)</option>
-                <option value="L300">L300 (Advanced Production Architecture)</option>
-                <option value="L400">L400 (Deep Internals &amp; Tail Bounds)</option>
-                <option value="L500">L500 (Master Class &amp; Distinguished Systems)</option>
-              </select>
+        <button type="button" class="family-chip hero-family-pill" data-family-target="Agentic AI" aria-pressed="false">
+          <span class="family-chip-name">🤖 Agentic AI</span>
+          <span class="family-count-badge" data-family-count="Agentic AI">0</span>
+        </button>
+        <button type="button" class="family-chip hero-family-pill" data-family-target="Security" aria-pressed="false">
+          <span class="family-chip-name">🛡️ Security</span>
+          <span class="family-count-badge" data-family-count="Security">0</span>
+        </button>
+        <button type="button" class="family-chip hero-family-pill" data-family-target="Data &amp; Analytics" aria-pressed="false">
+          <span class="family-chip-name">🗄️ Data &amp; Analytics</span>
+          <span class="family-count-badge" data-family-count="Data &amp; Analytics">0</span>
+        </button>
+        <button type="button" class="family-chip hero-family-pill" data-family-target="Compute &amp; Serverless" aria-pressed="false">
+          <span class="family-chip-name">⚡ Compute &amp; Serverless</span>
+          <span class="family-count-badge" data-family-count="Compute &amp; Serverless">0</span>
+        </button>
+        <button type="button" class="family-chip hero-family-pill" data-family-target="Networking &amp; Edge" aria-pressed="false">
+          <span class="family-chip-name">🌐 Networking &amp; Edge</span>
+          <span class="family-count-badge" data-family-count="Networking &amp; Edge">0</span>
+        </button>
+        <button type="button" class="family-chip hero-family-pill" data-family-target="Modernization &amp; DevEx" aria-pressed="false">
+          <span class="family-chip-name">🏗️ Modernization &amp; DevEx</span>
+          <span class="family-count-badge" data-family-count="Modernization &amp; DevEx">0</span>
+        </button>
+        <button type="button" class="family-chip hero-family-pill" data-family-target="Leadership &amp; Value" aria-pressed="false">
+          <span class="family-chip-name">💰 Leadership &amp; Value</span>
+          <span class="family-count-badge" data-family-count="Leadership &amp; Value">1</span>
+        </button>
+              </div>
             </div>
           </div>
 
-          <div class="sift-output-deck" id="sift-recommendation-card">
-            <div class="sift-output-header">
-              <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Artifact</span>
-              <span class="nav-pill" id="sift-family-pill">💰 Leadership &amp; Value</span>
-            </div>
-            <div class="sift-matched-pattern" id="sift-matched-name">A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World</div>
-            <div class="sift-mantra-box" id="sift-mantra-text">When agents commoditize coding, engineering constraints shift to deciding what to build, absorbing review volume, writing down shared context, and governing autonomous actions with external On-the-Loop gates rather than 93%-clicked human approvals.</div>
-            <div class="sift-action-footer">
-              <div class="sift-metrics-row" id="sift-metrics-row"></div>
-              <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="broadcast-cta" id="sift-action-link">Open Curated Architecture →</a>
-            </div>
-          </div>
-        </section>
+          <details class="overview-drawer" id="sec-overview-drawer">
+            <summary class="overview-drawer-summary">
+              <span class="overview-summary-left">
+                <span>🗺️</span>
+                <span>Architecture Overview, Filter Explorer, 7 Families &amp; Level Guide</span>
+              </span>
+              <span class="chapter-toggle-btn overview-summary-pill">Toggle Reference</span>
+            </summary>
+            <div class="overview-drawer-body">
+              <section class="sift-interactive-panel" id="sec-sift">
+                <div class="section-hud-header">
+                  <div class="section-hud-title">
+                    <span>⚡</span>
+                    <span>Architecture &amp; Session Explorer</span>
+                  </div>
+                  <span class="hero-tag">Catalog Navigator</span>
+                </div>
+                <p style="font-size:0.92rem;color:var(--text-muted);">
+                  Filter curated AWS re:Invent broadcasts and session workbenches by cloud family, depth level, or agentic control mode.
+                </p>
 
-        <section class="sift-interactive-panel" id="sec-families">
-          <div class="section-hud-header">
-            <div class="section-hud-title">
-              <span>🧭</span>
-              <span>The 7 AWS re:Invent Architecture Families</span>
-            </div>
-            <span class="hero-tag">Domain Matrix · Click to Filter</span>
-          </div>
-          <p style="font-size:0.92rem;color:var(--text-muted);">
-            <em>Click any architecture domain to filter matching talks and broadcasts across conference years.</em>
-          </p>
-          <div class="families-radar-grid">
+                <div class="sift-simulator-box">
+                  <div class="sift-input-group">
+                    <label class="sift-input-label" for="sift-input-type">1. Architecture Family</label>
+                    <select class="sift-select" id="sift-input-type">
+                      <option value="all">All 7 Cloud Families</option>
+                      <option value="Agentic AI">🤖 Agentic AI</option><option value="Security">🛡️ Security</option><option value="Data &amp; Analytics">🗄️ Data &amp; Analytics</option><option value="Compute &amp; Serverless">⚡ Compute &amp; Serverless</option><option value="Networking &amp; Edge">🌐 Networking &amp; Edge</option><option value="Modernization &amp; DevEx">🏗️ Modernization &amp; DevEx</option><option value="Leadership &amp; Value">💰 Leadership &amp; Value</option>
+                    </select>
+                  </div>
+
+                  <div class="sift-input-group">
+                    <label class="sift-input-label" for="sift-target-goal">2. Control &amp; Governance Mode</label>
+                    <select class="sift-select" id="sift-target-goal">
+                      <option value="all">All Governance Modes</option>
+                      <option value="Shadow Mode -&gt; On-the-Loop">Shadow Mode -&gt; On-the-Loop</option>
+                    </select>
+                  </div>
+
+                  <div class="sift-input-group">
+                    <label class="sift-input-label" for="sift-constraint-n">3. Session Level</label>
+                    <select class="sift-select" id="sift-constraint-n">
+                      <option value="all">All Levels (Keynotes + L100–L500)</option>
+                      <option value="L000">Keynotes / General (No AWS Level · L000)</option>
+                      <option value="L100">L100 (Foundational Concepts)</option>
+                      <option value="L200">L200 (Applied Solution Pattern)</option>
+                      <option value="L300">L300 (Advanced Production Architecture)</option>
+                      <option value="L400">L400 (Deep Internals &amp; Tail Bounds)</option>
+                      <option value="L500">L500 (Master Class &amp; Distinguished Systems)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="sift-output-deck" id="sift-recommendation-card">
+                  <div class="sift-output-header">
+                    <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--accent-cyan);text-transform:uppercase;">Matched Curated Artifact</span>
+                    <span class="nav-pill" id="sift-family-pill">💰 Leadership &amp; Value</span>
+                  </div>
+                  <div class="sift-matched-pattern" id="sift-matched-name">A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World</div>
+                  <div class="sift-mantra-box" id="sift-mantra-text">When agents commoditize coding, engineering constraints shift to deciding what to build, absorbing review volume, writing down shared context, and governing autonomous actions with external On-the-Loop gates rather than 93%-clicked human approvals.</div>
+                  <div class="sift-action-footer">
+                    <div class="sift-metrics-row" id="sift-metrics-row"></div>
+                    <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="broadcast-cta" id="sift-action-link">Open Curated Architecture →</a>
+                  </div>
+                </div>
+              </section>
+
+              <section class="sift-interactive-panel" id="sec-families">
+                <div class="section-hud-header">
+                  <div class="section-hud-title">
+                    <span>🧭</span>
+                    <span>The 7 AWS re:Invent Architecture Families</span>
+                  </div>
+                  <span class="hero-tag">Domain Matrix · Click to Filter</span>
+                </div>
+                <p style="font-size:0.92rem;color:var(--text-muted);">
+                  <em>Click any architecture domain to filter matching talks and broadcasts across conference years.</em>
+                </p>
+                <div class="families-radar-grid">
 
         <button type="button" class="family-radar-card" data-family-card="Agentic AI">
           <div class="family-card-top">
@@ -444,23 +318,23 @@
           </div>
           <div class="family-gut-say">Two-pizza agentic team topologies, FinOps, unit economics, and predicting/proving AI ROI.</div>
         </button>
-          </div>
-        </section>
+                </div>
+              </section>
 
-        <section class="canvas-container" id="sec-flowchart">
-          <div class="canvas-header-bar">
-            <span class="canvas-type-tag">🗺️ Agentic Production Control Plane — 2026 Architecture Synthesis</span>
-            <div class="canvas-controls-group">
-              <button type="button" class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
-              <span class="zoom-level-badge">100%</span>
-              <button type="button" class="canvas-tool-btn zoom-in-btn" title="Zoom In">+</button>
-              <button type="button" class="canvas-tool-btn zoom-reset-btn" title="Reset Zoom">⟲</button>
-              <button type="button" class="canvas-tool-btn fullscreen-btn" title="View Fullscreen Theater">⛶</button>
-            </div>
-          </div>
-          <div class="canvas-viewport">
-            <div class="canvas-content-surface">
-              <pre class="mermaid" id="mermaid-diagram-master-flowchart">
+              <section class="canvas-container" id="sec-flowchart">
+                <div class="canvas-header-bar">
+                  <span class="canvas-type-tag">🗺️ Agentic Production Control Plane — 2026 Architecture Synthesis</span>
+                  <div class="canvas-controls-group">
+                    <button type="button" class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
+                    <span class="zoom-level-badge">100%</span>
+                    <button type="button" class="canvas-tool-btn zoom-in-btn" title="Zoom In">+</button>
+                    <button type="button" class="canvas-tool-btn zoom-reset-btn" title="Reset Zoom">⟲</button>
+                    <button type="button" class="canvas-tool-btn fullscreen-btn" title="View Fullscreen Theater">⛶</button>
+                  </div>
+                </div>
+                <div class="canvas-viewport">
+                  <div class="canvas-content-surface">
+                    <pre class="mermaid" id="mermaid-diagram-master-flowchart">
 flowchart LR
     OWNER["👤 Named Owner &amp; Written Context
 SOX-Style Accountability + Markdown Layer"] --> SHADOW["🧪 Shadow Mode A/B
@@ -469,91 +343,177 @@ Read-Only Parallel vs Humans + QA Audit"]
 Hard Policy Caps (≤ Limit) + Test Gates"]
     GATE --> SCALE["📦 ~40-Eng On-Call &amp; Convergence
 1-in-40 Floor + Platform Consolidation"]
-              </pre>
+                    </pre>
+                  </div>
+                </div>
+                <div class="canvas-caption">External AWS re:Invent 2026 operational control plane: accountability, shadow validation, and hard off-model gates</div>
+              </section>
+
+              <section class="sift-interactive-panel" id="sec-triage">
+                <div class="section-hud-header">
+                  <div class="section-hud-title">
+                    <span>⚡</span>
+                    <span>Practitioner Session Depth Guide (Keynotes &amp; L100–L500)</span>
+                  </div>
+                  <span class="hero-tag">Reader Navigation</span>
+                </div>
+
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Level</th>
+                        <th>Audience &amp; Depth</th>
+                        <th>What You Get in Each Workbench</th>
+                        <th>Best Reading Mode</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>Keynote (L000)</code></td>
+                        <td>Level-Free Keynotes &amp; Vision</td>
+                        <td>General keynote launches &amp; directional industry bets without an AWS L100–L500 track</td>
+                        <td>Executive Skim</td>
+                      </tr>
+                      <tr>
+                        <td><code>L100</code></td>
+                        <td>Foundational Overview</td>
+                        <td>Core mental models, new service introductions &amp; executive TL;DRs</td>
+                        <td>Executive Skim</td>
+                      </tr>
+                      <tr>
+                        <td><code>L200</code></td>
+                        <td>Applied Solutions</td>
+                        <td>Service fit trade-offs, integration topologies &amp; reference architectures</td>
+                        <td>Skim + Diagrams</td>
+                      </tr>
+                      <tr>
+                        <td><code>L300</code></td>
+                        <td><span class="badge-kill-mode">⚡ PRODUCTION DESIGN</span></td>
+                        <td>Control planes, IAM/governance bounds, org scaling floors &amp; typed contracts</td>
+                        <td>Architect Workbench</td>
+                      </tr>
+                      <tr>
+                        <td><code>L400</code></td>
+                        <td><span class="badge-kill-mode">🚀 DEEP INTERNALS</span></td>
+                        <td>Runtime internals, tail-latency budgets, failure modes &amp; Agent Context Packs</td>
+                        <td>Architect + Context Export</td>
+                      </tr>
+                      <tr>
+                        <td><code>L500</code></td>
+                        <td><span class="badge-kill-mode">🔬 MASTER CLASS</span></td>
+                        <td>Distinguished engineer protocol traces, silicon physics &amp; extreme-scale tradeoffs</td>
+                        <td>Architect + Context Export</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             </div>
-          </div>
-          <div class="canvas-caption">External AWS re:Invent 2026 operational control plane: accountability, shadow validation, and hard off-model gates</div>
+          </details>
         </section>
 
-        <section class="sift-interactive-panel" id="sec-triage">
+        <div class="reading-controls-bar" aria-label="Editorial feed expansion controls">
+          <div class="mode-toggles-cluster">
+            <button type="button" class="mode-btn" id="btn-expand-all" title="Expand all broadcasts and sessions">⊞ Expand All</button>
+            <button type="button" class="mode-btn active" id="btn-focus-mode" title="Focus mode: Only expand one post at a time">🎯 Focus Mode</button>
+            <button type="button" class="mode-btn" id="btn-collapse-all" title="Collapse all broadcasts and sessions">⊟ Collapse All</button>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-dim);">
+            Click any post headline to expand inline or follow cross-links directly
+          </div>
+        </div>
+
+
+    <section class="broadcast-studio-section" id="sec-announcements">
+      <div class="section-hud-header">
+        <div class="section-hud-title">
+          <span>📣</span>
+          <span>1. Launch Broadcasts</span>
+        </div>
+        <span class="hero-tag" id="broadcasts-count-tag">1 Brief · Click Title to Expand</span>
+      </div>
+      <div class="broadcast-studio-grid">
+        
+        <article class="broadcast-card is-collapsed" id="announce-2026-agentic-teams-on-the-loop" data-year="2026" data-family="Leadership &amp; Value" data-level="L300" data-control-mode="Shadow Mode -&gt; On-the-Loop">
+          <header class="post-row-header">
+            <button type="button" class="post-expand-trigger" aria-expanded="false" aria-controls="body-announce-2026-agentic-teams-on-the-loop">
+              <div class="post-trigger-top">
+                <span class="chapter-chevron" aria-hidden="true">▶</span>
+                <div class="broadcast-meta-row">
+                  <span class="hero-tag">Org &amp; Architecture Shift</span>
+                  <span class="year-chip-tag">2026</span>
+                  <span class="nav-pill">Day-1</span>
+                  <span class="nav-pill">L300</span>
+                  <span class="nav-pill">💰 Leadership &amp; Value</span>
+                  <span class="control-mode-pill">⚙️ Shadow Mode -&gt; On-the-Loop</span>
+                  <span class="read-time-pill">⏱️ 2 min</span>
+                </div>
+                <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Expand</span>
+              </div>
+              <div class="post-trigger-copy">
+                <h2 class="broadcast-title">Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck</h2>
+                <p class="post-teaser">Two-pizza build teams solved coding bottlenecks, not agentic ones. Once agents made execution cheap, 93% human-in-the-loop click-throughs collapsed and the real constraints moved to named SOX-style ownership, external policy gates, and the written Context Layer.</p>
+              </div>
+            </button>
+            <div class="post-row-quick-actions" aria-label="Broadcast quick actions">
+              <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="launch-link-chip" title="Jump to paired deep dive">🔬 L300 Deep Dive →</a>
+              <span class="copy-wrap"><button type="button" class="broadcast-btn broadcast-btn-accent broadcast-btn-compact" data-copy-payload="payload-context-announce-2026-agentic-teams-on-the-loop" aria-label="Copy AI Agent Context Markdown Pack for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Agent (.md)</button><span class="copy-status-tip" role="status"></span></span>
+            </div>
+          </header>
+          <div class="post-collapse-panel broadcast-expand-body" id="body-announce-2026-agentic-teams-on-the-loop">
+            <p class="broadcast-hook">Two-pizza build teams solved coding bottlenecks, not agentic ones. Once agents made execution cheap, 93% human-in-the-loop click-throughs collapsed and the real constraints moved to named SOX-style ownership, external policy gates, and the written Context Layer.</p>
+            <div class="metrics-strip"><div class="metric-chip"><span class="metric-val">26,000+</span><span class="metric-lbl">Production agents running at Amazon (excl. personal tools)</span></div><div class="metric-chip"><span class="metric-val">93%</span><span class="metric-lbl">Approval prompts clicked through blindly (In-the-Loop failure)</span></div><div class="metric-chip"><span class="metric-val">1 in 40</span><span class="metric-lbl">Minimum sustainable on-call rotation container (~40 engineers)</span></div><div class="metric-chip"><span class="metric-val">+34%</span><span class="metric-lbl">Reviewer gain with harness — shifting bottleneck to review</span></div></div>
+            <div class="broadcast-detail-drawer">
+              <ul class="broadcast-deltas"><li>Mandatory Named Owner of Record: Every shared agent requires an accountable human signer for prompts, cost, security, and succession before instantiation.</li><li>On-the-Loop &gt; In-the-Loop: Hard external limits (refund ceilings, test-deletion blocks) replace fragile prompt guardrails and 93% rubber-stamped human prompts.</li><li>Shadow Mode -&gt; Gated Autonomy: Sanctions screening (~2B txns/day across 163 businesses) ran shadow A/B comparisons with zero write power before gated promotion.</li><li>Context Layer & Talent Protection: 27 job families converged on Builder while hiring 11,000+ interns/grads trained via simulators and COE exposure.</li></ul>
+              <div class="broadcast-services-row"><strong>Services &amp; Primitives:</strong> Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator</div>
+            </div>
+            <div class="broadcast-actions-row">
+              <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
+                <span class="copy-wrap"><button type="button" class="broadcast-btn" data-copy-payload="payload-linkedin-announce-2026-agentic-teams-on-the-loop" aria-label="Copy LinkedIn post for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy LinkedIn Post</button><span class="copy-status-tip" role="status"></span></span><span class="copy-wrap"><button type="button" class="broadcast-btn" data-copy-payload="payload-x-announce-2026-agentic-teams-on-the-loop" aria-label="Copy X post for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy X Post</button><span class="copy-status-tip" role="status"></span></span><span class="copy-wrap"><button type="button" class="broadcast-btn broadcast-btn-accent" data-copy-payload="payload-context-announce-2026-agentic-teams-on-the-loop" aria-label="Copy AI Agent Context Markdown Pack for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy Agent Context (.md)</button><span class="copy-status-tip" role="status"></span></span><span class="copy-wrap"><button type="button" class="broadcast-btn" data-copy-payload="payload-link-announce-2026-agentic-teams-on-the-loop" aria-label="Copy canonical deep link for Amazon&#x27;s Playbook at 26,000+ Production Agents: Execution Got Cheap — Judgment, Ownership &amp; On-the-Loop Controls Became the Bottleneck">Copy Deep Link</button><span class="copy-status-tip" role="status"></span></span>
+              </div>
+              <a href="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" class="broadcast-cta">Explore L300 Architecture Deep Dive →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+        <section class="sessions-feed-section" id="all-pattern-chapters">
           <div class="section-hud-header">
             <div class="section-hud-title">
-              <span>⚡</span>
-              <span>Practitioner Session Depth Guide (Keynotes &amp; L100–L500)</span>
+              <span>🏛️</span>
+              <span>2. Curated Sessions</span>
             </div>
-            <span class="hero-tag">Reader Navigation</span>
+            <span class="hero-tag" id="sessions-count-tag">1 Workbench · Deep-Dive Proof</span>
           </div>
-
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Level</th>
-                  <th>Audience &amp; Depth</th>
-                  <th>What You Get in Each Workbench</th>
-                  <th>Best Reading Mode</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>Keynote (L000)</code></td>
-                  <td>Level-Free Keynotes &amp; Vision</td>
-                  <td>General keynote launches &amp; directional industry bets without an AWS L100–L500 track</td>
-                  <td>Executive Skim</td>
-                </tr>
-                <tr>
-                  <td><code>L100</code></td>
-                  <td>Foundational Overview</td>
-                  <td>Core mental models, new service introductions &amp; executive TL;DRs</td>
-                  <td>Executive Skim</td>
-                </tr>
-                <tr>
-                  <td><code>L200</code></td>
-                  <td>Applied Solutions</td>
-                  <td>Service fit trade-offs, integration topologies &amp; reference architectures</td>
-                  <td>Skim + Diagrams</td>
-                </tr>
-                <tr>
-                  <td><code>L300</code></td>
-                  <td><span class="badge-kill-mode">⚡ PRODUCTION DESIGN</span></td>
-                  <td>Control planes, IAM/governance bounds, org scaling floors &amp; typed contracts</td>
-                  <td>Architect Workbench</td>
-                </tr>
-                <tr>
-                  <td><code>L400</code></td>
-                  <td><span class="badge-kill-mode">🚀 DEEP INTERNALS</span></td>
-                  <td>Runtime internals, tail-latency budgets, failure modes &amp; Agent Context Packs</td>
-                  <td>Architect + Context Export</td>
-                </tr>
-                <tr>
-                  <td><code>L500</code></td>
-                  <td><span class="badge-kill-mode">🔬 MASTER CLASS</span></td>
-                  <td>Distinguished engineer protocol traces, silicon physics &amp; extreme-scale tradeoffs</td>
-                  <td>Architect + Context Export</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <div id="all-pattern-chapters">
+          <div class="sessions-feed-list">
 
         <section class="pattern-chapter is-collapsed" id="session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" data-year="2026" data-family="Leadership &amp; Value" data-level="L300" data-control-mode="Shadow Mode -&gt; On-the-Loop">
-          <div class="chapter-header-bar" data-target="#session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world">
-            <div class="chapter-header-left">
-              <span class="chapter-chevron">▶</span>
-              <span class="tree-icon" style="font-size:1.3rem;">💰</span>
-              <h2 class="chapter-title">A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World</h2>
+          <header class="chapter-header-bar post-row-header">
+            <button type="button" class="chapter-expand-trigger post-expand-trigger" aria-expanded="false" aria-controls="body-session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world">
+              <div class="post-trigger-top">
+                <span class="chapter-chevron" aria-hidden="true">▶</span>
+                <div class="chapter-meta-badges">
+                  <span class="year-chip-tag">2026</span>
+                  <span class="nav-pill">Day-1</span>
+                  <span class="nav-pill">L300</span>
+                  <span class="hero-tag">💰 Leadership &amp; Value</span>
+                  <span class="control-mode-pill">⚙️ Shadow Mode -&gt; On-the-Loop</span>
+                </div>
+                <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Expand</span>
+              </div>
+              <div class="post-trigger-copy">
+                <h2 class="chapter-title">A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World</h2>
+                <p class="post-teaser session-row-teaser">When agents commoditize coding, engineering constraints shift to deciding what to build, absorbing review volume, writing down shared context, and governing autonomous actions with external On-the-Loop gates rather than 93%-clicked human approvals.</p>
+              </div>
+            </button>
+            <div class="chapter-header-right post-row-quick-actions" aria-label="Session quick actions">
+              <a href="#announce-2026-agentic-teams-on-the-loop" class="launch-link-chip">📣 Related Launch Brief →</a>
+              <span class="copy-wrap"><button type="button" class="broadcast-btn broadcast-btn-accent broadcast-btn-compact" data-copy-payload="payload-session-context-session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world" aria-label="Copy AI Agent Context Pack for A Leader&#x27;s Guide to Advanced Teams Models in an Agentic World">Agent (.md)</button><span class="copy-status-tip" role="status"></span></span>
             </div>
-            <div class="chapter-header-right">
-              <span class="year-chip-tag">2026</span>
-              <span class="nav-pill">Day-1</span>
-              <span class="hero-tag">Leadership &amp; Value</span>
-              <span class="nav-pill">L300</span>
-              <button type="button" class="chapter-toggle-btn">Expand</button>
-            </div>
-          </div>
-          <div class="chapter-content-body">
+          </header>
+          <div class="chapter-content-body post-collapse-panel" id="body-session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world">
             <div class="session-workbench-subbar">
               <div class="session-subbar-chips">
                 <span class="control-mode-pill">⚙️ Shadow Mode -&gt; On-the-Loop</span>
@@ -832,7 +792,8 @@ if __name__ == &quot;__main__&quot;:
             </div>
           </div>
         </section>
-        </div>
+          </div>
+        </section>
       </div>
     </main>
   </div>
