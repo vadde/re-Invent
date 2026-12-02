@@ -111,8 +111,18 @@ def extract_clean_session_title(dir_name: str, meta: dict, body: str = "") -> st
     heading_m = re.search(r"^#\s+(?:Day-\d+\s+L\d{3}\s*[—–-]\s*)?(.+)", body, re.MULTILINE)
     if heading_m:
         return heading_m.group(1).strip()
-    stripped = re.sub(r"^(?:Day-\d+__)?(?:L\d{3}\s*-\s*)?", "", dir_name.strip()).strip()
+    stripped = re.sub(r"^(?:Day-\d+__)?(?:L\d{3}\s*-\s*)?", "", dir_name.strip(), flags=re.IGNORECASE).strip()
     return stripped or dir_name.strip()
+
+
+def derive_timeless_topic_slug(year: str, clean_title: str, explicit_id: str = "") -> str:
+    """Derive a day-agnostic, level-invariant canonical slug so in-place level upgrades keep stable URLs."""
+    if explicit_id:
+        trimmed = re.sub(rf"^(?:session|topic)-{re.escape(year)}-", "", explicit_id.strip(), flags=re.IGNORECASE)
+        cleaned = re.sub(r"^(?:day-\d+-)+(?:l\d{3}-)?", "", trimmed, flags=re.IGNORECASE)
+        return slugify(cleaned or clean_title)
+    title_no_prefix = re.sub(r"^(?:Day-\d+__?)?(?:L\d{3}\s*[-—–:]?\s*)?", "", clean_title, flags=re.IGNORECASE).strip()
+    return slugify(title_no_prefix or clean_title)
 
 
 def clean_code_content(code: str) -> str:
@@ -693,7 +703,7 @@ def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
             if md_file.name.lower() == "readme.md":
                 continue
             raw = md_file.read_text(encoding="utf-8")
-            meta, _ = parse_frontmatter(raw)
+            meta, body = parse_frontmatter(raw)
             if not meta or meta.get("type", "announcement") != "announcement":
                 continue
             ann_id = str(meta.get("id") or f"announce-{year}-{slugify(md_file.stem)}")
@@ -702,12 +712,14 @@ def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
             linked_sessions = meta.get("linked_sessions", [])
             if isinstance(linked_sessions, str):
                 linked_sessions = [s.strip() for s in linked_sessions.split(",") if s.strip()]
+            clean_body = re.sub(r"(?m)^#\s+.+?\n+", "", body, count=1).strip()
+            clean_body = re.sub(r"(?ms)^##\s*Agent Context Capsule.*?\Z", "", clean_body).strip()
+            body_html = render_markdown(clean_body, anchor_registry) if clean_body else ""
             announcements.append({
                 "id": ann_id,
                 "slug": f"{year}/announcements/{md_file.name}",
                 "year": str(meta.get("year") or year),
-                "day": str(meta.get("day") or "Keynote"),
-                "level": str(meta.get("level") or "L300"),
+                "level": str(meta.get("level") or "L300").upper(),
                 "title": str(meta.get("title") or md_file.stem.replace("_", " ").title()),
                 "impact": str(meta.get("impact") or "Keynote Launch"),
                 "family": str(meta.get("family") or "Agentic AI"),
@@ -721,6 +733,7 @@ def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
                 "linkedin_post": str(meta.get("linkedin_post") or ""),
                 "x_post": str(meta.get("x_post") or ""),
                 "agent_context": str(meta.get("agent_context") or ""),
+                "body_html": body_html,
             })
     return announcements
 
@@ -757,11 +770,11 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
             s_meta, overview_body = parse_frontmatter(overview_raw_full) if overview_file else ({}, "")
 
             clean_title = extract_clean_session_title(session_name, s_meta, overview_body)
-            session_id = str(s_meta.get("id") or f"session-{year}-{slugify(session_name)}")
+            explicit_sid = str(s_meta.get("id") or "")
+            topic_slug = derive_timeless_topic_slug(year, clean_title, explicit_sid)
+            session_id = explicit_sid or f"session-{year}-{topic_slug}"
             anchor_registry[session_id] = session_id
             level = str(s_meta.get("level") or extract_level(session_name)).upper()
-            day_match = re.match(r"^(Day-\d+)", session_name, re.IGNORECASE)
-            day = str(s_meta.get("day") or (day_match.group(1) if day_match else "Session"))
             family = str(s_meta.get("family") or get_family_for_session(session_name, overview_body[:600]))
             control_mode = str(s_meta.get("control_mode") or "On-the-Loop")
             services = str(s_meta.get("services") or family)
@@ -783,7 +796,7 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 m_meta, m_body = parse_frontmatter(raw)
                 title_m = re.search(r"^#\s*(.+)", m_body, re.MULTILINE)
                 title = str(m_meta.get("title") or (title_m.group(1).strip() if title_m else md_file.stem.replace("_", " ").title()))
-                mod_id = f"topic-{year}-{slugify(sdir.name)}-{slugify(md_file.stem)}"
+                mod_id = f"topic-{year}-{topic_slug}-{slugify(md_file.stem)}"
                 anchor_registry[md_file.stem] = mod_id
                 mod_level = str(m_meta.get("level") or level).upper()
                 modules_list.append({
@@ -807,7 +820,7 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 py_code = py_file.read_text(encoding="utf-8")
                 meta = parse_python_module_meta(py_code)
                 title = meta["title"] or py_file.stem.replace("_", " ").title()
-                mod_id = f"topic-{year}-{slugify(sdir.name)}-{slugify(py_file.stem)}"
+                mod_id = f"topic-{year}-{topic_slug}-{slugify(py_file.stem)}"
                 anchor_registry[py_file.stem] = mod_id
                 py_level = (meta["level"] or level).upper()
                 summary_html = f'<p class="md-p">{html.escape(meta["summary"])}</p>' if meta["summary"] else ""
@@ -832,7 +845,7 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 topics_index.append({
                     "id": session_id,
                     "title": clean_title,
-                    "session": f"{year} · {day} · {family}",
+                    "session": f"{year} · {family}",
                     "year": year,
                     "level": level,
                     "services": services,
@@ -840,9 +853,8 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
 
             sessions.append({
                 "id": session_id,
-                "slug": f"{year}/{session_name}",
+                "slug": f"{year}/{topic_slug}",
                 "year": str(s_meta.get("year") or year),
-                "day": day,
                 "name": clean_title,
                 "level": level,
                 "level_label": format_level_label(level),
@@ -934,10 +946,10 @@ def _render_announcements_section(
             target_s = session_by_id.get(sid)
             if target_s:
                 cta_links.append(
-                    f'<a href="#{html.escape(sid)}" class="broadcast-cta">Explore {html.escape(target_s["level_compact"])} Architecture Deep Dive →</a>'
+                    f'<a href="#{html.escape(sid)}" class="broadcast-cta">Explore Architecture Deep Dive →</a>'
                 )
                 quick_links.append(
-                    f'<a href="#{html.escape(sid)}" class="launch-link-chip" title="Jump to paired deep dive">🔬 {html.escape(target_s["level_compact"])} Deep Dive →</a>'
+                    f'<a href="#{html.escape(sid)}" class="launch-link-chip" title="Jump to paired deep dive">🔬 Deep Dive →</a>'
                 )
 
         quick_ctx_btn = ""
@@ -991,7 +1003,6 @@ def _render_announcements_section(
           </header>
           <div class="post-collapse-panel broadcast-expand-body" id="{html.escape(panel_id)}">
             <div class="expanded-meta-strip">
-              <span class="nav-pill">{html.escape(ann["day"])}</span>
               <span class="nav-pill">{html.escape(ann_full_lvl)}</span>
               <span class="control-mode-pill">⚙️ {html.escape(ann["control_mode"])}</span>
             </div>
@@ -1001,6 +1012,7 @@ def _render_announcements_section(
               <ul class="broadcast-deltas">{deltas_html}</ul>
               <div class="broadcast-services-row"><strong>Services &amp; Primitives:</strong> {html.escape(ann["services"])}</div>
             </div>
+            {f'<div class="broadcast-story-body">{ann["body_html"]}</div>' if ann.get("body_html") else ""}
             <div class="broadcast-actions-row">
               <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
                 {''.join(action_buttons)}
@@ -1141,7 +1153,7 @@ def _render_sessions_section(
                 <div class="chapter-meta-badges">
                   <span class="year-chip-tag">{html.escape(s["year"])} · {html.escape(s["level_compact"])}</span>
                   <span class="hero-tag">{fam_icon} {html.escape(s["family"])}</span>
-                  <span class="meta-inline-note">{html.escape(s["day"])} · ⚙️ {html.escape(s["control_mode"])}</span>
+                  <span class="meta-inline-note">⚙️ {html.escape(s["control_mode"])}</span>
                 </div>
                 <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Expand</span>
               </div>
@@ -1295,13 +1307,61 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
     mermaid.initialize({{
       startOnLoad: false,
       theme: 'dark',
+      flowchart: {{
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: 'basis',
+        padding: 22,
+        nodeSpacing: 52,
+        rankSpacing: 68,
+        diagramPadding: 28
+      }},
+      state: {{
+        useMaxWidth: false,
+        padding: 20,
+        nodeSpacing: 48,
+        rankSpacing: 64
+      }},
+      sequence: {{
+        useMaxWidth: true,
+        actorMargin: 56,
+        boxMargin: 16,
+        messageMargin: 42,
+        diagramMarginX: 28,
+        diagramMarginY: 20
+      }},
       themeVariables: {{
         darkMode: true,
         background: 'transparent',
-        primaryColor: '#00f2fe',
-        primaryBorderColor: '#00f2fe',
+        primaryColor: '#132a46',
+        primaryBorderColor: '#38bdf8',
         primaryTextColor: '#f1f5f9',
+        secondaryColor: '#1e1b4b',
+        tertiaryColor: '#0f172a',
         lineColor: '#a855f7',
+        quadrant1Fill: '#0c273d',
+        quadrant2Fill: '#0e3242',
+        quadrant3Fill: '#2c1528',
+        quadrant4Fill: '#291f14',
+        quadrant1TextFill: '#f1f5f9',
+        quadrant2TextFill: '#f1f5f9',
+        quadrant3TextFill: '#f1f5f9',
+        quadrant4TextFill: '#f1f5f9',
+        quadrantTitleFill: '#f8fafc',
+        quadrantXAxisTextFill: '#cbd5e1',
+        quadrantYAxisTextFill: '#cbd5e1',
+        quadrantPointFill: '#38bdf8',
+        quadrantPointTextFill: '#f8fafc',
+        quadrantInternalBorderStrokeFill: '#475569',
+        quadrantExternalBorderStrokeFill: '#334155',
+        xyChart: {{
+          backgroundColor: 'transparent',
+          titleColor: '#f8fafc',
+          xAxisLabelColor: '#cbd5e1',
+          yAxisLabelColor: '#cbd5e1',
+          yAxisTitleColor: '#cbd5e1',
+          plotColorPalette: '#38bdf8'
+        }},
         fontFamily: 'Inter, system-ui, sans-serif'
       }}
     }});
@@ -1694,7 +1754,6 @@ def main():
             "id": a["id"],
             "slug": a["slug"],
             "year": a["year"],
-            "day": a["day"],
             "level": a["level"],
             "title": a["title"],
             "impact": a["impact"],
@@ -1710,7 +1769,6 @@ def main():
             "id": s["id"],
             "name": s["name"],
             "year": s["year"],
-            "day": s["day"],
             "level": s["level"],
             "family": s["family"],
             "control_mode": s["control_mode"],

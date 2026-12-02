@@ -6,63 +6,77 @@
   "total_announcements": 1,
   "total_chapters": 1,
   "total_sessions": 1,
-  "total_topics": 3,
+  "total_topics": 5,
   "announcements": [
     {
       "id": "announce-2026-agentic-teams-on-the-loop",
       "slug": "2026/announcements/01_agentic_org_and_on_the_loop_control.md",
       "year": "2026",
-      "day": "Day-1",
       "level": "L300",
-      "title": "Amazon's Playbook at 26,000+ Production Agents: Execution Got Cheap \u2014 Judgment, Ownership & On-the-Loop Controls Became the Bottleneck",
-      "impact": "Org & Architecture Shift",
+      "title": "Why 93% 'Approve' Prompts Break Human-in-the-Loop\u2014And Amazon's 26,000-Agent Playbook",
+      "impact": "Org Shift \u00b7 On-the-Loop Control",
       "family": "Leadership & Value",
       "control_mode": "Shadow Mode -> On-the-Loop",
       "linked_sessions": [
-        "session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world"
+        "session-2026-agentic-team-models"
       ]
     }
   ],
   "sessions": [
     {
-      "slug": "2026/Day-1__L300 - A leader's guide to advanced teams models in an agentic world",
-      "id": "session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world",
+      "slug": "2026/agentic-team-models",
+      "id": "session-2026-agentic-team-models",
       "name": "A Leader's Guide to Advanced Teams Models in an Agentic World",
       "year": "2026",
-      "day": "Day-1",
       "level": "L300",
       "family": "Leadership & Value",
       "control_mode": "Shadow Mode -> On-the-Loop",
       "linked_announcements": [
         "announce-2026-agentic-teams-on-the-loop"
       ],
-      "topic_count": 2
+      "topic_count": 4
     }
   ],
   "topics": [
     {
       "id": "announce-2026-agentic-teams-on-the-loop",
-      "title": "Amazon's Playbook at 26,000+ Production Agents: Execution Got Cheap \u2014 Judgment, Ownership & On-the-Loop Controls Became the Bottleneck",
+      "title": "Why 93% 'Approve' Prompts Break Human-in-the-Loop\u2014And Amazon's 26,000-Agent Playbook",
       "session": "2026 \u00b7 Launch Broadcast \u00b7 Leadership & Value",
       "year": "2026",
       "level": "L300",
-      "services": "Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator"
+      "services": "On-the-Loop Guardrails, Shadow A/B Parity, Fault Injection Simulator, External Hard Gates"
     },
     {
-      "id": "topic-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world-on-the-loop-ownership-gate",
-      "title": "On-the-Loop Agent Ownership, Pager Pool & Shadow Promotion Contract",
+      "id": "topic-2026-agentic-team-models-deep-dive-playbook-diagnostics",
+      "title": "Deep Dive: Guardrail Playbook & Structural Tension Diagnostics",
       "session": "2026 \u00b7 A Leader's Guide to Advanced Teams Models in an Agentic World",
       "year": "2026",
       "level": "L300",
-      "services": "Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator"
+      "services": "Shadow A/B Testing, External Deterministic Gate, Context Layer, COE & Simulator"
     },
     {
-      "id": "session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world",
-      "title": "A Leader's Guide to Advanced Teams Models in an Agentic World",
-      "session": "2026 \u00b7 Day-1 \u00b7 Leadership & Value",
+      "id": "topic-2026-agentic-team-models-deep-dive-team-topologies-matrix",
+      "title": "Deep Dive: Complete 13-Model Amazon Topology & Pizza Parlor Catalog",
+      "session": "2026 \u00b7 A Leader's Guide to Advanced Teams Models in an Agentic World",
       "year": "2026",
       "level": "L300",
-      "services": "Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator"
+      "services": "Team Topology, Pizza Parlor Container, Project Mantle, Project Weber, Op Squads"
+    },
+    {
+      "id": "topic-2026-agentic-team-models-on-the-loop-ownership-gate",
+      "title": "On-the-Loop Ownership & External Hard-Gate Simulator (Python 3.12+)",
+      "session": "2026 \u00b7 A Leader's Guide to Advanced Teams Models in an Agentic World",
+      "year": "2026",
+      "level": "L300",
+      "services": "On-the-Loop Hard Gates, Shadow A/B Parity, Test Monotonicity, Pizza Parlor Container"
+    },
+    {
+      "id": "session-2026-agentic-team-models",
+      "title": "A Leader's Guide to Advanced Teams Models in an Agentic World",
+      "session": "2026 \u00b7 Leadership & Value",
+      "year": "2026",
+      "level": "L300",
+      "services": "On-the-Loop Hard Gates, Context Layer, Shadow A/B Testing, Pizza Parlor Containers, Fault Injection Simulator"
     }
   ]
 }

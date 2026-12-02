@@ -5,6 +5,15 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 
 ---
 
+## [0.7.0] — 2026-12-02 (`TASK-006` — Visual-First Content Strategy, Route Permanence & Flagship Posts Overhaul)
+### Added
+- Upgraded reusable `.agents/skills/reinvent-content-curator/SKILL.md` (`v2.0`) and committed [`SESSION-EXTRACTOR-V2.md`](../.agents/skills/reinvent-content-curator/SESSION-EXTRACTOR-V2.md) codifying the **5-Beat Visual Essay Arc**, Diagram Selector Cookbook (`mermaid@10.9.1` + `KaTeX`), Master V2 Session Assistant Extractor Prompt, and surgical Gap-Query protocol (`PRD-005`, `SPEC-007`).
+- Modularized curated session workbenches into story-first `README.md` essays + collapsible `deep_dive_*.md` sub-cards (`deep_dive_team_topologies_matrix.md`, `deep_dive_playbook_diagnostics.md`) alongside typed Python verification (`on_the_loop_ownership_gate.py`).
+### Changed
+- Eliminated `Day-N` metadata and `day-1-l300` route tokens completely across `scripts/build-docs.py`, rendered posts, search index breadcrumbs, and `manifest.json` (`Gate 18` enforced); treated `level` strictly as an upgradeable informational badge preserving timeless anchors (`#session-2026-agentic-team-models`, `#topic-2026-agentic-team-models-...`).
+- Enabled Launch Broadcast cards (`build_announcements_catalog` / `_render_announcements_section` + `.broadcast-story-body`) to compile Markdown stories, layman callouts, and Mermaid pictorials cleanly inside expanded Broadcast panels (`docs/site/style.css`).
+- Rebuilt both flagship posts strictly from verified Jonathan Allen & Carrie Wood transcript metrics (`26,000` prod agents, `93%` blind approvals, `34%` vs brownfield reset, `1-in-40` Pizza Parlor container, `2B/day` across `163` businesses, `11,000+` grads, and all `13` Amazon team topologies).
+
 ## [0.6.0] — 2026-12-02 (`TASK-005` — Holistic Blog Typography Scale, Tight Gaps & Down-Sizable Zoom UX)
 ### Changed
 - Re-calibrated visual scale across the entire portal (`SPEC-006`, `PRD-004`): widened reading stage to `1240px`, unlocked OS text-scale cascade (`<meta name="text-scale" content="scale">`), trimmed `.header-glass` to `52px`, consolidated Hero Masthead & Filters (`hero-family-select` dropdown + inline `Expand/Collapse/Focus` + `#overview-toggle-btn`), and compressed card/markdown spacing so **Launch Broadcasts** and **Curated Sessions** both sit clearly above the fold on desktop.
