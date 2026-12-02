@@ -63,14 +63,18 @@ Beat 5: MODULAR DEEP DIVES (`deep_dive_*.md` + `*.py`) & 5-PART AGENT CAPSULE
 - **Max `3–4` crisp sentences per prose paragraph** before breaking into a diagram, chart, math invariant, blockquote analogy, or tight table.
 - **No Raw Unicode Box-Art Dependencies**: Prefer interactive `mermaid@10.9.1` zoomable canvases (full theater support) over verbose bullet walls; where semantic monospace `tree` or `matrix` blocks are used, keep **strict ASCII** characters cleanly inside `┌─...─┐` boxes so macOS (`Python 3.12`) and CI (`Python 3.15+`) align identically (`make test-boxes`).
 
-### Diagram Selector Matrix (`mermaid@10.9.1` Safe Patterns)
+### Diagram Selector & Dynamic Auto-Sizing Laws (`mermaid@10.9.1`)
+Every diagram MUST remain legible at crisp ~`1:1` native scale without text chunking, box truncation, or edge-label collisions:
+1. **Wrap Node & Arrow Copy Deliberately**: Break wide node labels with `<br/>` so no line exceeds **`28–32` characters**, and keep arrow labels crisp (`<= 3–4` words). Never expose raw camelCase state variable IDs (`InTheLoop`)—always use descriptive human labels (or dual-track `flowchart` cards).
+2. **Respect Native Dynamic Canvas Adaptation**: Never rely on cramped single-line chains (`> 1100px` wide) or side-by-side 4+ leaf fanouts under `flowchart TD` (use `flowchart LR` for wide fanouts). The portal automatically waits for `document.fonts.ready`, expands clipped `<foreignObject>` / `<rect>` boxes, and pads `getBBox()` with `28px` margins on all 4 sides—keep copy concise so natural `vbW` fits cleanly on desktop and scales gracefully to `390px` mobile.
+
 | Cognitive Truth to Expose | Best Diagram / Block | Portal Safe Syntax Notes (`sanitize_mermaid`) |
 |---|---|---|
-| Competing governance / risk zones | `quadrantChart` | Plot clean `[0.15, 0.85]` coords; name all 4 quadrants vividly; keep point labels short. |
-| Verified session benchmarks & metrics | `xychart-beta` | Plot ONLY verified transcript/slide numbers; declare explicit units & baseline contrast. |
-| Maturity stages + failure rollback loop | `stateDiagram-v2` | Explicitly draw backward failure arrows (e.g., deviance -> forced gate) not just happy paths. |
-| Runtime control-plane / human handoff | `sequenceDiagram` | Show exact boundary (`LLM Agent` vs `Deterministic Gate` vs `Human Owner`). |
-| Team topology, routing & blast radius | `flowchart TD` / `LR` | Wrap labels containing `:`, `(`, `)`, `?` in `"..."`; avoid raw `<` / `>` (use `≤` / `≥` or HTML entities). |
+| Competing governance / risk zones | `quadrantChart` | Keep quadrant labels `<= 18` chars; place `[x, y]` in `[0.08, 0.90]` so text never crosses dividers. |
+| Verified session benchmarks & metrics | `xychart-beta` | Plot ONLY verified numbers; keep X-axis ticks `<= 12` chars (`"93% Clicks"`) so labels never collide. |
+| Stage transitions + failure rollback | `flowchart TD` w/ `subgraph` lanes or `stateDiagram-v2` | Prefer human-readable multi-line `<br/>` cards over bare state IDs; never wrap `stateDiagram-v2` edge text in `"..."`. |
+| Runtime control-plane / human handoff | `sequenceDiagram` | Never wrap `participant Alias as Label` text in quotes; keep actor labels concise. |
+| Team topology, routing & blast radius | `flowchart TD` / `LR` | Wrap lines at `<= 30` chars with `<br/>`; quote labels with `:`, `(`, `)`, `?`, `%`; use `≤`/`≥` instead of `<`/`>`. |
 | Formal system law or inequality | `$$KaTeX$$` + `spec` | Keep under 2 equations per section; explain every variable cleanly below. |
 
 ---

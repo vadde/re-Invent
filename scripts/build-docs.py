@@ -1307,6 +1307,29 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
     mermaid.initialize({{
       startOnLoad: false,
       theme: 'dark',
+      flowchart: {{
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: 'basis',
+        padding: 22,
+        nodeSpacing: 52,
+        rankSpacing: 68,
+        diagramPadding: 28
+      }},
+      state: {{
+        useMaxWidth: false,
+        padding: 20,
+        nodeSpacing: 48,
+        rankSpacing: 64
+      }},
+      sequence: {{
+        useMaxWidth: true,
+        actorMargin: 56,
+        boxMargin: 16,
+        messageMargin: 42,
+        diagramMarginX: 28,
+        diagramMarginY: 20
+      }},
       themeVariables: {{
         darkMode: true,
         background: 'transparent',

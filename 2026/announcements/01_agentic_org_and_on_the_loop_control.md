@@ -70,12 +70,12 @@ When people hear *"agents make mistakes,"* their instinct is to add another **Ap
 
 ```mermaid
 flowchart LR
-    A["AI Agent Wave (26,000 Agents)"] --> B{"Where Does Verification Live?"}
-    B -->|"Inside Prompts"| C["93% Click Approve Blindly"]
-    C --> D["Normalization of Deviance"]
-    B -->|"Outside LLM (On-the-Loop)"| E["External Hard Tests & Refund Caps"]
-    E --> F["Shadow A/B + Named Human Owner"]
-    F --> G["Safe Scale (2B/day Screening)"]
+    A["AI Agent Wave<br/>(26,000 Prod Agents)"] --> B{"Where Does<br/>Control Live?"}
+    B -->|"Inside Prompts"| C["93% Click Approve<br/>Blindly"]
+    C --> D(["Normalization of Deviance<br/>Silent Drift"])
+    B -->|"Outside LLM"| E["Hard External Tests<br/>& Refund Caps"]
+    E --> F["Shadow A/B +<br/>Named Human Owner"]
+    F --> G(["Safe Scale<br/>2B/day Screening"])
 ```
 
 > **Layman Sanity Check:** Asking a tired developer to click *"Approve"* forty times an hour is like wiring your kitchen stove to beep unless you press *"Confirm Cook"* every thirty seconds—eventually anyone tapes down the button. **On-the-Loop control** is the thermal cutoff valve built directly into the gas pipe: it shuts off automatically at dangerous temperatures without needing human reflexes in the critical path.

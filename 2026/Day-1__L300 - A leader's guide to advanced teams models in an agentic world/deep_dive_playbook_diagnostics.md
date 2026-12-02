@@ -10,12 +10,12 @@ Use this diagnostic table on Monday morning instead of vague checklists. Every f
 
 ```mermaid
 flowchart LR
-    S["Symptom: AI Code Spikes Then Reverts to Baseline"] --> C{"Root Bottleneck?"}
-    C -->|"93% Rubber-Stamp Popups"| G1["Remove Human Click Gate -> Install External Non-LLM Limits"]
-    C -->|"LLM Deletes Failing Tests"| G2["Move Test Harness Outside Agent Workspace"]
-    C -->|"No Shared Spec / Memory"| G3["Fund Context Layer From day one (Matt Toohey)"]
-    C -->|"1-in-3 On-Call Exhaustion"| G4["Wrap Pods in ~40-Person Pizza Parlor (1-in-40)"]
-    C -->|"No L4 Pipeline / Senior IC Burnout"| G5["Hire Grads (Simulators/COE) + Shed Coordination Load"]
+    S["Symptom: AI Code Spikes<br/>Then Reverts to Baseline"] --> C{"Root Bottleneck?"}
+    C -->|"93% Blind Approvals"| G1["Remove Click Gate -> Set<br/>External Non-LLM Limits"]
+    C -->|"LLM Deletes Tests"| G2["Move Test Harness Outside<br/>Agent Write Workspace"]
+    C -->|"Missing Context"| G3["Fund Context Layer<br/>From Day One (Matt Toohey)"]
+    C -->|"1-in-3 Burnout"| G4["Wrap Pods Inside ~40-Person<br/>Pizza Parlor (1-in-40)"]
+    C -->|"Empty L4 Pipeline"| G5["Hire Grads (Simulators/COE)<br/>& Protect Senior ICs"]
 ```
 
 ## Operational Failure-Mode Matrix

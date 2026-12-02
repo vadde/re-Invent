@@ -19,6 +19,29 @@
     mermaid.initialize({
       startOnLoad: false,
       theme: 'dark',
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: 'basis',
+        padding: 22,
+        nodeSpacing: 52,
+        rankSpacing: 68,
+        diagramPadding: 28
+      },
+      state: {
+        useMaxWidth: false,
+        padding: 20,
+        nodeSpacing: 48,
+        rankSpacing: 64
+      },
+      sequence: {
+        useMaxWidth: true,
+        actorMargin: 56,
+        boxMargin: 16,
+        messageMargin: 42,
+        diagramMarginX: 28,
+        diagramMarginY: 20
+      },
       themeVariables: {
         darkMode: true,
         background: 'transparent',
@@ -465,12 +488,12 @@ Hard Policy Caps (≤ Limit) + Test Gates"]
                 <div class="canvas-content-surface">
                   <pre class="mermaid" id="mermaid-diagram-1">
 flowchart LR
-    A[&quot;AI Agent Wave (26,000 Agents)&quot;] --&gt; B{&quot;Where Does Verification Live?&quot;}
-    B --&gt;|&quot;Inside Prompts&quot;| C[&quot;93% Click Approve Blindly&quot;]
-    C --&gt; D[&quot;Normalization of Deviance&quot;]
-    B --&gt;|&quot;Outside LLM (On-the-Loop)&quot;| E[&quot;External Hard Tests &amp; Refund Caps&quot;]
-    E --&gt; F[&quot;Shadow A/B + Named Human Owner&quot;]
-    F --&gt; G[&quot;Safe Scale (2B/day Screening)&quot;]
+    A[&quot;AI Agent Wave&lt;br/&gt;(26,000 Prod Agents)&quot;] --&gt; B{&quot;Where Does&lt;br/&gt;Control Live?&quot;}
+    B --&gt;|&quot;Inside Prompts&quot;| C[&quot;93% Click Approve&lt;br/&gt;Blindly&quot;]
+    C --&gt; D([&quot;Normalization of Deviance&lt;br/&gt;Silent Drift&quot;])
+    B --&gt;|&quot;Outside LLM&quot;| E[&quot;Hard External Tests&lt;br/&gt;&amp; Refund Caps&quot;]
+    E --&gt; F[&quot;Shadow A/B +&lt;br/&gt;Named Human Owner&quot;]
+    F --&gt; G([&quot;Safe Scale&lt;br/&gt;2B/day Screening&quot;])
                   </pre>
                 </div>
               </div>
@@ -571,14 +594,19 @@ flowchart LR
               <div class="canvas-viewport">
                 <div class="canvas-content-surface">
                   <pre class="mermaid" id="mermaid-diagram-2">
-stateDiagram-v2
-    [*] --&gt; InTheLoop: High-frequency Approve Popups
-    InTheLoop --&gt; DevianceDrift: 93% Clicked Approve Blindly
-    DevianceDrift --&gt; SilentFailure: Challenger O-Ring Drift Repeats
-    [*] --&gt; ShadowMode: Run Agent Silently Beside Humans
-    ShadowMode --&gt; OnTheLoop: A/B Parity + Quality Sampling Pass
-    OnTheLoop --&gt; HardGate: External Limit Outside LLM (2B/day)
-    HardGate --&gt; NamedOwner: Deterministic Alert -&gt; Owner Acts
+flowchart TD
+    subgraph TRAP[&quot;Human-in-the-Loop Trap (Fails at Scale)&quot;]
+        direction TB
+        F1[&quot;Interactive Approve Popups&lt;br/&gt;High-Frequency Interrupts&quot;] --&gt;|&quot;93% Clicked Blindly&quot;| F2[&quot;Normalization of Deviance&lt;br/&gt;Warning Fatigue Sets In&quot;]
+        F2 --&gt;|&quot;Repeated Drift&quot;| F3([&quot;Silent Production Failure&lt;br/&gt;Challenger O-Ring Pattern&quot;])
+    end
+
+    subgraph PROD[&quot;Amazon Production Track (On-the-Loop)&quot;]
+        direction TB
+        S1[&quot;Shadow Mode Execution&lt;br/&gt;Run Silently Beside Humans&quot;] --&gt;|&quot;A/B + Quality Sampling&quot;| S2[&quot;On-the-Loop Autonomy&lt;br/&gt;Agents Act · Metrics Watch&quot;]
+        S2 --&gt;|&quot;2B/day Hard Limits&quot;| S3[&quot;External Deterministic Gate&lt;br/&gt;Enforced Outside LLM&quot;]
+        S3 --&gt;|&quot;Threshold Alert Only&quot;| S4([&quot;Named Human Owner Acts&lt;br/&gt;Clear Accountability&quot;])
+    end
                   </pre>
                 </div>
               </div>
@@ -800,14 +828,14 @@ flowchart LR
                 <div class="canvas-content-surface">
                   <pre class="mermaid" id="mermaid-diagram-7">
 flowchart TD
-    L4[&quot;L4 Intern / New Grad (11,000+ Hired)&quot;] --&gt; SIM[&quot;Airline Co-Pilot Simulator Rigor (1,500h / 13 ATP / 2yr Scenarios)&quot;]
-    SIM --&gt; G1[&quot;Fault Injection Simulator&quot;]
-    SIM --&gt; G2[&quot;Shadowed Pizza-Parlor On-Call&quot;]
-    SIM --&gt; G3[&quot;Correction of Error (COE) Audits&quot;]
-    G1 --&gt; J[&quot;Judgment (&#x27;Right a Lot&#x27;): Disconfirm Own Beliefs&quot;]
+    L4[&quot;L4 Intern / New Grad&lt;br/&gt;(11,000+ Hired)&quot;] --&gt; SIM[&quot;Airline Co-Pilot Simulator Rigor&lt;br/&gt;(1,500h · 13 ATP · 2yr Scenarios)&quot;]
+    SIM --&gt; G1[&quot;Fault Injection&lt;br/&gt;Simulator&quot;]
+    SIM --&gt; G2[&quot;Shadowed Pizza-Parlor&lt;br/&gt;1-in-40 On-Call&quot;]
+    SIM --&gt; G3[&quot;Correction of Error&lt;br/&gt;(COE) Reviews&quot;]
+    G1 --&gt; J[&quot;Judgment (&#x27;Right a Lot&#x27;)&lt;br/&gt;Disconfirm Own Beliefs&quot;]
     G2 --&gt; J
     G3 --&gt; J
-    J --&gt; HUM[&quot;Culture Humility: &#x27;I Don&#x27;t Know — Let Me Get Back to You&#x27;&quot;]
+    J --&gt; HUM([&quot;Culture Humility&lt;br/&gt;&#x27;I Don&#x27;t Know — Let Me Get Back to You&#x27;&quot;])
                   </pre>
                 </div>
               </div>
@@ -872,12 +900,12 @@ flowchart TD
                 <div class="canvas-content-surface">
                   <pre class="mermaid" id="mermaid-diagram-8">
 flowchart LR
-    S[&quot;Symptom: AI Code Spikes Then Reverts to Baseline&quot;] --&gt; C{&quot;Root Bottleneck?&quot;}
-    C --&gt;|&quot;93% Rubber-Stamp Popups&quot;| G1[&quot;Remove Human Click Gate -&gt; Install External Non-LLM Limits&quot;]
-    C --&gt;|&quot;LLM Deletes Failing Tests&quot;| G2[&quot;Move Test Harness Outside Agent Workspace&quot;]
-    C --&gt;|&quot;No Shared Spec / Memory&quot;| G3[&quot;Fund Context Layer From day one (Matt Toohey)&quot;]
-    C --&gt;|&quot;1-in-3 On-Call Exhaustion&quot;| G4[&quot;Wrap Pods in ~40-Person Pizza Parlor (1-in-40)&quot;]
-    C --&gt;|&quot;No L4 Pipeline / Senior IC Burnout&quot;| G5[&quot;Hire Grads (Simulators/COE) + Shed Coordination Load&quot;]
+    S[&quot;Symptom: AI Code Spikes&lt;br/&gt;Then Reverts to Baseline&quot;] --&gt; C{&quot;Root Bottleneck?&quot;}
+    C --&gt;|&quot;93% Blind Approvals&quot;| G1[&quot;Remove Click Gate -&gt; Set&lt;br/&gt;External Non-LLM Limits&quot;]
+    C --&gt;|&quot;LLM Deletes Tests&quot;| G2[&quot;Move Test Harness Outside&lt;br/&gt;Agent Write Workspace&quot;]
+    C --&gt;|&quot;Missing Context&quot;| G3[&quot;Fund Context Layer&lt;br/&gt;From Day One (Matt Toohey)&quot;]
+    C --&gt;|&quot;1-in-3 Burnout&quot;| G4[&quot;Wrap Pods Inside ~40-Person&lt;br/&gt;Pizza Parlor (1-in-40)&quot;]
+    C --&gt;|&quot;Empty L4 Pipeline&quot;| G5[&quot;Hire Grads (Simulators/COE)&lt;br/&gt;&amp; Protect Senior ICs&quot;]
                   </pre>
                 </div>
               </div>

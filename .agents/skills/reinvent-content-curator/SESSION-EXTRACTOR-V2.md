@@ -96,7 +96,9 @@ All diagrams below compile cleanly through `sanitize_mermaid` (`scripts/build-do
    - Write edge labels cleanly **without surrounding quotes** (`StateA --> StateB: Reason label`) because Mermaid renders quotes literally on transition text! Avoid colons inside state descriptions.
 4. **`sequenceDiagram` (Control-Plane vs LLM vs Human Gate)**:
    - Write `participant Gate as External Non-LLM Gate` **without surrounding quotes** (Mermaid prints quotes literally in sequence actor boxes!); represent forced rejections with `--x` or `-->>`.
-5. **`flowchart TD` / `LR` (Causal Loops & Team Topologies)**:
-   - Always quote node text containing `/`, `(`, `)`, `:`, or `%` (`A["Human Clicks Approve (93% Deviance)"]`). When a single parent fans out to **`>= 3` multi-line leaf nodes**, use **`flowchart LR`** (instead of `flowchart TD`) so the SVG stacks vertically at crisp readable scale rather than shrinking into a flat horizontal ribbon! Use `≤` / `≥` instead of raw `<` / `>`.
+5. **`flowchart TD` / `LR` (Causal Loops, States & Team Topologies)**:
+   - Wrap box copy using `<br/>` (`<= 28–32` chars per line) and keep arrow labels `<= 24` chars so boxes breathe naturally with generous padding rather than stretching across `1700px+`.
+   - Always prefer dual-lane `flowchart TD` with descriptive `<br/>` titles (`subgraph`) when `stateDiagram-v2` would otherwise display cryptic CamelCase identifiers or tightly sandwiched arrow text.
+   - Always quote node text containing `/`, `(`, `)`, `:`, or `%` (`A["Human Clicks Approve<br/>(93% Deviance)"]`). When a single parent fans out to **`>= 3` multi-line leaf nodes**, use **`flowchart LR`** (instead of `flowchart TD`) so the SVG stacks vertically at crisp readable scale rather than shrinking into a flat horizontal ribbon! Use `≤` / `≥` instead of raw `<` / `>`.
 6. **Display Equations (`$$KaTeX$$`)**:
    - Place on isolated blank-line-separated blocks so `render_markdown` (`lines 348–356`) emits `.katex-display` wrappers safely.

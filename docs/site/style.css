@@ -1109,12 +1109,12 @@ body {
 
 .canvas-viewport {
   overflow: auto;
-  padding: 32px 24px;
+  padding: 28px 24px;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 240px;
-  max-height: 640px;
+  justify-content: safe center;
+  align-items: safe center;
+  min-height: 220px;
+  max-height: 760px;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -1129,19 +1129,19 @@ body {
   transform-origin: center top;
   transition: transform 0.12s ease-out;
   display: flex;
-  justify-content: center;
-  align-items: center;
+  justify-content: safe center;
+  align-items: safe center;
   margin: 0 auto;
   text-align: center;
   width: 100%;
   max-width: 100%;
 }
 
-/* CRITICAL SVG LAYOUT RULES (100% AUTO-FIT SPACE UTILIZATION) */
+/* CRITICAL SVG LAYOUT RULES (DYNAMIC AUTO-ADAPTIVE SIZING + ZERO CLIPPING) */
 .mermaid {
   display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
+  justify-content: safe center !important;
+  align-items: safe center !important;
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 auto !important;
@@ -1150,12 +1150,32 @@ body {
 
 .mermaid svg {
   display: block !important;
-  width: 100% !important;
+  width: min(100%, var(--svg-natural-width, 100%)) !important;
   max-width: 100% !important;
   height: auto !important;
-  max-height: 580px !important;
+  max-height: min(740px, 84vh) !important;
   object-fit: contain;
   margin: 0 auto;
+  overflow: visible !important;
+}
+
+.mermaid .nodeLabel,
+.mermaid .edgeLabel,
+.mermaid foreignObject,
+.mermaid foreignObject > div {
+  overflow: visible !important;
+  line-height: 1.38 !important;
+}
+
+.mermaid span.edgeLabel:empty {
+  display: none !important;
+  padding: 0 !important;
+}
+
+.mermaid .edgeLabel:not(:empty) .labelBkg,
+.mermaid span.edgeLabel:not(:empty) {
+  padding: 3px 9px !important;
+  border-radius: 6px;
 }
 
 .canvas-caption {
@@ -3233,7 +3253,17 @@ body[data-density="skim"] .problems-catalog {
 
 @media (max-width: 640px) {
   .broadcast-card {
-    padding: 20px 18px;
+    padding: 14px 12px;
+  }
+
+  .canvas-header-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .canvas-viewport {
+    padding: 16px 10px;
   }
 
   .portal-live-status {

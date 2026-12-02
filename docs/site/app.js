@@ -542,8 +542,8 @@
         });
         setTimeout(() => {
           STATE.isBatchExpanding = false;
-          renderVisibleDiagrams();
-        }, 50);
+          triggerDiagramRenders(document);
+        }, 60);
         HapticAudio.expand();
       });
     }
@@ -1600,9 +1600,87 @@
   let mermaidCounter = 0;
   let mermaidObserver = null;
 
+  function normalizeRenderedMermaidSvg(svgEl) {
+    if (!svgEl) return;
+
+    // 1. Auto-expand tight foreignObject text boxes & backdrop rects cleanly (skip empty edge labels)
+    svgEl.querySelectorAll('foreignObject').forEach(fo => {
+      if (!fo.textContent || !fo.textContent.trim()) return;
+      const inner = fo.querySelector('div, span');
+      if (!inner) return;
+      const curW = parseFloat(fo.getAttribute('width') || '0');
+      const curH = parseFloat(fo.getAttribute('height') || '0');
+      const needW = Math.ceil(inner.scrollWidth + 14);
+      const needH = Math.ceil(inner.scrollHeight + 8);
+      const dw = needW > curW ? needW - curW : 0;
+      const dh = needH > curH ? needH - curH : 0;
+      if (dw > 0) {
+        const curX = parseFloat(fo.getAttribute('x') || '0');
+        fo.setAttribute('x', String(curX - dw / 2));
+        fo.setAttribute('width', String(needW));
+      }
+      if (dh > 0) {
+        const curY = parseFloat(fo.getAttribute('y') || '0');
+        fo.setAttribute('y', String(curY - dh / 2));
+        fo.setAttribute('height', String(needH));
+      }
+      if (dw > 0 || dh > 0) {
+        const nodeGroup = fo.closest('.node, g.statediagram-state');
+        const box = nodeGroup ? nodeGroup.querySelector('rect.basic, rect.outer, rect') : null;
+        if (box) {
+          const bw = parseFloat(box.getAttribute('width') || '0');
+          const bh = parseFloat(box.getAttribute('height') || '0');
+          const bx = parseFloat(box.getAttribute('x') || '0');
+          const by = parseFloat(box.getAttribute('y') || '0');
+          if (bw > 0 && dw > 0) {
+            box.setAttribute('x', String(bx - dw / 2));
+            box.setAttribute('width', String(bw + dw));
+          }
+          if (bh > 0 && dh > 0) {
+            box.setAttribute('y', String(by - dh / 2));
+            box.setAttribute('height', String(bh + dh));
+          }
+        }
+      }
+    });
+
+    // 2. Wrap true rendered ink bounding box with uniform breathing space on all 4 sides
+    const pad = 28;
+    try {
+      const bbox = svgEl.getBBox();
+      if (bbox && bbox.width > 0 && bbox.height > 0) {
+        const vbX = Math.floor(bbox.x - pad);
+        const vbY = Math.floor(bbox.y - pad);
+        const vbW = Math.ceil(bbox.width + pad * 2);
+        const vbH = Math.ceil(bbox.height + pad * 2);
+        svgEl.setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
+        svgEl.setAttribute('width', String(vbW));
+        svgEl.setAttribute('height', String(vbH));
+        svgEl.style.aspectRatio = `${vbW} / ${vbH}`;
+        svgEl.style.maxWidth = '100%';
+        svgEl.style.setProperty('--svg-natural-width', `${vbW}px`);
+        return;
+      }
+    } catch (_) {
+      // Fallback safely to Mermaid-supplied viewBox when SVG isn't laid out yet
+    }
+
+    const vb = svgEl.getAttribute('viewBox');
+    if (vb) {
+      const parts = vb.trim().split(/[\s,]+/).map(Number);
+      if (parts.length >= 4 && parts[2] > 0 && parts[3] > 0) {
+        svgEl.setAttribute('width', String(parts[2]));
+        svgEl.setAttribute('height', String(parts[3]));
+        svgEl.style.aspectRatio = `${parts[2]} / ${parts[3]}`;
+        svgEl.style.setProperty('--svg-natural-width', `${parts[2]}px`);
+      }
+    }
+  }
+
   async function renderMermaidElement(el) {
     if (!window.mermaid || !el) return;
     if (el.dataset.processed === "true" || el.dataset.processed === "rendering") return;
+    if (el.offsetParent === null && !el.closest('dialog[open]')) return;
 
     if (!el.id) {
       el.id = 'mermaid-dyn-' + (++mermaidCounter);
@@ -1613,25 +1691,16 @@
 
     el.dataset.processed = "rendering";
     try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
       const renderId = 'svg-' + el.id.replace(/[^a-zA-Z0-9_-]/g, '_') + '-' + Math.random().toString(36).substr(2, 6);
       const { svg, bindFunctions } = await window.mermaid.render(renderId, code);
       el.innerHTML = svg;
       if (bindFunctions) bindFunctions(el);
 
-      // Safari & Cross-Browser Sizing Normalization:
-      // Inject explicit intrinsic width, height, and aspect-ratio from viewBox so WebKit doesn't collapse to 0x0
-      const svgEl = el.querySelector('svg');
-      if (svgEl) {
-        const vb = svgEl.getAttribute('viewBox');
-        if (vb) {
-          const parts = vb.trim().split(/[\s,]+/).map(Number);
-          if (parts.length >= 4 && parts[2] > 0 && parts[3] > 0) {
-            svgEl.setAttribute('width', parts[2]);
-            svgEl.setAttribute('height', parts[3]);
-            svgEl.style.aspectRatio = `${parts[2]} / ${parts[3]}`;
-          }
-        }
-      }
+      // Safari & Dynamic Bounding-Box Padding Normalization (zero clipping on all 4 edges)
+      normalizeRenderedMermaidSvg(el.querySelector('svg'));
 
       el.dataset.processed = "true";
     } catch (e) {
@@ -1647,6 +1716,7 @@
     if (!targets.length) return;
     const vh = window.innerHeight;
     targets.forEach(el => {
+      if (el.closest('details:not([open])') || el.closest('.post-collapse-panel[hidden]')) return;
       const r = el.getBoundingClientRect();
       if (r.top < vh + 600 && r.bottom > -600 && (r.width > 0 || r.height > 0 || el.offsetParent !== null)) {
         if (mermaidObserver) mermaidObserver.unobserve(el);
@@ -1659,7 +1729,7 @@
     renderVisibleDiagrams(container);
     if (!window.mermaid || !container || STATE.isBatchExpanding) return;
     container.querySelectorAll('.mermaid:not([data-processed="true"]):not([data-processed="rendering"])').forEach(el => {
-      if (!el.closest('details:not([open])')) {
+      if (!el.closest('details:not([open])') && !el.closest('.post-collapse-panel[hidden]')) {
         if (mermaidObserver) mermaidObserver.unobserve(el);
         renderMermaidElement(el);
       }
@@ -1709,7 +1779,7 @@
     document.querySelectorAll('.problem-card, .theory-details, .md-details').forEach(details => {
       details.addEventListener('toggle', () => {
         if (details.open && !STATE.isBatchExpanding) {
-          renderVisibleDiagrams(details);
+          triggerDiagramRenders(details);
         }
       });
     });

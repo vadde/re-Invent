@@ -49,14 +49,19 @@ When Amazon deployed **`500+` builders** into traditional squads with agentic to
 In Diane Vaughan's analysis of the **Space Shuttle *Challenger*** failures (**Nov 1981, Jan 1985, Apr 1985, disaster Jan 28 1986**), every safe flight with damaged O-rings taught engineers to treat warning signs as normal. Interactive AI approval popups trigger the identical mathematical collapse: human attention decays faster than agent speed.
 
 ```mermaid
-stateDiagram-v2
-    [*] --> InTheLoop: High-frequency Approve Popups
-    InTheLoop --> DevianceDrift: 93% Clicked Approve Blindly
-    DevianceDrift --> SilentFailure: Challenger O-Ring Drift Repeats
-    [*] --> ShadowMode: Run Agent Silently Beside Humans
-    ShadowMode --> OnTheLoop: A/B Parity + Quality Sampling Pass
-    OnTheLoop --> HardGate: External Limit Outside LLM (2B/day)
-    HardGate --> NamedOwner: Deterministic Alert -> Owner Acts
+flowchart TD
+    subgraph TRAP["Human-in-the-Loop Trap (Fails at Scale)"]
+        direction TB
+        F1["Interactive Approve Popups<br/>High-Frequency Interrupts"] -->|"93% Clicked Blindly"| F2["Normalization of Deviance<br/>Warning Fatigue Sets In"]
+        F2 -->|"Repeated Drift"| F3(["Silent Production Failure<br/>Challenger O-Ring Pattern"])
+    end
+
+    subgraph PROD["Amazon Production Track (On-the-Loop)"]
+        direction TB
+        S1["Shadow Mode Execution<br/>Run Silently Beside Humans"] -->|"A/B + Quality Sampling"| S2["On-the-Loop Autonomy<br/>Agents Act · Metrics Watch"]
+        S2 -->|"2B/day Hard Limits"| S3["External Deterministic Gate<br/>Enforced Outside LLM"]
+        S3 -->|"Threshold Alert Only"| S4(["Named Human Owner Acts<br/>Clear Accountability"])
+    end
 ```
 
 ### First-Principles Theory & Logical Invariant
@@ -161,14 +166,14 @@ The **Stanford Digital Economy** chart framed the real structural inflection cle
 
 ```mermaid
 flowchart TD
-    L4["L4 Intern / New Grad (11,000+ Hired)"] --> SIM["Airline Co-Pilot Simulator Rigor (1,500h / 13 ATP / 2yr Scenarios)"]
-    SIM --> G1["Fault Injection Simulator"]
-    SIM --> G2["Shadowed Pizza-Parlor On-Call"]
-    SIM --> G3["Correction of Error (COE) Audits"]
-    G1 --> J["Judgment ('Right a Lot'): Disconfirm Own Beliefs"]
+    L4["L4 Intern / New Grad<br/>(11,000+ Hired)"] --> SIM["Airline Co-Pilot Simulator Rigor<br/>(1,500h · 13 ATP · 2yr Scenarios)"]
+    SIM --> G1["Fault Injection<br/>Simulator"]
+    SIM --> G2["Shadowed Pizza-Parlor<br/>1-in-40 On-Call"]
+    SIM --> G3["Correction of Error<br/>(COE) Reviews"]
+    G1 --> J["Judgment ('Right a Lot')<br/>Disconfirm Own Beliefs"]
     G2 --> J
     G3 --> J
-    J --> HUM["Culture Humility: 'I Don't Know — Let Me Get Back to You'"]
+    J --> HUM(["Culture Humility<br/>'I Don't Know — Let Me Get Back to You'"])
 ```
 
 > **Layman Example — Why Airlines Never Skip Co-Pilot Simulators:** An airline CEO told Carrie Wood a blunt operational reality: **a newly certified first officer's first flight with real passengers carries genuine risk**. That is why airlines require **`1,500` flight hours** in other aircraft, **`13` ATP exams**, and **two full years of simulator training** before handing young pilots live cockpit emergencies. Software organizations need that exact simulator bridge for early-career builders—using **Fault Injection Simulator**, shadowed **`1-in-40` on-call**, and **Correction of Error reviews** to forge judgment safely before production outages strike!
