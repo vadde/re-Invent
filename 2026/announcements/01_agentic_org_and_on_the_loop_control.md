@@ -6,6 +6,9 @@ level: L300
 title: "Why 93% 'Approve' Prompts Break Human-in-the-Loop—And Amazon's 26,000-Agent Playbook"
 impact: Org Shift · On-the-Loop Control
 family: Leadership & Value
+speakers:
+  - "Jonathan Allen (Executive in Residence, Amazon)"
+  - "Carrie Wood (Senior Talent & Transformation, Amazon HR)"
 control_mode: Shadow Mode -> On-the-Loop
 services: On-the-Loop Guardrails, Shadow A/B Parity, Fault Injection Simulator, External Hard Gates
 read_time: 3 min
@@ -16,7 +19,7 @@ metrics:
   - "93% | Prompts Clicked Approve Blindly"
   - "34% vs 0% | Harness Gain vs Brownfield Net"
   - "1 in 40 | Pizza Parlor On-Call Load"
-hook: "Amazon runs 26,000 production agents—yet Jonathan Allen and Carrie Wood warn that 'human-in-the-loop' fails fast when teams blindly click Approve on 93% of permission prompts. Worse, dropping 500+ builders into brownfield squads spiked short-term output before snapping right back to zero—exposing context layers, external non-LLM gates, and 40-person Pizza Parlor containers as the real levers."
+hook: "Amazon runs 26,000 production agents—yet Jonathan and Carrie warn that 'human-in-the-loop' fails fast when teams blindly click Approve on 93% of permission prompts. Worse, dropping 500+ builders into brownfield squads spiked short-term output before snapping right back to zero—exposing context layers, external non-LLM gates, and 40-person Pizza Parlor containers as the real levers."
 deltas:
   - "Human-in-the-Loop -> On-the-Loop: Replace 93% rubber-stamp popups with Shadow A/B testing, named owners, and hard gates outside the LLM."
   - "Coding Speed -> Context & Review Bottleneck: Follow Matt Toohey's regret ('invest in the context layer from day one') and stop agents from deleting failing tests."

@@ -16,7 +16,7 @@ Use this skill for **every** Launch Broadcast (`<YEAR>/announcements/*.md`), Ses
 
 ## 1. Pre-Curation Hygiene & Epistemic Firewall (`Zero Exceptions`)
 
-1. **Privacy & Capture Firewall**: Keep all local images (`*.png`, `*.jpg`, `*.webp`, `*.mp4`, `Screenshot*`), `session_highlights.md`, `raw_notes.md`, and `_internal/` strictly local & untracked. Never reference screenshot filenames, capture counts, or local filesystem paths (`/Users/`, `file://`) in committed Markdown or HTML.
+1. **Privacy & Capture Firewall**: Keep all local images (`*.png`, `*.jpg`, `*.webp`, `*.mp4`, `Screenshot*`), `*highlights*.md`, `raw_notes.md`, and `_internal/` strictly local & untracked. Never reference screenshot filenames, capture counts, or local filesystem paths (`/Users/`, `file://`) in committed Markdown or HTML.
 2. **Sanitization**: Mask all AWS account IDs with `111122223333`, remove internal domains/tokens/credentials/emails.
 3. **Strict Transcript / Empirical Honesty**:
    - Cite speaker names, roles, quotes, dates, and numbers **only** when directly grounded in transcripts, verified slides, or `@vadde`'s Session Assistant outputs.
@@ -33,7 +33,9 @@ Use this skill for **every** Launch Broadcast (`<YEAR>/announcements/*.md`), Ses
 | Rule | Implementation Contract | Why It Matters |
 |---|---|---|
 | **Zero `Day-N` Emission** | Never include `day:` in YAML frontmatter or `Day-1` / `day-1__l300` strings in titles, prose, IDs, slugs, or search breadcrumbs. | One topic often spans multiple conference days; conference day adds clutter, zero architectural value. |
-| **Level Is Informational Only** | Keep `level:` (`Keynote` / `L100`–`L500`) purely as a small UI tag badge (`data-level`). **Never** embed `l300`/`l400` in `id:` or module anchors (`#session-2026-agentic-team-models`). | Never spawn duplicate posts at multiple levels — **upgrade the same post in place** while preserving permalink permanence. |
+| **Level Is Informational Only** | Keep `level:` (`Keynote` / `L100`–`L500`) purely as a uniform **Emerald** badge (`year-chip-tag`). **Never** embed `l300`/`l400` in `id:` or module anchors (`#session-2026-agentic-team-models`). | Never spawn duplicate posts at multiple levels — **upgrade the same post in place** while preserving permalink permanence. |
+| **Uniform Semantic Pill Colors** | Use identical category colors across Broadcasts, Sessions, and Sub-Cards: **Emerald** (`Year · Level`), **Cyan** (`Family`), **Warm Amber** (`Speakers 🎤`), **Violet** (`Control Mode ⚙️`). | Readers decode metadata identically across the entire site at a glance. |
+| **Speakers in Labels, Not Titles** | Place speaker full names + titles/roles (when present; omit gracefully if absent) inside YAML `speakers:` (`"Full Name (Role, Org)"`). Never stuff speaker names into Broadcast/Session `title:` strings, and use **first names** for labeled session speakers in card prose *(keeping full names + roles for third-party cited voices & external LinkedIn/X copy)*. | Keeps titles crisp & memorable while avoiding pronoun/Matt-vs-Matt collisions and incomplete social exports. |
 | **Timeless Canonical Slugs** | Format every announcement `id: announce-<year>-<topic-slug>` and every session `id: session-<year>-<topic-slug>`. Cross-link bidirectionally via `linked_sessions` & `linked_announcements`. | `topic-<year>-<topic-slug>-<module>` module anchors stay resilient across local directory names or future level upgrades. |
 
 ---
@@ -83,12 +85,12 @@ Every diagram MUST remain legible at crisp ~`1:1` native scale without text chun
 
 ### Tier 1 — Launch Broadcast (`<YEAR>/announcements/0X_<topic>.md`)
 - **Purpose**: Stop-scrolling story hook + 1 visual diagram/comparison + social-ready framing funneling straight into the Deep-Dive Workbench.
-- **Required YAML**: `type: announcement`, `id`, `year`, `level`, `title`, `impact`, `family`, `control_mode`, `services`, `read_time`, `linked_sessions`, `metrics` (`3–4`), `hook` (sharply worded `40–65` words naming real speakers/numbers), `deltas` (`3–4` shifts), `linkedin_post`, `x_post`, `agent_context`.
+- **Required YAML**: `type: announcement`, `id`, `year`, `level`, `title` (speaker-free), `impact`, `family`, `speakers` (`["Full Name (Role, Org)"]` or `["Full Name"]` when title absent), `control_mode`, `services`, `read_time`, `linked_sessions`, `metrics` (`3–4`), `hook` (`40–65` words; first names allowed when speakers are labeled above), `deltas` (`3–4` shifts), `linkedin_post` (full speaker attribution for off-site readers), `x_post`, `agent_context`.
 - **Markdown Body**: Compiled directly inside `.broadcast-story-body`! Include a tight narrative contrast (`old assumption vs transcript reality`), **1 high-contrast Mermaid diagram**, and **1 crisp Layman Analogy** (`<blockquote class="callout-glass">`). Do NOT duplicate raw `# Agent Context Capsule` fences inside the body since YAML drives the 1-click Copy button cleanly.
 
 ### Tier 2 — Core Session Workbench (`<YEAR>/<Session>/README.md`)
 - **Purpose**: Tight `4–5 min` visual essay (all **5 Beats**, `3–5` Mermaid diagrams/charts, `KaTeX` core invariant, speaker stories, and Layman analogies).
-- **Required YAML**: `id`, `year`, `level`, `title`, `family`, `control_mode`, `services`, `read_time`, `linked_announcements`, `tldr`, `metrics` (`4–6`), `agent_context`.
+- **Required YAML**: `id`, `year`, `level`, `title` (speaker-free), `family`, `speakers`, `control_mode`, `services`, `read_time`, `linked_announcements`, `tldr`, `metrics` (`4–6`), `agent_context`.
 
 ### Tier 2B — Modular Sub-Cards (`<YEAR>/<Session>/deep_dive_*.md` & `*.py`)
 - Move dense comprehensive taxonomies (*complete team topology catalog, full tension/friction matrix, testable Monday diagnostic checklists*) into `deep_dive_*.md` files cleanly so `README.md` stays electric and scannable.

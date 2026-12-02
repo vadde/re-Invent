@@ -4,12 +4,15 @@ year: 2026
 level: L300
 title: "A Leader's Guide to Modernizing Systems for AI, with AI"
 family: Leadership & Value
+speakers:
+  - "Sree Ratnasinghe (Strategic Software Business Lead, AWS)"
+  - "Matthias Patzak (Executive in Residence, AWS · ex-CTO AutoScout24)"
 control_mode: Sort-Unlock-Decide-Start · Context + MCP Gateway
 services: AWS Transform (ARA & MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, Apache Spark, AWS Lambda
 read_time: 6 min
 linked_announcements:
   - announce-2026-modernizing-for-ai-with-ai
-tldr: "Up to 70% of Fortune 500 software is older than 20 years, yet 'fix foundations first' vs 'show AI first' is a false deadlock. Sree Ratnasinghe and Matthias Patzak prove AI jumps from ~30% to 85% code accuracy only when leaders triage Zones A-D, run Cyber Monday-style Agent Storming, decouple monoliths behind an MCP gateway, map 3x3 context files, and own parallel cutover decisions."
+tldr: "Up to 70% of Fortune 500 software is older than 20 years, yet 'fix foundations first' vs 'show AI first' is a false deadlock. Sree and Matthias prove AI jumps from ~30% to 85% code accuracy only when leaders triage Zones A-D, run Cyber Monday-style Agent Storming, decouple monoliths behind an MCP gateway, map 3x3 context files, and own parallel cutover decisions."
 metrics:
   - "70% | Fortune 500 Software >20 Yrs Old"
   - "30% -> 85% | BCG Accuracy After Context Map"
@@ -36,11 +39,11 @@ agent_context: |
 
 ## Cold Open: Cyber Monday, the False Binary & the Six Keys to the Vault
 
-**Sree Ratnasinghe** *(AWS Strategic Software Business Lead, Raleigh)* and **Matthias Patzak** *(AWS Executive in Residence & former CTO of AutoScout24, Munich)* opened with the boardroom deadlock stalling **82%** of organizations planning agentic integration: engineers insist *"fix the foundations first,"* while finance demands *"show AI results first."*
+**Sree** *(Raleigh)* and **Matthias** *(Munich)* opened with the boardroom deadlock stalling **82%** of organizations planning agentic integration: engineers insist *"fix the foundations first,"* while finance demands *"show AI results first."*
 
 In reality, up to **`70%` of Fortune 500 software is older than `20` years** (McKinsey), and understanding legacy business rules has always cost more than typing new code. Both camps lose when forced into series:
 
-> **"AI is an amplifier. It amplifies the strengths and weaknesses of your organization... Coding isn't really the primary bottleneck, but still such projects—they are a beast."** — *Sree Ratnasinghe & Matthias Patzak*
+> **"AI is an amplifier. It amplifies the strengths and weaknesses of your organization... Coding isn't really the primary bottleneck, but still such projects—they are a beast."** — *Sree & Matthias*
 
 Their core playbook breaks modernization into a **Four-Act Route (`SORT -> UNLOCK -> DECIDE -> START`)** powered by **The Six Keys to the Vault**:
 

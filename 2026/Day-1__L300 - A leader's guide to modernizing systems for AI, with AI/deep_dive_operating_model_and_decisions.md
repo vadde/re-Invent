@@ -6,7 +6,7 @@ services: AWS Transform (ARA & MODA), Parallel Shadow Run, Experience-Based Acce
 
 # Two-Track Delivery, Parallel Verification & Leadership's 3 Calls
 
-> **"What you cannot delegate is decision making—and the decisions you have to make are what is the first system we want to modernize, how to fund it, and how to organize... Become ready by starting, not wait until you feel ready."** — *Sree Ratnasinghe & Matthias Patzak*
+> **"What you cannot delegate is decision making—and the decisions you have to make are what is the first system we want to modernize, how to fund it, and how to organize... Become ready by starting, not wait until you feel ready."** — *Sree & Matthias*
 
 Most modernization failures are **not** compiler failures—they happen when organizations weld AI code velocity onto waterfall governance, vague ownership, and multi-year blind budgets.
 

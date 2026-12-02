@@ -16,6 +16,10 @@
       "title": "Why 93% 'Approve' Prompts Break Human-in-the-Loop\u2014And Amazon's 26,000-Agent Playbook",
       "impact": "Org Shift \u00b7 On-the-Loop Control",
       "family": "Leadership & Value",
+      "speakers": [
+        "Jonathan Allen (Executive in Residence, Amazon)",
+        "Carrie Wood (Senior Talent & Transformation, Amazon HR)"
+      ],
       "control_mode": "Shadow Mode -> On-the-Loop",
       "linked_sessions": [
         "session-2026-agentic-team-models"
@@ -26,9 +30,13 @@
       "slug": "2026/announcements/02_modernizing_for_ai_with_ai.md",
       "year": "2026",
       "level": "L300",
-      "title": "Don't Wait to Modernize: How Sree Ratnasinghe & Matthias Patzak Turn 30% AI Demos into 85% Production Engines",
+      "title": "Don't Wait to Modernize: How Enterprises Turn 30% AI Demos into 85% Production Engines",
       "impact": "Org Shift \u00b7 AI-Driven Modernization",
       "family": "Leadership & Value",
+      "speakers": [
+        "Sree Ratnasinghe (Strategic Software Business Lead, AWS)",
+        "Matthias Patzak (Executive in Residence, AWS \u00b7 ex-CTO AutoScout24)"
+      ],
       "control_mode": "Sort-Unlock-Decide-Start \u00b7 Context + MCP Gateway",
       "linked_sessions": [
         "session-2026-modernizing-systems-for-ai"
@@ -43,6 +51,10 @@
       "year": "2026",
       "level": "L300",
       "family": "Leadership & Value",
+      "speakers": [
+        "Jonathan Allen (Executive in Residence, Amazon)",
+        "Carrie Wood (Senior Talent & Transformation, Amazon HR)"
+      ],
       "control_mode": "Shadow Mode -> On-the-Loop",
       "linked_announcements": [
         "announce-2026-agentic-teams-on-the-loop"
@@ -56,6 +68,10 @@
       "year": "2026",
       "level": "L300",
       "family": "Leadership & Value",
+      "speakers": [
+        "Sree Ratnasinghe (Strategic Software Business Lead, AWS)",
+        "Matthias Patzak (Executive in Residence, AWS \u00b7 ex-CTO AutoScout24)"
+      ],
       "control_mode": "Sort-Unlock-Decide-Start \u00b7 Context + MCP Gateway",
       "linked_announcements": [
         "announce-2026-modernizing-for-ai-with-ai"
@@ -74,7 +90,7 @@
     },
     {
       "id": "announce-2026-modernizing-for-ai-with-ai",
-      "title": "Don't Wait to Modernize: How Sree Ratnasinghe & Matthias Patzak Turn 30% AI Demos into 85% Production Engines",
+      "title": "Don't Wait to Modernize: How Enterprises Turn 30% AI Demos into 85% Production Engines",
       "session": "2026 \u00b7 Launch Broadcast \u00b7 Leadership & Value",
       "year": "2026",
       "level": "L300",

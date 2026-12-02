@@ -6,7 +6,7 @@ services: Team Topology, Pizza Parlor Container, Project Mantle, Project Weber, 
 
 # Complete `13`-Model Topology Catalog
 
-Instead of inventing one-size-fits-all labels, Jonathan Allen and Carrie Wood detailed **`13` distinct delivery topologies** operating inside shared **containing structures**—spanning **`27` Amazon job families** unified under the title **Builder**.
+Instead of inventing one-size-fits-all labels, **Jonathan** and **Carrie** detailed **`13` distinct delivery topologies** operating inside shared **containing structures**—spanning **`27` Amazon job families** unified under the title **Builder**.
 
 ```tree
 Amazon Agentic Org Map (13 Delivery Topologies Inside Pizza Parlor Containers)

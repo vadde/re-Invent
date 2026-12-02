@@ -3,9 +3,12 @@ type: announcement
 id: announce-2026-modernizing-for-ai-with-ai
 year: 2026
 level: L300
-title: "Don't Wait to Modernize: How Sree Ratnasinghe & Matthias Patzak Turn 30% AI Demos into 85% Production Engines"
+title: "Don't Wait to Modernize: How Enterprises Turn 30% AI Demos into 85% Production Engines"
 impact: Org Shift · AI-Driven Modernization
 family: Leadership & Value
+speakers:
+  - "Sree Ratnasinghe (Strategic Software Business Lead, AWS)"
+  - "Matthias Patzak (Executive in Residence, AWS · ex-CTO AutoScout24)"
 control_mode: Sort-Unlock-Decide-Start · Context + MCP Gateway
 services: AWS Transform (ARA & MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, AWS Lambda
 read_time: 4 min
@@ -16,7 +19,7 @@ metrics:
   - "90%+ / 80% | ADP Rule Effort & Time Cut (1.1M Clients)"
   - "3 mo -> 42 min | Airline 500-Test Rostering Pipeline"
   - "£81M | UK Bank Fine for Delegating Ownership"
-hook: "Engineers want to fix every legacy database first. CFOs demand flashy AI results first. Sree Ratnasinghe and Matthias Patzak expose why both sides lose: AI amplifies whatever discipline or chaos already runs in your org—jumping from 30% to 85% accuracy only when paired with context maps, decoupled domain gateways, and non-delegated leadership decisions."
+hook: "Engineers want to fix every legacy database first. CFOs demand flashy AI results first. Sree and Matthias expose why both sides lose: AI amplifies whatever discipline or chaos already runs in your org—jumping from 30% to 85% accuracy only when paired with context maps, decoupled domain gateways, and non-delegated leadership decisions."
 deltas:
   - "Fix-First vs. AI-First Deadlock -> Concurrent AI Modernization: Escape the false binary—up to 70% of Fortune 500 code is >20 years old, and AI reads legacy rules faster than humans ever could."
   - "Blind Code Gen (30%) -> Context-Mapped Execution (85%): BCG data proves feeding architecture, dependency, and data-flow files turns failing models into production engines."
