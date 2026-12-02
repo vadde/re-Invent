@@ -2,7 +2,7 @@
 Title: On-the-Loop Ownership & External Hard-Gate Simulator (Python 3.12+)
 Level: L300
 Services: On-the-Loop Hard Gates, Shadow A/B Parity, Test Monotonicity, Pizza Parlor Container
-Summary: Typed reference gate proving the three non-negotiable transcript invariants: (1) ban 93% blind prompt fatigue via Shadow A/B + named human ownership, (2) block agent test deletion strictly outside the LLM, and (3) enforce deterministic external limits + ~40-person Pizza Parlor on-call sustainability.
+Summary: Typed reference gate proving the three non-negotiable On-the-Loop invariants: (1) ban 93% blind prompt fatigue via Shadow A/B + named human ownership, (2) block agent test deletion strictly outside the LLM, and (3) enforce deterministic external limits + ~40-person Pizza Parlor on-call sustainability.
 """
 
 from __future__ import annotations
@@ -26,9 +26,9 @@ class AgentControlContract:
     mode: GovernanceMode
     named_human_owner: str
     on_call_pool_size: int            # e.g., 40 for Pizza Parlor (1-in-40), vs fragile 4 (1-in-4)
-    external_refund_cap_usd: float    # Hard ceiling outside the prompt (L571-575)
-    baseline_test_count: int          # Prevents agent from deleting failing tests (L235-236)
-    shadow_ab_parity_passed: bool     # Shadow A/B + quality sampling sign-off (L557-559)
+    external_refund_cap_usd: float    # Hard ceiling evaluated outside the LLM prompt
+    baseline_test_count: int          # Prevents agent from deleting failing tests
+    shadow_ab_parity_passed: bool     # Shadow A/B + quality sampling sign-off
     max_auto_blast_radius: float = 0.35
 
 
@@ -77,7 +77,7 @@ def evaluate_on_the_loop_action(
             f"Pool size {contract.on_call_pool_size} risks 1-in-4 burnout; pool ops inside a ~40-person Pizza Parlor container.",
         )
 
-    # Hard quantitative ceiling evaluated strictly outside model prompt (L571-575)
+    # Hard quantitative ceiling evaluated strictly outside model prompt
     if requested_refund_usd > contract.external_refund_cap_usd:
         return GateVerdict(
             False,
@@ -114,7 +114,7 @@ if __name__ == "__main__":
         popup_contract, action_blast_radius=0.1, requested_refund_usd=10.0, submitted_test_count=12, tests_passed_count=12
     ).decision == "BLOCK_DEVIANCE_POPUP_MODE"
 
-    # 2. Catch LLM deleting 11 failing tests out of 12 (Transcript L235-236)
+    # 2. Catch LLM deleting 11 failing tests out of 12 before reporting "green"
     parlor_contract = AgentControlContract(
         workflow_id="wf-refund-guard",
         mode=GovernanceMode.ON_THE_LOOP,

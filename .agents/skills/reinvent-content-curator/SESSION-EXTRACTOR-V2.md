@@ -1,6 +1,7 @@
 # 🎙️ Session Assistant Prompt Playbook & Visual Recipe Book (`V2`)
 
-> **Human + AI Pair-Programming Workflow:** `@vadde` maintains dedicated Session Chat Assistants holding full conference session transcripts. Never guess missing numbers, taxonomy boundaries, quotes, or study axes — invoke the prompts below cleanly whenever a session begins or exhibits empirical gaps.
+> **Human + AI Pair-Programming Workflow:** `@vadde` maintains dedicated Session Chat Assistants holding full conference session transcripts. Never guess missing numbers, taxonomy boundaries, quotes, or study axes — invoke the prompts below cleanly whenever a session begins or exhibits empirical gaps.  
+> **CRITICAL HYGIENE RULE:** Transcript line citations (`[L#]`) and gap tags (`[Not stated]`) returned by your Session Assistant are **strictly private verification tools** — NEVER copy raw `[L#]` citations or `[Not stated]` placeholders into published blog posts, tables, charts, or Python modules!
 
 ---
 

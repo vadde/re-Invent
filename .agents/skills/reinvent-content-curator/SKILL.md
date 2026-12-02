@@ -21,7 +21,10 @@ Use this skill for **every** Launch Broadcast (`<YEAR>/announcements/*.md`), Ses
 3. **Strict Transcript / Empirical Honesty**:
    - Cite speaker names, roles, quotes, dates, and numbers **only** when directly grounded in transcripts, verified slides, or `@vadde`'s Session Assistant outputs.
    - Never fabricate pod taxonomies, percentages, or axis values. When a chart plots a logical relationship rather than raw empirical measurements, tag its caption/subtitle explicitly as **`[Structural Model]`**.
-4. **Pause-and-Ask Session Assistant Mandate**: Whenever critical quantitative axes, full model taxonomies, verbatim quotes, or failure bounds are missing/ambiguous in local notes, **STOP** and hand `@vadde` a crisp, copy-pasteable prompt tailored to that session's chat assistant (using [`SESSION-EXTRACTOR-V2.md`](SESSION-EXTRACTOR-V2.md)).
+4. **Zero Internal Extraction Scaffolding in Public Artifacts**:
+   - Transcript line numbers (`[L409-431]`, `(Transcript L36)`), assistant placeholders (`[Not stated]`, `[Absent in source]`), and probe debug markers exist **solely for private verification** during drafting.
+   - Strip `100%` of them before committing ANY Markdown post, diagram caption, table cell, or Python docstring (`Gate 18` fails on leakage). Translate omitted fields cleanly into plain human language or omit empty rows.
+5. **Pause-and-Ask Session Assistant Mandate**: Whenever critical quantitative axes, full model taxonomies, verbatim quotes, or failure bounds are missing/ambiguous in local notes, **STOP** and hand `@vadde` a crisp, copy-pasteable prompt tailored to that session's chat assistant (using [`SESSION-EXTRACTOR-V2.md`](SESSION-EXTRACTOR-V2.md)).
 
 ---
 

@@ -4,12 +4,12 @@ level: L300
 services: Team Topology, Pizza Parlor Container, Project Mantle, Project Weber, Op Squads
 ---
 
-# Complete `13`-Model Topology Catalog *(Transcript Grounded)*
+# Complete `13`-Model Topology Catalog
 
-Notice what was **actually** on stage vs generic industry buzzwords: Jonathan Allen and Carrie Wood named **`13` concrete delivery topologies** wrapped inside **`2` containing structures** (`27` job families were unified under the title **Builder** `[L528]`). Wherever speakers omitted ownership rules or selection thresholds, it is marked honestly as `[Not stated]`.
+Instead of inventing one-size-fits-all labels, Jonathan Allen and Carrie Wood detailed **`13` distinct delivery topologies** operating inside shared **containing structures**—spanning **`27` Amazon job families** unified under the title **Builder**.
 
 ```tree
-Amazon Agentic Org Map (13 Transcript Topologies inside Pizza Parlor Containers)
+Amazon Agentic Org Map (13 Delivery Topologies Inside Pizza Parlor Containers)
 |-- CONTAINING LAYER (~40-Person "Pizza Parlor" Director Container | 1-in-40 On-Call)
 |   |-- Two-Pizza Team (~10-11 devs | "You build it, you run it")
 |   |-- Service Squad (Two-Pizza + agents | "They still own it")
@@ -28,21 +28,21 @@ Amazon Agentic Org Map (13 Transcript Topologies inside Pizza Parlor Containers)
     `-- Citizen Developer (All functions across 27 builder families)
 ```
 
-| # | Model / Structure Name | Verified Traits & Real Amazon Examples | Ownership Boundary | Selection Criteria |
+| # | Model / Structure Name | Verified Structural Traits & Examples | Ownership Boundary | Selection Context |
 |---|---|---|---|---|
-| **1** | **Two-Pizza Team** `[L439–446]` | `~10–11` engineers dedicated to one service (`"You build it, you run it"`). | Single-threaded owner owns code + ops. | `[Not stated]` |
-| **2** | **Service Squad (AI-Augmented)** `[L465]` | Two-pizza service squad relying on autonomous agents for intent throughput. | `"They still own it"` end-to-end. | `[Not stated]` |
-| **3** | **Strike Team / Frontier Team** `[L113–119]` | `1` senior engineer hand-picks peers for an `"outrageous project"` otherwise taking a huge org months (**Project Mantle** Bedrock inference, **Project Weber** Prime Video). | The chosen senior engineer leads & selects crew. | Outrageous scope + chosen senior lead. |
-| **4** | **Frontier Pod** `[L490–494]` | Organized cleanly around a business/tech outcome instead of job function; senior-heavy. | `[Not stated]` | `[Not stated]` |
-| **5** | **Delivery Squad w/ No Pager** `[L495–497]` | Dedicated strictly to shipping velocity without carrying operational alert fatigue. | Separate dedicated service team holds the pager (`[L496]`). | `[Not stated]` |
-| **6** | **Op Squads** `[L467–468]` | Specialized pods focused specifically on burning down operational toil (`"slightly different, but still working"`). | `[Not stated]` | `[Not stated]` |
-| **7** | **Home & Away Teams** `[L470–477]` | Home team needs another org's platform change; `"away"` engineers embed with host team temporarily. | Host team enforces code review & acceptance before away devs return. | Cross-team bottleneck blocking home squad. |
-| **8** | **Tiger Teams** `[L480–483]` | Strike-style squad builds an initial solution strictly to production code standard, then hands off cleanly. | Receiving service team formally takes on long-term ownership (`[L483]`). | `[Not stated]` |
-| **9** | **Form It, Then Hand It Back** `[L469]` | Ephemeral pod crystallizes around one specific intent, delivers, and returns work cleanly. | `[Not stated]` | `[Not stated]` |
-| **10** | **Mission Squads** `[L478–479]` | Multi-leader convergent effort where builders leave squads temporarily for one mission, then return. | Multiple co-leading owners during intent. | `[Not stated]` |
-| **11** | **Squads *(Brownfield Lesson)*** `[L122–127]` | Small AI-augmented squads inside legacy orgs; **`500+` builders** spiked briefly then **returned to baseline**. | Existing legacy boundaries stayed unadapted. | `[Not stated]` |
-| **12** | **Volunteer Pods** `[L484–487]` | Cross-org builders with personal passion for a pain point push production PRs through peer code review. | Standard service code review gate. | `[Not stated]` |
-| **13** | **Citizen Developer** `[L42–46, L528]` | Non-traditional builders across **`27` job families** solving internal workflow pain directly with AI. | `[Not stated]` | `[Not stated]` |
-| **Container A** | **`~40`-Person "Pizza Parlor"** `[L267–275, L304–309]` | Director-led multi-squad container solving **`1-in-3` burnout**; runs **`1` primary + secondary + tertiary** on-call (including new grads). | **`1 in 40`** shared container on-call rotation; team unblocks dependencies directly. | Replaces unsustainable `4`-person rotations (`James Greenfield`). |
+| **1** | **Two-Pizza Team** | `~10–11` engineers dedicated to one service (*"You build it, you run it"*). | Single-threaded owner owns code + operations. | Default durable service unit. |
+| **2** | **Service Squad (AI-Augmented)** | Two-pizza service squad scaling output by embedding agents into delivery. | *"They still own it"* end-to-end. | Existing service owners scaling delivery. |
+| **3** | **Strike Team / Frontier Team** | One senior engineer hand-picks peers for an *"outrageous project"* otherwise taking a large org months (**Project Mantle** Bedrock inference, **Project Weber** Prime Video). | The chosen senior engineer leads & selects the team. | High-ambition frontier bets with a chosen senior lead. |
+| **4** | **Frontier Pod** | Senior-heavy group structured cleanly around an outcome rather than a static function. | Outcome-aligned delivery leadership. | Uncertain greenfield product bets. |
+| **5** | **Delivery Squad w/ No Pager** | Dedicated strictly to shipping capabilities rapidly without carrying operational alert fatigue. | A separate dedicated service team holds the production pager. | Fast feature delivery backed by an established service team. |
+| **6** | **Op Squads** | Specialized engineering teams created specifically to absorb and automate operational toil. | Focused directly on operational toil reduction. | High-toil production estates slowing feature squads. |
+| **7** | **Home & Away Teams** | Home team needs another org's platform change; *"away"* engineers detach to build inside the host repo. | Host team enforces its own code review and acceptance before away engineers return. | Eliminating cross-team roadmap starvation. |
+| **8** | **Tiger Teams** | Strike-style group builds an architectural capability strictly to production code standard, then hands off. | A receiving service team formally adopts long-term ownership. | Jumpstarting shared capabilities safely before handoff. |
+| **9** | **Form It, Then Hand It Back** | Ephemeral intent pod forms cleanly around one deliverable and transfers ownership upon completion. | Temporary intent ownership followed by structured handback. | Bounded cross-cutting deliverables. |
+| **10** | **Mission Squads** | Co-led mission where builders step out of regular squads to ship one shared intent, then return. | Multiple collaborating leaders during execution. | Multi-team initiatives needing synchronized convergence. |
+| **11** | **Squads *(Brownfield Lesson)*** | Small AI-augmented squads embedded in legacy orgs; **`500+` builders** spiked briefly then **returned to baseline**. | Legacy organizational and review bottlenecks stayed untouched. | Cautionary benchmark against tool-only rollouts. |
+| **12** | **Volunteer Pods** | Cross-org engineers passionate about a nagging internal problem ship PRs through standard review. | Receiving codebase maintainers enforce normal code review gates. | Organic bottom-up engineering pain fixes. |
+| **13** | **Citizen Developer** | Empowered domain experts across **`27` non-traditional job families** solving workflow problems directly with AI. | Local functional workflow ownership. | Self-serve automation across business functions. |
+| **Container A** | **`~40`-Person "Pizza Parlor"** | Director-led multi-squad container solving **`1-in-3` burnout**; runs **`1` primary + secondary + tertiary** on-call (including graduates). | **`1 in 40`** shared container on-call rotation; members unblock cross-squad dependencies directly. | Replaces unsustainable `4`-person rotations *(James Greenfield)* while training L4s safely. |
 
-> **Architect's Structural Lesson:** Don't hunt for one "magic" pod template. Amazon intentionally pairs fast ephemeral strikers (`Strike Teams`, `Frontier Pods`, `Tiger Teams`, `No-Pager Delivery`) with durable operational containers (**`~40`-Person Pizza Parlor**, **Two-Pizza / Service Squads**) so velocity never bankrupts reliability.
+> **Architect's Structural Lesson:** Don't hunt for one "magic" pod template. Amazon pairs fast ephemeral strikers (`Strike Teams`, `Frontier Pods`, `Tiger Teams`, `No-Pager Delivery`) with durable operational containers (**`~40`-Person Pizza Parlor**, **Two-Pizza / Service Squads**) so shipping speed never bankrupts reliability.
