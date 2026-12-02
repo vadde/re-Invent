@@ -17,7 +17,8 @@
 | `TASK-005` | Holistic Blog Scale, Compact Gaps & Down-Sizable Zoom UX | `main` (`PR #10`) | `DEPLOYED` | `DEPLOYED` (`PR #10` merged at `95eaf84`; Pages live `HTTP/2 200` w/ `Docs Publish & Deploy` green) | [`SPEC-006`](../specs/SPEC-006-holistic-blog-scale-and-zoom-ux.md) |
 | `TASK-006` | Visual-First Editorial Strategy, Skill Upgrade & Flagship Posts | `main` (`PR #11`) | `DEPLOYED` | `DEPLOYED (PR #11 merged at e469931; Pages live HTTP/2 200 w/ 18/18 Gates)` | [`SPEC-007`](../specs/SPEC-007-content-strategy-and-flagship-posts.md) |
 | `TASK-007` | Curate SNR315 Modernizing Systems for AI & Modularize Short Extractor Prompts | `main` (`PR #12`) | `DEPLOYED` | `DEPLOYED (PR #12 merged at c068122; Pages live HTTP/2 200 w/ unified pill colors & speaker labels)` | [`SPEC-008`](../specs/SPEC-008-modernizing-systems-for-ai.md) |
-| `TASK-008` | Curate *A Leader's Guide to Predicting and Proving AI Value* (`L300`) | `feat/predicting-proving-ai-value` | `VERIFIED` | `GATE 4 REVIEW (18/18 CI Gates, Python simulator, & Playwright 23/23 SVGs verified; ready for PR/merge)` | [`SPEC-009`](../specs/SPEC-009-predicting-and-proving-ai-value.md) |
+| `TASK-008` | Curate *A Leader's Guide to Predicting and Proving AI Value* (`L300`) | `main` (`PR #13`) | `DEPLOYED` | `DEPLOYED (PR #13 merged at 5ce6159; Pages live HTTP/2 200 w/ Docs Publish & Deploy green)` | [`SPEC-009`](../specs/SPEC-009-predicting-and-proving-ai-value.md) |
+| `TASK-009` | Dynamic Filter-Reactive Architecture Overview, Explorer, Family Grid & Synthesis Engine | `feat/dynamic-architecture-overview` | `VERIFIED` | `VERIFIED (18/18 Gates + Playwright 1440x900/390x844 & 4-theme multi-filter audit green -> PR #14)` | [`SPEC-010`](../specs/SPEC-010-dynamic-architecture-overview.md) |
 
 ---
 
@@ -29,4 +30,4 @@
 | `EPIC-02` | Temporal Year-Clustered Hub (`All \| 2026 \| ...`) | `DONE` | [`SPEC-004`](../specs/SPEC-004-external-homepage-and-first-2026-spotlight.md) | Shipped in PR #8 (`001d319`); layout refinement queued in `TASK-004` |
 | `EPIC-03` | Major Announcements Broadcast Studio & Lure Funnel | `DONE` | [`SPEC-004`](../specs/SPEC-004-external-homepage-and-first-2026-spotlight.md) | Shipped in PR #8 (`001d319`); collapsible feed layout queued in `TASK-004` |
 | `EPIC-04` | Session Deep-Dive Workbench & Cross-Link Constellation | `DONE` | [`SPEC-004`](../specs/SPEC-004-external-homepage-and-first-2026-spotlight.md) | Shipped in PR #8 (`001d319`); sidebar removal queued in `TASK-004` |
-| `EPIC-05` | Initial 2026 Announcements & First Deep-Dive Topic | `IN_PROGRESS` | [`PRD-007`](../specs/PRD-007-predicting-and-proving-ai-value.md) | `2` curated pairs live (`agentic-team-models`, `modernizing-systems-for-ai`); `3rd` (`predicting-and-proving-ai-value`) in `TASK-008`; `4` remain in backlog |
+| `EPIC-05` | Initial 2026 Announcements & First Deep-Dive Topic | `IN_PROGRESS` | [`PRD-008`](../specs/PRD-008-dynamic-architecture-overview.md) | `3` curated pairs live (`agentic-team-models`, `modernizing-systems-for-ai`, `predicting-and-proving-ai-value`); dynamic Overview engine in `TASK-009`; `4` remain in backlog |
