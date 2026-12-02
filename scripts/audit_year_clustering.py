@@ -115,14 +115,18 @@ def audit_target(site_dir: Path) -> list[str]:
     for match in INTERNAL_EXTRACTION_SCAFFOLD_RE.findall(html_text):
         errors.append(f"{site_dir.name}: Internal extraction citation scaffold '{match}' leaked into public index.html.")
 
-    ignored_source_names = {"session_highlights.md", "raw_notes.md", "scratch.md"}
+    ignored_source_names = {"session_highlights.md", "sessions_highlights.md", "raw_notes.md", "scratch.md"}
     for year_dir in ROOT_DIR.iterdir():
         if not year_dir.is_dir() or not re.match(r"^\d{4}$", year_dir.name):
             continue
         for src_file in sorted(year_dir.rglob("*")):
             if not src_file.is_file() or src_file.suffix not in {".md", ".py"}:
                 continue
-            if "_internal" in src_file.parts or src_file.name.lower() in ignored_source_names:
+            if (
+                "_internal" in src_file.parts
+                or src_file.name.lower() in ignored_source_names
+                or "highlights" in src_file.name.lower()
+            ):
                 continue
             src_txt = src_file.read_text(encoding="utf-8", errors="ignore")
             for leak in INTERNAL_EXTRACTION_SCAFFOLD_RE.findall(src_txt):

@@ -15,7 +15,8 @@
 | `TASK-003` | External Vision 2500 Homepage & First 2026 Spotlight | `main` (`PR #8`) | `DEPLOYED` | `DEPLOYED` (PR #8 merged at `001d319`; Pages live HTTP 200 w/ 18/18 Gates) | [`SPEC-004`](../specs/SPEC-004-external-homepage-and-first-2026-spotlight.md) |
 | `TASK-004` | No-Sidebar Two-Section Social & Editorial Canvas | `main` (`PR #9`) | `DEPLOYED` | `DEPLOYED` (PR #9 merged at `dc33f03`; Pages live HTTP 200 w/ 18/18 Gates) | [`SPEC-005`](../specs/SPEC-005-no-sidebar-editorial-canvas.md) |
 | `TASK-005` | Holistic Blog Scale, Compact Gaps & Down-Sizable Zoom UX | `main` (`PR #10`) | `DEPLOYED` | `DEPLOYED` (`PR #10` merged at `95eaf84`; Pages live `HTTP/2 200` w/ `Docs Publish & Deploy` green) | [`SPEC-006`](../specs/SPEC-006-holistic-blog-scale-and-zoom-ux.md) |
-| `TASK-006` | Visual-First Editorial Strategy, Skill Upgrade & Flagship Posts | `feat/content-strategy-and-flagship-posts` | `VERIFIED` | `GATE 4 REVIEW` (Clean-worktree `make ci`, `18/18` Gates & Playwright `9/9` SVGs verified; ready for PR/merge) | [`SPEC-007`](../specs/SPEC-007-content-strategy-and-flagship-posts.md) |
+| `TASK-006` | Visual-First Editorial Strategy, Skill Upgrade & Flagship Posts | `main` (`PR #11`) | `DEPLOYED` | `DEPLOYED (PR #11 merged at e469931; Pages live HTTP/2 200 w/ 18/18 Gates)` | [`SPEC-007`](../specs/SPEC-007-content-strategy-and-flagship-posts.md) |
+| `TASK-007` | Curate SNR315 Modernizing Systems for AI & Modularize Short Extractor Prompts | `feat/modernizing-systems-ai` | `VERIFIED` | `GATE 4 REVIEW (18/18 CI Gates, Python gate, & Playwright 17/17 SVGs verified; ready for PR/merge)` | [`SPEC-008`](../specs/SPEC-008-modernizing-systems-for-ai.md) |
 
 ---
 
@@ -27,4 +28,4 @@
 | `EPIC-02` | Temporal Year-Clustered Hub (`All \| 2026 \| ...`) | `DONE` | [`SPEC-004`](../specs/SPEC-004-external-homepage-and-first-2026-spotlight.md) | Shipped in PR #8 (`001d319`); layout refinement queued in `TASK-004` |
 | `EPIC-03` | Major Announcements Broadcast Studio & Lure Funnel | `DONE` | [`SPEC-004`](../specs/SPEC-004-external-homepage-and-first-2026-spotlight.md) | Shipped in PR #8 (`001d319`); collapsible feed layout queued in `TASK-004` |
 | `EPIC-04` | Session Deep-Dive Workbench & Cross-Link Constellation | `DONE` | [`SPEC-004`](../specs/SPEC-004-external-homepage-and-first-2026-spotlight.md) | Shipped in PR #8 (`001d319`); sidebar removal queued in `TASK-004` |
-| `EPIC-05` | Initial 2026 Announcements & First Deep-Dive Topic | `IN_PROGRESS` | [`PRD-002`](../specs/PRD-002-external-homepage-and-first-2026-spotlight.md) | First `2026` L300 Launch + Workbench seeded (`6` remain in backlog) |
+| `EPIC-05` | Initial 2026 Announcements & First Deep-Dive Topic | `IN_PROGRESS` | [`PRD-006`](../specs/PRD-006-modernizing-systems-for-ai.md) | `2` curated `2026` Broadcast + Workbench pairs (`agentic-team-models` live; `modernizing-systems-for-ai` in `TASK-007`; `5` remain in backlog) |

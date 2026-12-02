@@ -6,7 +6,7 @@ services: Shadow A/B Testing, External Deterministic Gate, Context Layer, COE & 
 
 # Guardrail Playbook: Symptom -> Truth -> Deterministic Fix
 
-Use this diagnostic table on Monday morning instead of vague checklists. Every failure mode and countermeasure below reflects concrete production lessons shared by **Jonathan Allen**, **Carrie Wood**, **James Greenfield**, **Matt Toohey**, and **AWS CEO Matt Garman**.
+Use this diagnostic table on Monday morning instead of vague checklists. Every failure mode and countermeasure below reflects concrete production lessons shared by **Jonathan** and **Carrie** alongside **James Greenfield**, **Matt Toohey**, and **AWS CEO Matt Garman**.
 
 ```mermaid
 flowchart LR

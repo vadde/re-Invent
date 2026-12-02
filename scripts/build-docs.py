@@ -687,6 +687,58 @@ def _parse_metrics_list(raw_metrics: list | str | None) -> list[tuple[str, str]]
     return parsed
 
 
+def _parse_speakers_list(raw_speakers: list | str | None) -> list[dict[str, str]]:
+    """Parse frontmatter speakers into `[{'name': ..., 'title': ...}]`, keeping titles optional."""
+    if not raw_speakers:
+        return []
+    if isinstance(raw_speakers, str):
+        items = [s.strip() for s in raw_speakers.split(",") if s.strip()]
+    elif isinstance(raw_speakers, list):
+        items = [str(s).strip() for s in raw_speakers if str(s).strip()]
+    else:
+        return []
+
+    parsed: list[dict[str, str]] = []
+    for entry in items:
+        if "|" in entry:
+            name_part, title_part = entry.split("|", 1)
+            parsed.append({"name": name_part.strip(), "title": title_part.strip()})
+            continue
+        m_paren = re.match(r"^(.+?)\s*\(([^)]+)\)\s*$", entry)
+        if m_paren:
+            parsed.append({"name": m_paren.group(1).strip(), "title": m_paren.group(2).strip()})
+            continue
+        parsed.append({"name": entry, "title": ""})
+    return parsed
+
+
+def _render_speaker_pills(speakers: list[dict[str, str]], *, detailed: bool = False) -> str:
+    """Render uniform warm-amber speaker pills across Broadcasts and Sessions."""
+    if not speakers:
+        return ""
+    if not detailed:
+        names = " · ".join(sp["name"] for sp in speakers)
+        tooltip = " | ".join(
+            f"{sp['name']} ({sp['title']})" if sp["title"] else sp["name"] for sp in speakers
+        )
+        return (
+            f'<span class="speaker-pill" title="{html.escape(tooltip)}">'
+            f"🎤 {html.escape(names)}</span>"
+        )
+    pills = []
+    for sp in speakers:
+        role_html = (
+            f' <span class="speaker-role">· {html.escape(sp["title"])}</span>'
+            if sp["title"]
+            else ""
+        )
+        pills.append(
+            f'<span class="speaker-pill speaker-pill-detail">'
+            f'🎤 <strong>{html.escape(sp["name"])}</strong>{role_html}</span>'
+        )
+    return "".join(pills)
+
+
 def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
     """Compile Tier 1 Major Announcements & Launch Broadcasts from <YEAR>/announcements/*.md."""
     year_dirs = sorted(
@@ -725,6 +777,7 @@ def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
                 "family": str(meta.get("family") or "Agentic AI"),
                 "control_mode": str(meta.get("control_mode") or "On-the-Loop"),
                 "services": str(meta.get("services") or "AWS"),
+                "speakers": _parse_speakers_list(meta.get("speakers")),
                 "read_time": str(meta.get("read_time") or "2 min"),
                 "linked_sessions": linked_sessions,
                 "metrics": _parse_metrics_list(meta.get("metrics")),
@@ -745,7 +798,7 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
         reverse=True,
     )
     ignored_dirs = {"announcements", "_internal"}
-    ignored_md_names = {"session_highlights.md", "raw_notes.md", "scratch.md"}
+    ignored_md_names = {"session_highlights.md", "sessions_highlights.md", "raw_notes.md", "scratch.md"}
 
     sessions = []
     topics_index = []
@@ -758,7 +811,9 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
         for sdir in session_dirs:
             md_files = sorted([
                 f for f in sdir.rglob("*.md")
-                if "_internal" not in f.parts and f.name.lower() not in ignored_md_names
+                if "_internal" not in f.parts
+                and f.name.lower() not in ignored_md_names
+                and "highlights" not in f.name.lower()
             ])
             py_files = sorted([f for f in sdir.rglob("*.py") if "_internal" not in f.parts and "__pycache__" not in f.parts])
             if not md_files and not py_files:
@@ -862,6 +917,7 @@ def build_sessions_catalog(anchor_registry: dict[str, str]):
                 "family": family,
                 "control_mode": control_mode,
                 "services": services,
+                "speakers": _parse_speakers_list(s_meta.get("speakers")),
                 "read_time": read_time,
                 "tldr": tldr,
                 "linked_announcements": linked_anns,
@@ -975,6 +1031,8 @@ def _render_announcements_section(
 
         ann_lvl_lbl = format_level_label(ann["level"], compact=True)
         ann_full_lvl = format_level_label(ann["level"])
+        ann_speaker_compact = _render_speaker_pills(ann.get("speakers", []), detailed=False)
+        ann_speaker_detailed = _render_speaker_pills(ann.get("speakers", []), detailed=True)
         suggest_title = urllib.parse.quote_plus(f"Feedback: {ann['title']}")
         suggest_url = f"https://github.com/vadde/re-Invent/issues/new?title={suggest_title}"
         cards_html.append(f'''
@@ -985,8 +1043,9 @@ def _render_announcements_section(
                 <span class="chapter-chevron" aria-hidden="true">▶</span>
                 <div class="broadcast-meta-row">
                   <span class="year-chip-tag">{html.escape(ann["year"])} · {html.escape(ann_lvl_lbl)}</span>
-                  <span class="nav-pill">{fam_icon} {html.escape(ann["family"])}</span>
-                  <span class="meta-inline-note">{html.escape(ann["impact"])} · {html.escape(ann["read_time"])}</span>
+                  <span class="hero-tag">{fam_icon} {html.escape(ann["family"])}</span>
+                  {ann_speaker_compact}
+                  <span class="meta-inline-note">⚙️ {html.escape(ann["control_mode"])} · {html.escape(ann["read_time"])}</span>
                 </div>
                 <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Expand</span>
               </div>
@@ -1003,8 +1062,10 @@ def _render_announcements_section(
           </header>
           <div class="post-collapse-panel broadcast-expand-body" id="{html.escape(panel_id)}">
             <div class="expanded-meta-strip">
-              <span class="nav-pill">{html.escape(ann_full_lvl)}</span>
+              <span class="year-chip-tag">{html.escape(ann_full_lvl)}</span>
+              <span class="hero-tag">{fam_icon} {html.escape(ann["family"])}</span>
               <span class="control-mode-pill">⚙️ {html.escape(ann["control_mode"])}</span>
+              {ann_speaker_detailed}
             </div>
             <p class="broadcast-hook">{html.escape(ann["hook"])}</p>
             <div class="metrics-strip">{metrics_html}</div>
@@ -1068,7 +1129,7 @@ def _render_sessions_section(
             <details class="problem-card" id="{html.escape(m["id"])}">
               <summary class="problem-summary">
                 <div class="problem-left-cluster">
-                  <span class="difficulty-pill diff-medium">{html.escape(m["badge"])}</span>
+                  <span class="year-chip-tag">{html.escape(m["badge"])}</span>
                   <span class="problem-title">{html.escape(m["title"])}</span>
                 </div>
                 <span class="problem-chevron">▶</span>
@@ -1143,6 +1204,8 @@ def _render_sessions_section(
         )
         s_issue_title = urllib.parse.quote_plus(f"Session Improvement: {s['name']}")
         s_issue_url = f"https://github.com/vadde/re-Invent/issues/new?title={s_issue_title}"
+        s_speaker_compact = _render_speaker_pills(s.get("speakers", []), detailed=False)
+        s_speaker_detailed = _render_speaker_pills(s.get("speakers", []), detailed=True)
 
         content_parts.append(f'''
         <section class="pattern-chapter is-collapsed" id="{html.escape(s["id"])}" data-year="{html.escape(s["year"])}" data-family="{html.escape(s["family"])}" data-level="{html.escape(s["level"])}" data-control-mode="{html.escape(s["control_mode"])}">
@@ -1153,7 +1216,8 @@ def _render_sessions_section(
                 <div class="chapter-meta-badges">
                   <span class="year-chip-tag">{html.escape(s["year"])} · {html.escape(s["level_compact"])}</span>
                   <span class="hero-tag">{fam_icon} {html.escape(s["family"])}</span>
-                  <span class="meta-inline-note">⚙️ {html.escape(s["control_mode"])}</span>
+                  {s_speaker_compact}
+                  <span class="meta-inline-note">⚙️ {html.escape(s["control_mode"])} · {html.escape(s["read_time"])}</span>
                 </div>
                 <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Expand</span>
               </div>
@@ -1171,8 +1235,10 @@ def _render_sessions_section(
           <div class="chapter-content-body post-collapse-panel" id="{html.escape(panel_id)}">
             <div class="session-workbench-subbar">
               <div class="session-subbar-chips">
-                <span class="nav-pill">{html.escape(s["level_label"])}</span>
+                <span class="year-chip-tag">{html.escape(s["level_label"])}</span>
+                <span class="hero-tag">{fam_icon} {html.escape(s["family"])}</span>
                 <span class="control-mode-pill">⚙️ {html.escape(s["control_mode"])}</span>
+                {s_speaker_detailed}
                 {''.join(launch_chips)}
               </div>
               <div class="session-subbar-actions">
@@ -1758,6 +1824,7 @@ def main():
             "title": a["title"],
             "impact": a["impact"],
             "family": a["family"],
+            "speakers": [f"{sp['name']} ({sp['title']})" if sp["title"] else sp["name"] for sp in a.get("speakers", [])],
             "control_mode": a["control_mode"],
             "linked_sessions": a["linked_sessions"],
         }
@@ -1771,6 +1838,7 @@ def main():
             "year": s["year"],
             "level": s["level"],
             "family": s["family"],
+            "speakers": [f"{sp['name']} ({sp['title']})" if sp["title"] else sp["name"] for sp in s.get("speakers", [])],
             "control_mode": s["control_mode"],
             "linked_announcements": s["linked_announcements"],
             "topic_count": len(s["modules"]) + (1 if s["overview_html"] else 0),

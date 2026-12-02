@@ -4,6 +4,9 @@ year: 2026
 level: L300
 title: "A Leader's Guide to Advanced Teams Models in an Agentic World"
 family: Leadership & Value
+speakers:
+  - "Jonathan Allen (Executive in Residence, Amazon)"
+  - "Carrie Wood (Senior Talent & Transformation, Amazon HR)"
 control_mode: Shadow Mode -> On-the-Loop
 services: On-the-Loop Hard Gates, Context Layer, Shadow A/B Testing, Pizza Parlor Containers, Fault Injection Simulator
 read_time: 5 min
@@ -36,9 +39,9 @@ agent_context: |
 
 ## Cold Open: The `500`-Builder Mirage & the `93%` Rubber-Stamp Trap
 
-**Jonathan Allen** *(Executive in Residence, Amazon; 18 years at Capital One)* and **Carrie Wood** *(Senior Talent & Transformation, Amazon HR—29 Amazon years combined across 1,000+ customer engagements)* opened with an uncomfortable confession from running **`26,000` production agents** across Amazon:
+Opening with **`29` Amazon years combined** across `1,000+` customer engagements, **Jonathan** and **Carrie** delivered an uncomfortable confession from running **`26,000` production agents** across Amazon:
 
-> **"Human in the loop is a terrible idea... `93%` of permission prompts get clicked approved. Normalization of deviance in the loop is a terrible idea."** — *Jonathan Allen & Carrie Wood*
+> **"Human in the loop is a terrible idea... `93%` of permission prompts get clicked approved. Normalization of deviance in the loop is a terrible idea."** — *Jonathan & Carrie*
 
 When Amazon deployed **`500+` builders** into traditional squads with agentic tooling, productivity jumped—**and then snapped right back to baseline**. One developer or reviewer with the right harness runs **`34%` faster**, yet organizational throughput stalls whenever code review, test integrity, and tiny **`4`-person on-call rotations** stay frozen in yesterday's org chart.
 

@@ -27,11 +27,12 @@
 ## Phase 2.6 — Holistic Blog Typography Scale, Compact Gaps & Down-Sizable Zoom UX (`DONE — TASK-005 / PR #10`)
 - Rebuilt screen proportions cleanly (`SPEC-006`, `PRD-004`) from DSA showcase sizing into a wide `1240px` editorial blog canvas (`52px` slim HUD, slim Masthead + 1-strip Filters w/ `#hero-family-select`, sleek `2–3` badge post cards visible immediately above the fold, **`75%–125%` bi-directional scale** w/ proportional stage expansion, multi-open comparison, opt-in muted Audio, and `Suggest Edit` GitHub collaboration links).
 
-## Phase 2.7 — Visual-First Content Strategy, Route Permanence & Flagship Overhaul (`VERIFIED — TASK-006`)
+## Phase 2.7 — Visual-First Content Strategy, Route Permanence & Flagship Overhaul (`DONE — TASK-006 / PR #11`)
 - Upgraded `.agents/skills/reinvent-content-curator/` (`SKILL.md` v2 + `SESSION-EXTRACTOR-V2.md`) around the **5-Beat Visual Essay** (`Story -> Pictorial Proof -> Theory + KaTeX -> Layman Analogy -> Modular Deep Dive & 5-Part Agent Pack`), eradicated `Day-N` / `day-1-l300` tokens across routes/IDs/manifest (`Gate 18`), enabled Launch Broadcast Markdown pictorial rendering, and rebuilt both flagship 2026 posts strictly from verified transcript evidence (`SPEC-007`, `PRD-005`).
 
-## Phase 3 — Remaining 2026 Sessions & Broadcast Curation (`NEXT`)
-- Progressively curate the remaining `6` local `2026/` sessions using `SESSION-EXTRACTOR-V2.md`, verified Session Assistant harvests, visual pictorials, modular sub-cards, Agent Context Capsules, and zero-trust redaction.
+## Phase 3 — Progressive 2026 Session & Broadcast Curation (`IN PROGRESS — TASK-007`)
+- **`SNR315` Curated (`TASK-007`)**: Published *Modernizing Systems for AI, with AI* Broadcast, Workbench, Deep Dive & runnable Python validator (`PRD-006`, `SPEC-008`), modularized `SESSION-EXTRACTOR-V2.md` into `<= 540`-char micro-prompts, and ignored `*highlights*.md` cleanly.
+- Progressively curate the remaining `5` local `2026/` sessions using the modular micro-prompt relay, verified Session Assistant + slide harvests, visual pictorials, Agent Context Capsules, and zero-trust redaction.
 
 ## Phase 4 — Multi-Year Scaling (`2027+` Horizon)
 - Per-year JSON manifest sharding (`./catalog/2026.json`, `./catalog/2027.json`) once corpus grows beyond 50+ sessions, preserving cold FCP `< 1.2s` and bundle `< 25MB`.

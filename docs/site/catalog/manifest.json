@@ -3,10 +3,10 @@
   "years": [
     "2026"
   ],
-  "total_announcements": 1,
-  "total_chapters": 1,
-  "total_sessions": 1,
-  "total_topics": 5,
+  "total_announcements": 2,
+  "total_chapters": 2,
+  "total_sessions": 2,
+  "total_topics": 9,
   "announcements": [
     {
       "id": "announce-2026-agentic-teams-on-the-loop",
@@ -16,9 +16,30 @@
       "title": "Why 93% 'Approve' Prompts Break Human-in-the-Loop\u2014And Amazon's 26,000-Agent Playbook",
       "impact": "Org Shift \u00b7 On-the-Loop Control",
       "family": "Leadership & Value",
+      "speakers": [
+        "Jonathan Allen (Executive in Residence, Amazon)",
+        "Carrie Wood (Senior Talent & Transformation, Amazon HR)"
+      ],
       "control_mode": "Shadow Mode -> On-the-Loop",
       "linked_sessions": [
         "session-2026-agentic-team-models"
+      ]
+    },
+    {
+      "id": "announce-2026-modernizing-for-ai-with-ai",
+      "slug": "2026/announcements/02_modernizing_for_ai_with_ai.md",
+      "year": "2026",
+      "level": "L300",
+      "title": "Don't Wait to Modernize: How Enterprises Turn 30% AI Demos into 85% Production Engines",
+      "impact": "Org Shift \u00b7 AI-Driven Modernization",
+      "family": "Leadership & Value",
+      "speakers": [
+        "Sree Ratnasinghe (Strategic Software Business Lead, AWS)",
+        "Matthias Patzak (Executive in Residence, AWS \u00b7 ex-CTO AutoScout24)"
+      ],
+      "control_mode": "Sort-Unlock-Decide-Start \u00b7 Context + MCP Gateway",
+      "linked_sessions": [
+        "session-2026-modernizing-systems-for-ai"
       ]
     }
   ],
@@ -30,11 +51,32 @@
       "year": "2026",
       "level": "L300",
       "family": "Leadership & Value",
+      "speakers": [
+        "Jonathan Allen (Executive in Residence, Amazon)",
+        "Carrie Wood (Senior Talent & Transformation, Amazon HR)"
+      ],
       "control_mode": "Shadow Mode -> On-the-Loop",
       "linked_announcements": [
         "announce-2026-agentic-teams-on-the-loop"
       ],
       "topic_count": 4
+    },
+    {
+      "slug": "2026/modernizing-systems-for-ai",
+      "id": "session-2026-modernizing-systems-for-ai",
+      "name": "A Leader's Guide to Modernizing Systems for AI, with AI",
+      "year": "2026",
+      "level": "L300",
+      "family": "Leadership & Value",
+      "speakers": [
+        "Sree Ratnasinghe (Strategic Software Business Lead, AWS)",
+        "Matthias Patzak (Executive in Residence, AWS \u00b7 ex-CTO AutoScout24)"
+      ],
+      "control_mode": "Sort-Unlock-Decide-Start \u00b7 Context + MCP Gateway",
+      "linked_announcements": [
+        "announce-2026-modernizing-for-ai-with-ai"
+      ],
+      "topic_count": 3
     }
   ],
   "topics": [
@@ -45,6 +87,14 @@
       "year": "2026",
       "level": "L300",
       "services": "On-the-Loop Guardrails, Shadow A/B Parity, Fault Injection Simulator, External Hard Gates"
+    },
+    {
+      "id": "announce-2026-modernizing-for-ai-with-ai",
+      "title": "Don't Wait to Modernize: How Enterprises Turn 30% AI Demos into 85% Production Engines",
+      "session": "2026 \u00b7 Launch Broadcast \u00b7 Leadership & Value",
+      "year": "2026",
+      "level": "L300",
+      "services": "AWS Transform (ARA & MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, AWS Lambda"
     },
     {
       "id": "topic-2026-agentic-team-models-deep-dive-playbook-diagnostics",
@@ -77,6 +127,30 @@
       "year": "2026",
       "level": "L300",
       "services": "On-the-Loop Hard Gates, Context Layer, Shadow A/B Testing, Pizza Parlor Containers, Fault Injection Simulator"
+    },
+    {
+      "id": "topic-2026-modernizing-systems-for-ai-deep-dive-operating-model-and-decisions",
+      "title": "Deep Dive: Two-Track Operating Model, \u00a381M Governance & The 3 Decisions",
+      "session": "2026 \u00b7 A Leader's Guide to Modernizing Systems for AI, with AI",
+      "year": "2026",
+      "level": "L300",
+      "services": "AWS Transform (ARA & MODA), Parallel Shadow Run, Experience-Based Acceleration (EBA), 3-Role Modernization Pod"
+    },
+    {
+      "id": "topic-2026-modernizing-systems-for-ai-modernization-triage-and-gate",
+      "title": "Enterprise AI Modernization Triage, Agent Screener & Parallel-Run Scale Gate (Python 3.12+)",
+      "session": "2026 \u00b7 A Leader's Guide to Modernizing Systems for AI, with AI",
+      "year": "2026",
+      "level": "L300",
+      "services": "AWS Transform (ARA & MODA), Amazon Bedrock AgentCore, MCP Domain Gateway"
+    },
+    {
+      "id": "session-2026-modernizing-systems-for-ai",
+      "title": "A Leader's Guide to Modernizing Systems for AI, with AI",
+      "session": "2026 \u00b7 Leadership & Value",
+      "year": "2026",
+      "level": "L300",
+      "services": "AWS Transform (ARA & MODA), Amazon Bedrock AgentCore, Kiro, MCP Gateway, Apache Spark, AWS Lambda"
     }
   ]
 }
