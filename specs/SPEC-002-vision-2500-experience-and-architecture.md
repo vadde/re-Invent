@@ -2,7 +2,7 @@
 
 > **Document ID:** SPEC-002-VISION-2500-EXPERIENCE  
 > **Parent Manifest:** [`TASK-001`](../sdlc/manifests/TASK-001-constitution-and-vision-2500-portal.md)  
-> **Status:** PROPOSAL FOR RATIFICATION (Zero Portal Code Written Yet)  
+> **Status:** RECONCILED BY [`SPEC-004`](SPEC-004-external-homepage-and-first-2026-spotlight.md) (Master Blueprint; Homepage & First `2026` Spotlight Detailed Under `SPEC-004`)  
 > **Horizon:** Year 2500 UX Vision ("2026 + 199 Years Ahead") · Multi-Year AWS re:Invent Platform
 
 ---

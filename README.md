@@ -1,11 +1,11 @@
 # ☁️ AWS re:Invent Compendium — Architecture, Security & Agentic Systems
 
 [![Living Documentation Portal](https://img.shields.io/badge/Living_Docs_Portal-vadde.github.io%2Fre--Invent-00f2fe?style=for-the-badge&logo=githubpages&logoColor=black)](https://vadde.github.io/re-Invent/)
-[![16-Gate Verification](https://img.shields.io/badge/16--Gate_Verification-100%25_Passing-10b981?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/vadde/re-Invent/actions)
+[![18-Gate Verification](https://img.shields.io/badge/18--Gate_Verification-100%25_Passing-10b981?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/vadde/re-Invent/actions)
 [![Security Policy](https://img.shields.io/badge/Security-Gitleaks_%2B_Zero--Trust-a855f7?style=for-the-badge&logo=securityscorecard&logoColor=white)](SECURITY.md)
 
 > 🚀 **Explore the Interactive Living Documentation Portal**: **[https://vadde.github.io/re-Invent/](https://vadde.github.io/re-Invent/)**  
-> Year 2500 Cosmic Liquid-Glass Command Deck compiling annual AWS re:Invent sessions into interactive Mermaid architectures, KaTeX metrics, `⌘K` fuzzy search, dynamic adaptive zoom, and verified cloud baselines.
+> Vision 2500 Isomorphic Glass Command Deck compiling curated AWS re:Invent Launch Broadcasts, `L000–L400` deep-dive architectures, `1-Click Agent Context Packs (.md)`, Year Switcher (`All | 2026`), `⌘K` search, and dynamic adaptive zoom — while keeping internal curation docs (`00 - Compendium/`) and raw captures cleanly off the public frontend.
 
 ---
 
@@ -26,7 +26,7 @@
                                        ▼
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │ 🚀 PUBLIC LIVING PORTAL (vadde.github.io/re-Invent/)                         │
-│ Zero-dependency Python compiler + 16-Gate Headless Verification Suite +      │
+│ Zero-dependency Python compiler + 18-Gate Headless Verification Suite +      │
 │ Gitleaks Secret Audit + Protected main PR workflow + GitHub Pages CD.        │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -39,7 +39,7 @@
 flowchart TD
     RAW["📸 Local Session Screenshots\n2026/Day-N__L300 - Session/"] --> SAN["🧹 Sanitize & Distill\nStrip Secrets, IDs, PII"]
     SAN --> DOC["📝 Author Curated Markdown & Code\nREADME.md + deep_dive_*.md"]
-    DOC --> CI["🧪 Run make ci\n16-Gate Suite + Ruff + Hygiene Guard"]
+    DOC --> CI["🧪 Run make ci\n18-Gate Suite + Ruff + Hygiene Guard"]
     CI --> PR["🔀 Feature Branch -> PR to main\nCODEOWNERS + Gitleaks + Strict CI"]
     PR --> LIVE["🌐 GitHub Pages Portal\nhttps://vadde.github.io/re-Invent/"]
 ```
@@ -72,7 +72,7 @@ make docs-build
 # 3. Serve portal locally on http://localhost:4000
 make docs-serve
 
-# 4. Run full local CI (hygiene check, AST compile, Ruff lint, and 16-Gate Audit Suite)
+# 4. Run full local CI (hygiene check, AST compile, Ruff lint, and 18-Gate Audit Suite)
 make ci
 ```
 

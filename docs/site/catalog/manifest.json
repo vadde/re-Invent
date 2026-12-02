@@ -1,40 +1,68 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
+  "years": [
+    "2026"
+  ],
+  "total_announcements": 1,
   "total_chapters": 1,
-  "total_sessions": 0,
+  "total_sessions": 1,
   "total_topics": 3,
+  "announcements": [
+    {
+      "id": "announce-2026-agentic-teams-on-the-loop",
+      "slug": "2026/announcements/01_agentic_org_and_on_the_loop_control.md",
+      "year": "2026",
+      "day": "Day-1",
+      "level": "L300",
+      "title": "Amazon's Playbook at 26,000+ Production Agents: Execution Got Cheap \u2014 Judgment, Ownership & On-the-Loop Controls Became the Bottleneck",
+      "impact": "Org & Architecture Shift",
+      "family": "Leadership & Value",
+      "control_mode": "Shadow Mode -> On-the-Loop",
+      "linked_sessions": [
+        "session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world"
+      ]
+    }
+  ],
   "sessions": [
     {
-      "slug": "00 - Compendium",
-      "id": "sec-compendium-playbook",
-      "name": "000. AWS re:Invent Compendium & Standards",
-      "year": "Core",
-      "level": "Playbook",
-      "family": "Security",
-      "topic_count": 3
+      "slug": "2026/Day-1__L300 - A leader's guide to advanced teams models in an agentic world",
+      "id": "session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world",
+      "name": "2026 \u00b7 Day-1__L300 - A leader's guide to advanced teams models in an agentic world",
+      "year": "2026",
+      "day": "Day-1",
+      "level": "L300",
+      "family": "Leadership & Value",
+      "control_mode": "Shadow Mode -> On-the-Loop",
+      "linked_announcements": [
+        "announce-2026-agentic-teams-on-the-loop"
+      ],
+      "topic_count": 2
     }
   ],
   "topics": [
     {
-      "id": "fund-comp-01_curation_and_security_playbook",
-      "title": "01. Curation & Security Playbook (Screenshot-to-Portfolio Pipeline)",
-      "session": "000. AWS re:Invent Compendium & Standards",
-      "level": "Playbook",
-      "services": "AWS Well-Architected, Security, Governance"
-    },
-    {
-      "id": "fund-comp-02_well_architected_and_level_taxonomy",
-      "title": "02. AWS Well-Architected & Session Level Taxonomy",
-      "session": "000. AWS re:Invent Compendium & Standards",
-      "level": "Playbook",
-      "services": "AWS Well-Architected, Security, Governance"
-    },
-    {
-      "id": "fund-ref-03_agentic_security_baseline",
-      "title": "Zero-Trust Agent Tool Invocation Contract (Reference Baseline)",
-      "session": "000. AWS re:Invent Compendium & Standards",
+      "id": "announce-2026-agentic-teams-on-the-loop",
+      "title": "Amazon's Playbook at 26,000+ Production Agents: Execution Got Cheap \u2014 Judgment, Ownership & On-the-Loop Controls Became the Bottleneck",
+      "session": "2026 \u00b7 Launch Broadcast \u00b7 Leadership & Value",
+      "year": "2026",
       "level": "L300",
-      "services": "Amazon Bedrock AgentCore, AWS IAM, Cedar Policy, OpenTelemetry"
+      "services": "Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator"
+    },
+    {
+      "id": "topic-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world-on-the-loop-ownership-gate",
+      "title": "On-the-Loop Agent Ownership, Pager Pool & Shadow Promotion Contract",
+      "session": "2026 \u00b7 Day-1__L300 - A leader's guide to advanced teams models in an agentic world",
+      "year": "2026",
+      "level": "L300",
+      "services": "Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator"
+    },
+    {
+      "id": "session-2026-day-1-l300-a-leader-s-guide-to-advanced-teams-models-in-an-agentic-world",
+      "title": "Day-1__L300 - A leader's guide to advanced teams models in an agentic world",
+      "session": "2026 \u00b7 Day-1 \u00b7 Leadership & Value",
+      "year": "2026",
+      "level": "L300",
+      "services": "Amazon Bedrock, AgentCore, AWS IAM, Fault Injection Simulator"
     }
   ]
 }
