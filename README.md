@@ -1,11 +1,11 @@
-# ☁️ AWS re:Invent Compendium — Architecture, Security & Agentic Systems
+# 🌌 re:Invent Compendium — Multi-Cloud & AI Architecture Deck
 
 [![Living Documentation Portal](https://img.shields.io/badge/Living_Docs_Portal-vadde.github.io%2Fre--Invent-00f2fe?style=for-the-badge&logo=githubpages&logoColor=black)](https://vadde.github.io/re-Invent/)
 [![18-Gate Verification](https://img.shields.io/badge/18--Gate_Verification-100%25_Passing-10b981?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/vadde/re-Invent/actions)
 [![Security Policy](https://img.shields.io/badge/Security-Gitleaks_%2B_Zero--Trust-a855f7?style=for-the-badge&logo=securityscorecard&logoColor=white)](SECURITY.md)
 
 > 🚀 **Explore the Interactive Living Documentation Portal**: **[https://vadde.github.io/re-Invent/](https://vadde.github.io/re-Invent/)**  
-> Vision 2500 Isomorphic Glass Editorial Feed compiling AWS re:Invent **Launch Broadcasts** and **Curated Sessions** (`Keynote` & informational `L100–L500` badges) across a wide `1240px` blog canvas — featuring **Story-First Visual Essays** (`Mermaid` charts/quadrants/state machines + `KaTeX` + layman analogies), timeless day-free routes (`#session-2026-...`), compact Masthead & Filter Strip (`Year`, `Level`, `Family`, `Density`), **`75%–125%`** bi-directional zoom, `💬 Suggest Edit` GitHub links, `1-Click Agent Context Packs (.md)`, and `⌘K` search.
+> Vision 2500 Isomorphic Glass Editorial Feed compiling **Keynote Spotlights** (`<YEAR>/keynotes/`), **Launch Broadcasts** (`<YEAR>/announcements/`), and **Curated Sessions** (`L100–L500`) across AWS, Google, Anthropic, OpenAI & modern cloud infrastructure — featuring a Top HUD Workspace Switcher (`All | Keynotes | Broadcasts | Sessions`), Frosted Keynote Spotlight Overlays, Story-First Visual Essays (`Mermaid` + `KaTeX`), timeless routes (`#session-2026-...`), `75%–125%` bi-directional zoom, `1-Click AI Rules (.md)` packs for Cursor/Kiro/`AGENTS.md`, and `⌘K` search.
 
 ---
 
@@ -46,7 +46,7 @@ flowchart TD
 
 ---
 
-## 👨‍👩‍👧‍👦 The 7 AWS re:Invent Architecture Families
+## 👨‍👩‍👧‍👦 The 7 re:Invent Architecture Families
 
 | Family | Icon | Focus Areas |
 |---|---|---|

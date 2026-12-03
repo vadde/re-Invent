@@ -1,22 +1,35 @@
 /**
  * ==============================================================================
- * AWS RE:INVENT LIVING DOCUMENTATION PORTAL — CLIENT-SIDE RUNTIME ENGINE (app.js)
- * Single-Stage Vision 2500 Editorial Deck: Sticky HUD Navigation, Unified Filters,
- * Collapsible Broadcasts & Sessions, Cmd+K Search, Focus Mode, Dynamic Zoom Fit,
- * Lazy Mermaid/KaTeX Engine, and Web Audio Telemetry.
+ * RE:INVENT LIVING DOCUMENTATION PORTAL — CLIENT-SIDE RUNTIME ENGINE (app.js)
+ * Single-Stage Vision 2500 Editorial Deck: Sticky HUD Workspace Switcher,
+ * Frosted Keynote Spotlight Overlay, Unified Filters, Cmd+K Search & AI Rules.
  * ==============================================================================
  */
 
 (function () {
   'use strict';
 
+  function formatTriCounts(kc, bc, sc) {
+    const parts = [];
+    if (kc) parts.push(`${kc} ${kc === 1 ? 'Keynote' : 'Keynotes'}`);
+    if (bc) parts.push(`${bc} ${bc === 1 ? 'Broadcast' : 'Broadcasts'}`);
+    if (sc) parts.push(`${sc} ${sc === 1 ? 'Session' : 'Sessions'}`);
+    return parts.length ? parts.join(' · ') : '0 Matches';
+  }
+
   // Global UI State (Blog-First Defaults: Quiet Audio OFF, Multi-Open Posts)
   const STATE = {
     theme: localStorage.getItem('reinvent_theme') || 'liquid',
+    stageView: 'all',
     activeYear: localStorage.getItem('reinvent_active_year') || 'all',
     activeLevel: localStorage.getItem('reinvent_active_level') || 'all',
     activeFamily: null,
     activeControlMode: null,
+    activeKeynoteId: null,
+    activeKeynotePillar: 'all',
+    activeKeynoteQuery: '',
+    activePostHash: null,
+    isApplyingRoute: true,
     density: localStorage.getItem('reinvent_density') || 'architect',
     audioEnabled: localStorage.getItem('reinvent_audio_enabled') === 'true', // Opt-in for external blog visitors
     zoomLevel: parseFloat(localStorage.getItem('reinvent_content_zoom')) || 1.0,
@@ -32,6 +45,43 @@
   };
   window.STATE = STATE;
   const SUPPORTS_UNTIL_FOUND = 'onbeforematch' in HTMLElement.prototype;
+
+  function syncRouteToURL(mode = 'push') {
+    if (STATE.isApplyingRoute || typeof history === 'undefined') return;
+    const params = new URLSearchParams();
+    if (STATE.stageView && STATE.stageView !== 'all') params.set('view', STATE.stageView);
+    if (STATE.activeYear && STATE.activeYear !== 'all') params.set('year', STATE.activeYear);
+    if (STATE.activeLevel && STATE.activeLevel !== 'all') params.set('level', STATE.activeLevel);
+    if (STATE.activeFamily) params.set('family', STATE.activeFamily);
+    if (STATE.activeControlMode) params.set('control', STATE.activeControlMode);
+
+    let nextHash = '';
+    if (STATE.activeKeynoteId) {
+      nextHash = `#${STATE.activeKeynoteId}`;
+      if (STATE.activeKeynotePillar && STATE.activeKeynotePillar !== 'all') {
+        params.set('pillar', STATE.activeKeynotePillar);
+      }
+      if (STATE.activeKeynoteQuery && STATE.activeKeynoteQuery.trim()) {
+        params.set('q', STATE.activeKeynoteQuery.trim());
+      }
+    } else if (STATE.activePostHash) {
+      nextHash = STATE.activePostHash.startsWith('#') ? STATE.activePostHash : `#${STATE.activePostHash}`;
+    }
+
+    const qs = params.toString();
+    const basePath = window.location.pathname || '/';
+    const targetUrl = `${basePath}${qs ? `?${qs}` : ''}${nextHash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (targetUrl === currentUrl) return;
+
+    try {
+      if (mode === 'replace') {
+        history.replaceState(null, '', targetUrl);
+      } else {
+        history.pushState(null, '', targetUrl);
+      }
+    } catch (e) {}
+  }
 
   // ---------------------------------------------------------------------------
   // 1. HAPTIC AUDIO ENGINE (Curated Web Audio Synthesis, Zero Dependencies)
@@ -332,6 +382,12 @@
   // ---------------------------------------------------------------------------
   function setPostExpanded(postEl, open) {
     if (!postEl) return;
+    if (postEl.classList.contains('keynote-card')) {
+      if (open && window.reinventOpenKeynoteSpotlight) {
+        window.reinventOpenKeynoteSpotlight(postEl);
+      }
+      return;
+    }
     const isOpen = Boolean(open);
     postEl.classList.toggle('is-collapsed', !isOpen);
 
@@ -361,7 +417,19 @@
   function navigateToTarget(targetEl) {
     if (!targetEl) return;
 
-    // 0. Ensure any active Year, Level, Family or Governance filter does not conceal the deep-linked target
+    // 0. Ensure active Workspace View & filters do not conceal the deep-linked target
+    if (STATE.stageView !== 'all' && window.reinventSetStageView) {
+      const inKeynotes = Boolean(targetEl.closest('#sec-keynotes'));
+      const inBroadcasts = Boolean(targetEl.closest('#sec-announcements'));
+      const inSessions = Boolean(targetEl.closest('#all-pattern-chapters'));
+      if (
+        (inKeynotes && STATE.stageView !== 'keynotes')
+        || (inBroadcasts && STATE.stageView !== 'broadcasts')
+        || (inSessions && STATE.stageView !== 'sessions')
+      ) {
+        window.reinventSetStageView('all', false, false);
+      }
+    }
     const yearScope = targetEl.closest('[data-year]');
     const targetYear = yearScope ? yearScope.dataset.year : null;
     if (targetYear && STATE.activeYear !== 'all' && STATE.activeYear !== targetYear && window.reinventSetYearFilter) {
@@ -386,16 +454,33 @@
     STATE.isProgrammaticScroll = true;
     clearTimeout(STATE.programmaticScrollTimer);
 
-    // 1. Expand target Broadcast or Session post (respecting Focus Mode)
+    // 1. Open Keynote Overlay OR Expand target Broadcast/Session post (respecting Focus Mode)
     const targetPost = targetEl.closest('.broadcast-card, .pattern-chapter')
       || (targetEl.matches('.broadcast-card, .pattern-chapter') ? targetEl : null);
+    if (targetPost && targetPost.classList.contains('keynote-card')) {
+      if (window.reinventOpenKeynoteSpotlight) {
+        window.reinventOpenKeynoteSpotlight(targetPost);
+      }
+      return;
+    }
+
+    const spotlightModal = document.getElementById('keynote-spotlight-modal');
+    if (spotlightModal && spotlightModal.open && window.reinventCloseKeynoteSpotlight) {
+      window.reinventCloseKeynoteSpotlight(true);
+    }
+
     if (targetPost) {
       if (STATE.isFocusMode) {
-        document.querySelectorAll('.broadcast-card, .pattern-chapter').forEach(p => {
+        document.querySelectorAll('.broadcast-card:not(.keynote-card), .pattern-chapter').forEach(p => {
           if (p !== targetPost) setPostExpanded(p, false);
         });
       }
       setPostExpanded(targetPost, true);
+    }
+
+    if (targetEl.id) {
+      STATE.activePostHash = `#${targetEl.id}`;
+      syncRouteToURL('push');
     }
 
     // 2. If target is or lives inside a <details> (overview drawer or module card), open it!
@@ -467,7 +552,7 @@
     const focusModeBtn = document.getElementById('btn-focus-mode');
     const overviewDrawer = document.getElementById('sec-overview-drawer');
     const overviewToggleBtn = document.getElementById('overview-toggle-btn');
-    const allPosts = Array.from(document.querySelectorAll('.broadcast-card, .pattern-chapter'));
+    const allPosts = Array.from(document.querySelectorAll('.broadcast-card:not(.keynote-card), .pattern-chapter'));
 
     function setActiveReadingBtn(btn) {
       [expandAllBtn, focusModeBtn, collapseAllBtn].forEach(b => {
@@ -514,11 +599,18 @@
       });
     }
 
-    // Accessible click triggers for Broadcast & Session post headers
+    // Accessible click triggers for Broadcast & Session post headers (Keynotes open Top-Layer Overlay)
     document.querySelectorAll('.post-expand-trigger, .chapter-expand-trigger').forEach(trigger => {
       trigger.addEventListener('click', () => {
         const postEl = trigger.closest('.broadcast-card, .pattern-chapter');
         if (!postEl) return;
+
+        if (postEl.classList.contains('keynote-card')) {
+          if (window.reinventOpenKeynoteSpotlight) {
+            window.reinventOpenKeynoteSpotlight(postEl);
+          }
+          return;
+        }
 
         const willOpen = postEl.classList.contains('is-collapsed');
         if (willOpen) {
@@ -528,9 +620,17 @@
             });
           }
           setPostExpanded(postEl, true);
+          if (postEl.id) {
+            STATE.activePostHash = `#${postEl.id}`;
+            syncRouteToURL('push');
+          }
           HapticAudio.expand();
         } else {
           setPostExpanded(postEl, false);
+          if (postEl.id && STATE.activePostHash === `#${postEl.id}`) {
+            STATE.activePostHash = null;
+            syncRouteToURL('push');
+          }
           HapticAudio.collapse();
         }
       });
@@ -542,6 +642,9 @@
         STATE.isFocusMode = false;
         STATE.isBatchExpanding = true;
         setActiveReadingBtn(expandAllBtn);
+        document.querySelectorAll('.pillar-stage-drawer').forEach(d => {
+          d.open = true;
+        });
         allPosts.forEach(p => setPostExpanded(p, true));
         document.querySelectorAll('.problem-card, .theory-details, .md-details').forEach(d => {
           d.open = true;
@@ -563,6 +666,11 @@
         document.querySelectorAll('.problem-card, .md-details').forEach(d => {
           d.open = false;
         });
+        if (window.reinventCloseKeynoteSpotlight) {
+          window.reinventCloseKeynoteSpotlight(true);
+        }
+        STATE.activePostHash = null;
+        syncRouteToURL('replace');
         HapticAudio.collapse();
       });
     }
@@ -611,23 +719,7 @@
       }
     });
 
-    // Handle deep links or initial open
-    handleInitialDeepLink();
-  }
-
-  function handleInitialDeepLink() {
-    const hash = window.location.hash;
-    if (hash && hash.length > 1) {
-      try {
-        const targetEl = document.querySelector(hash);
-        if (targetEl) {
-          ensureChapterExpanded(targetEl, true);
-          return;
-        }
-      } catch (e) {}
-    }
-    // If no deep link, keep all chapters and sidebar groups collapsed by default!
-    // The user initiates interaction or scrolls to dynamically expand.
+    // Deep links & query routes resolve in initRouteSync() after Spotlight overlay & filters boot
   }
 
   // ---------------------------------------------------------------------------
@@ -729,10 +821,12 @@
         const key = payloadBtn.getAttribute('data-copy-payload');
         const text = payloads[key];
         const hint = payloadBtn.textContent.replace(/^Copy\s+/i, '').trim() || 'Content';
-        performCopy(payloadBtn, text, hint);
+        const popId = payloadBtn.getAttribute('data-share-close');
+        const feedbackBtn = (popId && document.getElementById(`${popId}-trig`)) || payloadBtn;
+        performCopy(feedbackBtn, text, hint);
         return;
       }
-      const codeBtn = e.target.closest('.copy-btn');
+      const codeBtn = e.target.closest('.copy-btn:not(.preview-code-btn)');
       if (codeBtn) {
         const box = codeBtn.closest('.dna-skeleton-box');
         const codeEl = box ? box.querySelector('pre code') : null;
@@ -741,6 +835,9 @@
         }
       }
     });
+
+    window.reinventCopyText = performCopy;
+    window.reinventAnnounceStatus = announceStatus;
   }
 
   // ---------------------------------------------------------------------------
@@ -814,6 +911,7 @@
         btn.setAttribute('aria-pressed', btn.dataset.yearTarget === cleanYear ? 'true' : 'false');
       });
       if (window.reinventApplyFilters) window.reinventApplyFilters();
+      syncRouteToURL('replace');
       if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
     }
 
@@ -825,7 +923,16 @@
       levelBtns.forEach(btn => {
         btn.setAttribute('aria-pressed', btn.dataset.levelTarget === cleanLevel ? 'true' : 'false');
       });
+      if (
+        cleanLevel !== 'all'
+        && ((cleanLevel !== 'L000' && STATE.stageView === 'keynotes')
+          || (cleanLevel === 'L000' && (STATE.stageView === 'broadcasts' || STATE.stageView === 'sessions')))
+        && window.reinventSetStageView
+      ) {
+        window.reinventSetStageView('all', false, false);
+      }
       if (window.reinventApplyFilters) window.reinventApplyFilters();
+      syncRouteToURL('replace');
       if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
     }
 
@@ -852,7 +959,8 @@
     const familyChips = Array.from(document.querySelectorAll('.family-chip'));
     const radarCards = Array.from(document.querySelectorAll('.family-radar-card'));
     const levelRows = Array.from(document.querySelectorAll('tr[data-level-row]'));
-    const broadcasts = Array.from(document.querySelectorAll('.broadcast-card'));
+    const keynoteCards = Array.from(document.querySelectorAll('.keynote-card'));
+    const dispatches = Array.from(document.querySelectorAll('.broadcast-card:not(.keynote-card)'));
     const chapters = Array.from(document.querySelectorAll('.pattern-chapter'));
     const heroResetBtn = document.getElementById('hero-reset-filters-btn');
     const overviewSlicePill = document.getElementById('overview-active-slice-pill');
@@ -869,16 +977,42 @@
       const activeFam = STATE.activeFamily;
       const activeCtrl = STATE.activeControlMode;
 
-      let visibleLaunches = 0;
+      let visibleKeynotes = 0;
+      let visibleDispatches = 0;
       let visibleSessions = 0;
       let visibleDiagrams = document.getElementById('mermaid-diagram-master-flowchart') ? 1 : 0;
       const visibleYears = new Set();
-      const famSessionCounts = {};
+      const famKeynoteCounts = {};
       const famBriefCounts = {};
-      const levelSessionCounts = {};
+      const famSessionCounts = {};
+      const levelKeynoteCounts = {};
       const levelBriefCounts = {};
+      const levelSessionCounts = {};
 
-      broadcasts.forEach(card => {
+      keynoteCards.forEach(card => {
+        const y = card.dataset.year || '';
+        const lvl = card.dataset.level || '';
+        const fam = card.dataset.family || '';
+        const ctrl = card.dataset.controlMode || '';
+        const matchYear = activeYear === 'all' || y === activeYear;
+        const matchLevel = levelMatches(lvl, activeLevel);
+        const matchFam = !activeFam || fam === activeFam;
+        const matchCtrl = !activeCtrl || ctrl === activeCtrl;
+        if (matchYear && matchLevel && matchCtrl && fam) {
+          famKeynoteCounts[fam] = (famKeynoteCounts[fam] || 0) + 1;
+        }
+        if (matchYear && matchFam && matchCtrl && lvl) {
+          levelKeynoteCounts[lvl] = (levelKeynoteCounts[lvl] || 0) + 1;
+        }
+        const show = matchYear && matchLevel && matchFam && matchCtrl;
+        card.style.display = show ? '' : 'none';
+        if (show) {
+          visibleKeynotes += 1;
+          if (y) visibleYears.add(y);
+        }
+      });
+
+      dispatches.forEach(card => {
         const y = card.dataset.year || '';
         const lvl = card.dataset.level || '';
         const fam = card.dataset.family || '';
@@ -896,7 +1030,7 @@
         const show = matchYear && matchLevel && matchFam && matchCtrl;
         card.style.display = show ? '' : 'none';
         if (show) {
-          visibleLaunches += 1;
+          visibleDispatches += 1;
           if (y) visibleYears.add(y);
         }
       });
@@ -925,52 +1059,65 @@
         }
       });
 
+      const hasActiveFilter = activeYear !== 'all' || activeLevel !== 'all' || Boolean(activeFam) || Boolean(activeCtrl);
+      const secKeynotes = document.getElementById('sec-keynotes');
+      const secAnnouncements = document.getElementById('sec-announcements');
+      const secSessions = document.getElementById('all-pattern-chapters');
+      if (secKeynotes) secKeynotes.classList.toggle('is-filter-empty', hasActiveFilter && visibleKeynotes === 0 && STATE.stageView === 'all');
+      if (secAnnouncements) secAnnouncements.classList.toggle('is-filter-empty', hasActiveFilter && visibleDispatches === 0 && STATE.stageView === 'all');
+      if (secSessions) secSessions.classList.toggle('is-filter-empty', hasActiveFilter && visibleSessions === 0 && STATE.stageView === 'all');
+
       document.querySelectorAll('[data-family-count]').forEach(el => {
         const fam = el.getAttribute('data-family-count');
         el.innerText = String(famSessionCounts[fam] || 0);
       });
       document.querySelectorAll('[data-family-radar-count]').forEach(el => {
         const fam = el.getAttribute('data-family-radar-count');
-        const sc = famSessionCounts[fam] || 0;
-        const bc = famBriefCounts[fam] || 0;
-        el.innerText = `${sc} ${sc === 1 ? 'Session' : 'Sessions'} · ${bc} ${bc === 1 ? 'Brief' : 'Briefs'}`;
+        el.innerText = formatTriCounts(famKeynoteCounts[fam] || 0, famBriefCounts[fam] || 0, famSessionCounts[fam] || 0);
       });
       radarCards.forEach(card => {
         const fam = card.dataset.familyCard || '';
-        const total = (famSessionCounts[fam] || 0) + (famBriefCounts[fam] || 0);
+        const total = (famKeynoteCounts[fam] || 0) + (famBriefCounts[fam] || 0) + (famSessionCounts[fam] || 0);
         card.classList.toggle('is-empty-domain', total === 0);
         card.setAttribute('aria-pressed', activeFam === fam ? 'true' : 'false');
       });
 
       levelRows.forEach(row => {
         const lvl = row.dataset.levelRow || '';
-        const sc = levelSessionCounts[lvl] || 0;
+        const kc = levelKeynoteCounts[lvl] || 0;
         const bc = levelBriefCounts[lvl] || 0;
+        const sc = levelSessionCounts[lvl] || 0;
         const badge = row.querySelector(`[data-level-match-count="${lvl}"]`);
         if (badge) {
-          badge.innerText = `${sc} ${sc === 1 ? 'Session' : 'Sessions'} · ${bc} ${bc === 1 ? 'Brief' : 'Briefs'}`;
+          badge.innerText = formatTriCounts(kc, bc, sc);
         }
-        row.classList.toggle('is-empty-level', sc + bc === 0);
+        row.classList.toggle('is-empty-level', kc + bc + sc === 0);
         row.classList.toggle('is-active-level', activeLevel === lvl);
         row.setAttribute('aria-pressed', activeLevel === lvl ? 'true' : 'false');
       });
 
+      const hudAll = document.getElementById('hud-all-count');
+      const hudKeynotes = document.getElementById('hud-keynotes-count');
       const hudLaunches = document.getElementById('hud-broadcasts-count');
       const hudSessions = document.getElementById('hud-sessions-count');
+      const knTag = document.getElementById('keynotes-count-tag');
       const brTag = document.getElementById('broadcasts-count-tag');
       const ssTag = document.getElementById('sessions-count-tag');
       const mastheadPill = document.getElementById('masthead-summary-pill');
 
-      if (hudLaunches) hudLaunches.innerText = String(visibleLaunches);
+      const totalVisible = visibleKeynotes + visibleDispatches + visibleSessions;
+      if (hudAll) hudAll.innerText = String(totalVisible);
+      if (hudKeynotes) hudKeynotes.innerText = String(visibleKeynotes);
+      if (hudLaunches) hudLaunches.innerText = String(visibleDispatches);
       if (hudSessions) hudSessions.innerText = String(visibleSessions);
-      if (brTag) brTag.innerText = `${visibleLaunches} ${visibleLaunches === 1 ? 'Brief' : 'Briefs'} · Click Title to Expand`;
+      if (knTag) knTag.innerText = `${visibleKeynotes} ${visibleKeynotes === 1 ? 'Keynote' : 'Keynotes'} · Interactive Launches`;
+      if (brTag) brTag.innerText = `${visibleDispatches} ${visibleDispatches === 1 ? 'Broadcast' : 'Broadcasts'} · Click Title to Expand`;
       if (ssTag) ssTag.innerText = `${visibleSessions} ${visibleSessions === 1 ? 'Workbench' : 'Workbenches'} · Deep-Dive Proof`;
       if (mastheadPill) {
         const yrCount = visibleYears.size || (activeYear === 'all' ? 0 : 1);
-        mastheadPill.innerText = `${yrCount} ${yrCount === 1 ? 'Year' : 'Years'} · ${visibleLaunches} ${visibleLaunches === 1 ? 'Brief' : 'Briefs'} · ${visibleSessions} ${visibleSessions === 1 ? 'Session' : 'Sessions'} · ${visibleDiagrams} Diagrams`;
+        mastheadPill.innerText = `${yrCount} ${yrCount === 1 ? 'Year' : 'Years'} · ${formatTriCounts(visibleKeynotes, visibleDispatches, visibleSessions)} · ${visibleDiagrams} Diagrams`;
       }
 
-      const hasActiveFilter = activeYear !== 'all' || activeLevel !== 'all' || Boolean(activeFam) || Boolean(activeCtrl);
       if (heroResetBtn) {
         heroResetBtn.hidden = !hasActiveFilter;
       }
@@ -981,8 +1128,7 @@
         const parts = [yrLabel, lvlLabel];
         if (activeFam) parts.push(activeFam);
         if (activeCtrl) parts.push(activeCtrl);
-        parts.push(`${visibleSessions} ${visibleSessions === 1 ? 'Session' : 'Sessions'}`);
-        parts.push(`${visibleLaunches} ${visibleLaunches === 1 ? 'Brief' : 'Briefs'}`);
+        parts.push(formatTriCounts(visibleKeynotes, visibleDispatches, visibleSessions));
         overviewSlicePill.innerText = parts.join(' · ');
       }
 
@@ -990,7 +1136,7 @@
         if (!hasActiveFilter) {
           familiesDomainStatus.innerText = 'Domain Matrix · Live Filtered Counts';
         } else if (activeFam) {
-          familiesDomainStatus.innerText = `${activeFam} Active · ${visibleSessions} Sessions · ${visibleLaunches} Briefs`;
+          familiesDomainStatus.innerText = `${activeFam} Active · ${formatTriCounts(visibleKeynotes, visibleDispatches, visibleSessions)}`;
         } else {
           const scope = [activeYear === 'all' ? 'All Years' : activeYear, activeLevel === 'all' ? 'All Levels' : activeLevel];
           if (activeCtrl) scope.push(activeCtrl);
@@ -1005,8 +1151,9 @@
           activeFam,
           activeCtrl,
           hasActiveFilter,
+          visibleKeynotes,
           visibleSessions,
-          visibleLaunches
+          visibleLaunches: visibleDispatches
         });
       }
     }
@@ -1029,12 +1176,14 @@
       STATE.activeFamily = nextFam;
       syncFamilyWidgets(nextFam);
       applyFilters();
+      syncRouteToURL('replace');
       if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
     }
 
     function setControlModeFilter(ctrl, playSound = true) {
       STATE.activeControlMode = (!ctrl || ctrl === 'all') ? null : ctrl;
       applyFilters();
+      syncRouteToURL('replace');
       if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
     }
 
@@ -1053,6 +1202,7 @@
       });
       syncFamilyWidgets(null);
       applyFilters();
+      syncRouteToURL('replace');
       if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
     }
 
@@ -1101,16 +1251,13 @@
     // Universal precision navigation for in-page anchors across the entire portal
     document.addEventListener('click', e => {
       const link = e.target.closest('a[href^="#"]');
-      if (!link) return;
+      if (!link || link.hasAttribute('data-stage-target')) return;
       const href = link.getAttribute('href');
       if (href && href !== '#' && href.length > 1) {
         const targetEl = document.querySelector(href);
         if (targetEl) {
           e.preventDefault();
           navigateToTarget(targetEl);
-          if (history.pushState) {
-            history.pushState(null, null, href);
-          }
           HapticAudio.tap();
         }
       }
@@ -1145,7 +1292,7 @@
     function openSearch() {
       backdrop.classList.add('show');
       input.value = '';
-      resultsContainer.innerHTML = '<div style="padding:16px;color:var(--text-dim);font-size:0.85rem;text-align:center;">Type to search AWS re:Invent sessions, tracks, services &amp; playbooks...</div>';
+      resultsContainer.innerHTML = '<div style="padding:16px;color:var(--text-dim);font-size:0.85rem;text-align:center;">Type to search keynotes, broadcasts, sessions, services &amp; AI rules...</div>';
       input.focus();
       STATE.searchActiveIndex = -1;
       HapticAudio.searchOpen();
@@ -1184,9 +1331,20 @@
       const manifest = await loadManifest();
       if (!manifest) return;
 
+      const keynotes = manifest.keynotes || [];
       const announcements = manifest.announcements || [];
       const chapters = manifest.sessions || manifest.patterns || [];
       const topics = manifest.topics || manifest.problems || [];
+
+      const matchedKeynotes = keynotes.filter(k =>
+        (k.title && k.title.toLowerCase().includes(q)) ||
+        (k.impact && k.impact.toLowerCase().includes(q)) ||
+        (k.family && k.family.toLowerCase().includes(q)) ||
+        (k.services && k.services.toLowerCase().includes(q)) ||
+        (k.launches_search && k.launches_search.toLowerCase().includes(q)) ||
+        (k.speakers && k.speakers.some(sp => sp.toLowerCase().includes(q))) ||
+        (k.year && String(k.year).toLowerCase().includes(q))
+      ).slice(0, 3);
 
       const matchedAnnouncements = announcements.filter(a =>
         (a.title && a.title.toLowerCase().includes(q)) ||
@@ -1215,6 +1373,20 @@
 
       STATE.searchResults = [];
       let html = '';
+
+      if (matchedKeynotes.length > 0) {
+        html += '<div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-cyan);padding:4px 8px;text-transform:uppercase;">Keynote Spotlights</div>';
+        matchedKeynotes.forEach(k => {
+          STATE.searchResults.push({ type: 'keynote', target: `#${k.id}` });
+          const spLine = (k.speakers && k.speakers.length) ? ` · ${k.speakers[0]}` : '';
+          html += `
+            <a href="#${k.id}" class="search-result-item" data-index="${STATE.searchResults.length - 1}">
+              <span class="item-title">🎙️ ${escapeHtml(k.title)}</span>
+              <span class="item-meta">${escapeHtml(k.year || '2026')}${escapeHtml(spLine)} · ${escapeHtml(k.family || '')}</span>
+            </a>
+          `;
+        });
+      }
 
       if (matchedAnnouncements.length > 0) {
         html += '<div style="font-family:var(--font-mono);font-size:0.72rem;color:var(--accent-amber);padding:4px 8px;text-transform:uppercase;">Launch Broadcasts</div>';
@@ -1290,6 +1462,7 @@
     resultsContainer.addEventListener('click', e => {
       const item = e.target.closest('.search-result-item');
       if (item) {
+        e.preventDefault();
         closeSearch();
         const href = item.getAttribute('href');
         const targetEl = document.querySelector(href);
@@ -1368,10 +1541,11 @@
     }
 
     function buildDynamicSynthesisMermaid(matches, filterCtx) {
-      const sessionMatches = matches.filter(r => r.kind === 'Session Deep Dive');
+      const keynoteMatches = matches.filter(r => r.format === 'keynote' || r.kind === 'Keynote');
       const briefMatches = matches.filter(r => r.kind === 'Launch Broadcast');
+      const sessionMatches = matches.filter(r => r.kind === 'Session Deep Dive');
 
-      if (!filterCtx.hasActiveFilter && sessionMatches.length > 0 && heroMermaid && heroMermaid.dataset.ssrMermaidCode) {
+      if (!filterCtx.hasActiveFilter && matches.length > 0 && heroMermaid && heroMermaid.dataset.ssrMermaidCode) {
         return heroMermaid.dataset.ssrMermaidCode;
       }
 
@@ -1384,19 +1558,25 @@
         ].join('\n');
       }
 
-      const rootHead = filterCtx.hasActiveFilter ? '🔍 Filtered Slice' : '🎯 Curated Corpus';
-      const sc = sessionMatches.length;
+      const rootHead = filterCtx.hasActiveFilter ? '🔍 Filtered Slice' : '🎯 Curated Portfolio';
+      const kc = keynoteMatches.length;
       const bc = briefMatches.length;
-      const sWord = sc === 1 ? 'Session' : 'Sessions';
-      const bWord = bc === 1 ? 'Brief' : 'Briefs';
-      const primary = (sc > 0 ? sessionMatches : briefMatches).slice(0, 6);
-      const totalPrimary = sc > 0 ? sc : bc;
+      const sc = sessionMatches.length;
+      const summary = formatTriCounts(kc, bc, sc);
 
       const lines = [
         'flowchart LR',
-        `    ROOT["${rootHead}<br/>(${sc} ${sWord} · ${bc} ${bWord})"]`
+        `    ROOT["${rootHead}<br/>(${summary})"]`
       ];
 
+      keynoteMatches.slice(0, 3).forEach((kn, idx) => {
+        const spk = (kn.speakers && kn.speakers[0]) ? kn.speakers[0].replace('Dr. ', '') : (kn.shortTitle || kn.title);
+        const metricLine = shortMermaidLabel(kn.headlineMetric || kn.family, 28);
+        lines.push(`    K${idx}["🎙️ ${shortMermaidLabel(spk, 24)}<br/>${metricLine}"]`);
+        lines.push(`    ROOT --> K${idx}`);
+      });
+
+      const primary = (sc > 0 ? sessionMatches : briefMatches).slice(0, 5);
       primary.forEach((rec, idx) => {
         const titleLine = shortMermaidLabel(rec.shortTitle || rec.title, 28);
         const ctrlLine = shortMermaidLabel(rec.controlMode || 'Governance Pattern', 26);
@@ -1407,11 +1587,6 @@
         lines.push(`    P${idx}(["${ctrlLine}<br/>${metricLine}"])`);
         lines.push(`    ROOT --> S${idx} --> P${idx}`);
       });
-
-      if (totalPrimary > primary.length) {
-        lines.push(`    MORE(["+${totalPrimary - primary.length} More Matching Talks in List ↓"])`);
-        lines.push('    ROOT --> MORE');
-      }
 
       return lines.join('\n');
     }
@@ -1444,10 +1619,13 @@
         return yrOk && famOk && ctrlOk && lvlOk;
       });
 
-      const sessionMatches = matches.filter(r => r.kind === 'Session Deep Dive');
+      const keynoteMatches = matches.filter(r => r.format === 'keynote' || r.kind === 'Keynote');
       const briefMatches = matches.filter(r => r.kind === 'Launch Broadcast');
-      const sc = sessionMatches.length;
+      const sessionMatches = matches.filter(r => r.kind === 'Session Deep Dive');
+      const kc = keynoteMatches.length;
       const bc = briefMatches.length;
+      const sc = sessionMatches.length;
+      const triSummary = formatTriCounts(kc, bc, sc);
 
       if (sliceBadge) {
         sliceBadge.innerText = hasActiveFilter
@@ -1456,16 +1634,16 @@
       }
 
       if (matches.length > 0) {
-        const top = sessionMatches[0] || matches[0];
+        const top = sessionMatches[0] || keynoteMatches[0] || matches[0];
         const lvlTxt = top.levelLabel || (top.level === 'L000' ? 'Keynote (No Level)' : top.level);
-        patternName.innerText = `${top.title} (${sc} ${sc === 1 ? 'Session' : 'Sessions'} · ${bc} ${bc === 1 ? 'Brief' : 'Briefs'} matched)`;
-        familyPill.innerText = `${top.familyIcon || '☁️'} ${top.year} · ${top.family} · ${lvlTxt}`;
+        patternName.innerText = `${top.title} (${triSummary} matched)`;
+        familyPill.innerText = `${top.familyIcon || '🌌'} ${top.year} · ${top.family} · ${lvlTxt}`;
         mantraText.innerText = top.summary || '';
 
         if (matchListEl) {
           matchListEl.innerHTML = matches
             .map(m => {
-              const kindBadge = m.kind === 'Session Deep Dive' ? '🔬 Workbench' : '📣 Brief';
+              const kindBadge = m.kind === 'Session Deep Dive' ? '🔬 Workbench' : (m.format === 'keynote' ? '🎙️ Keynote' : '📣 Broadcast');
               const lvlTag = m.levelCompact || (m.level === 'L000' ? 'Keynote' : m.level);
               const subParts = [kindBadge, m.year, lvlTag, m.family];
               if (m.headlineMetric) subParts.push(m.headlineMetric);
@@ -1490,16 +1668,16 @@
       } else {
         const activeDescriptor = [
           yearVal === 'all' ? 'All Years' : yearVal,
-          familyVal === 'all' ? 'All Cloud Domains' : familyVal,
+          familyVal === 'all' ? 'All Architecture Domains' : familyVal,
           controlVal === 'all' ? 'All Governance Modes' : controlVal,
           levelVal === 'all' ? 'All Levels' : (levelVal === 'L000' ? 'Keynotes' : levelVal)
         ].join(' · ');
 
         patternName.innerText = 'No published talk matches this exact filter slice yet';
         familyPill.innerText = activeDescriptor;
-        mantraText.innerText = 'No curated session workbench or launch brief combines all selected constraints. Relax a selector above or reset all filters to inspect the live deck.';
+        mantraText.innerText = 'No curated keynote, broadcast, or session combines all selected constraints. Relax a selector above or reset all filters to inspect the live deck.';
         if (matchListEl) {
-          matchListEl.innerHTML = '<div class="sift-match-empty"><span>Empty Intersection: Clear any dimension above or click <strong>↺ Reset All</strong> to restore curated sessions and launch briefs.</span></div>';
+          matchListEl.innerHTML = '<div class="sift-match-empty"><span>Empty Intersection: Clear any dimension above or click <strong>↺ Reset All</strong> to restore all keynotes, broadcasts, and sessions.</span></div>';
         }
         if (metricsRow) metricsRow.innerHTML = '';
         if (actionLink) {
@@ -1511,7 +1689,7 @@
 
       if (synthesisTitle) {
         const prefix = hasActiveFilter ? '🗺️ Filtered Slice Synthesis' : '🗺️ Curated Portfolio Synthesis';
-        synthesisTitle.innerText = `${prefix} — ${sc} ${sc === 1 ? 'Session' : 'Sessions'} · ${bc} ${bc === 1 ? 'Brief' : 'Briefs'}`;
+        synthesisTitle.innerText = `${prefix} — ${triSummary}`;
       }
       if (synthesisCaption) {
         if (hasActiveFilter) {
@@ -1520,7 +1698,7 @@
           if (familyVal !== 'all') activeParts.push(familyVal);
           if (levelVal !== 'all') activeParts.push(levelVal === 'L000' ? 'Keynotes' : levelVal);
           if (controlVal !== 'all') activeParts.push(controlVal);
-          synthesisCaption.innerText = `Live synthesis scoped to: ${activeParts.join(' · ')} (${sc} ${sc === 1 ? 'Session' : 'Sessions'}, ${bc} ${bc === 1 ? 'Brief' : 'Briefs'})`;
+          synthesisCaption.innerText = `Live synthesis scoped to: ${activeParts.join(' · ')} (${triSummary})`;
         } else {
           synthesisCaption.innerText = 'Dynamically synthesized across all curated talks matching active Year, Level, Family & Governance Mode filters';
         }
@@ -2047,8 +2225,61 @@
     });
   }
 
+  function highlightCodeBlocks(container) {
+    if (!window.hljs || !container) return;
+    const scope = container === document ? document : container;
+    scope.querySelectorAll('pre code[class*="language-"]:not([data-highlighted="yes"])').forEach(codeEl => {
+      if (codeEl.classList.contains('language-mermaid')) return;
+      try {
+        window.hljs.highlightElement(codeEl);
+        codeEl.dataset.highlighted = 'yes';
+      } catch (e) {}
+    });
+  }
+
+  // R-080 Line-Safe Syntax Token Balancing Engine (ported from PolyTuring Session Explorer)
+  function splitHighlightedIntoSafeLines(highlightedHtml) {
+    if (!highlightedHtml) return [''];
+    const tokenRegex = /(<[a-z0-9_-]+(?:\s+[^>]*)?>|<\/[a-z0-9_-]+>|\n)/gi;
+    const parts = highlightedHtml.split(tokenRegex);
+    const lines = [];
+    let currentLine = '';
+    const openTags = [];
+
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (!part) continue;
+      if (part === '\n') {
+        for (let j = openTags.length - 1; j >= 0; j--) {
+          const m = openTags[j].match(/^<([a-z0-9_-]+)/i);
+          if (m) currentLine += `</${m[1]}>`;
+        }
+        lines.push(currentLine);
+        currentLine = openTags.join('');
+      } else if (part.startsWith('</')) {
+        openTags.pop();
+        currentLine += part;
+      } else if (part.startsWith('<')) {
+        if (!part.endsWith('/>') && !/^(<(?:br|img|hr|input|meta|link))\b/i.test(part)) {
+          openTags.push(part);
+        }
+        currentLine += part;
+      } else {
+        currentLine += part;
+      }
+    }
+
+    for (let j = openTags.length - 1; j >= 0; j--) {
+      const m = openTags[j].match(/^<([a-z0-9_-]+)/i);
+      if (m) currentLine += `</${m[1]}>`;
+    }
+    lines.push(currentLine);
+    return lines;
+  }
+
   function triggerDiagramRenders(container) {
     renderVisibleDiagrams(container);
+    highlightCodeBlocks(container || document);
     if (!window.mermaid || !container || STATE.isBatchExpanding) return;
     container.querySelectorAll('.mermaid:not([data-processed="true"]):not([data-processed="rendering"])').forEach(el => {
       if (!el.closest('details:not([open])') && !el.closest('.post-collapse-panel[hidden]')) {
@@ -2094,8 +2325,10 @@
       });
     }, { passive: true });
 
-    // Initial render pass for diagrams within viewport
+    // Initial render pass for diagrams & code highlighting within viewport
     renderVisibleDiagrams();
+    highlightCodeBlocks(document);
+    window.addEventListener('load', () => highlightCodeBlocks(document));
 
     // Trigger render when details accordions open (guarded against batch expansion freeze)
     document.querySelectorAll('.problem-card, .theory-details, .md-details').forEach(details => {
@@ -2106,12 +2339,12 @@
       });
     });
 
-    // 2. KaTeX Mathematical Typesetting
+    // 2. KaTeX Mathematical Typesetting (explicit $$ and \( delimiters prevent $1/$3 currency collisions)
     if (window.renderMathInElement) {
       renderMathInElement(document.body, {
         delimiters: [
           { left: '$$', right: '$$', display: true },
-          { left: '$', right: '$', display: false }
+          { left: '\\(', right: '\\)', display: false }
         ],
         throwOnError: false
       });
@@ -2119,12 +2352,81 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 12. SINGLE-STAGE SCROLLSPY & FLOATING BACK-TO-TOP
+  // 12. HUD WORKSPACE SWITCHER, SCROLLSPY & FLOATING BACK-TO-TOP
   // ---------------------------------------------------------------------------
+  function initStageWorkspaceSwitcher() {
+    const stageBtns = Array.from(document.querySelectorAll('#hud-jump-nav [data-stage-target]'));
+    if (!stageBtns.length) return;
+
+    const sectionByStage = {
+      keynotes: document.getElementById('sec-keynotes'),
+      broadcasts: document.getElementById('sec-announcements'),
+      sessions: document.getElementById('all-pattern-chapters')
+    };
+
+    function setStageView(nextView, scrollFocus = false, playSound = true) {
+      const valid = ['all', 'keynotes', 'broadcasts', 'sessions'];
+      const view = valid.includes(nextView) ? nextView : 'all';
+      STATE.stageView = view;
+      document.body.dataset.stageView = view;
+
+      stageBtns.forEach(btn => {
+        const active = btn.dataset.stageTarget === view;
+        btn.classList.toggle('is-active-stage', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        if (view !== 'all') btn.classList.remove('active');
+      });
+
+      const spotlightModal = document.getElementById('keynote-spotlight-modal');
+      if (spotlightModal && spotlightModal.open && window.reinventCloseKeynoteSpotlight) {
+        window.reinventCloseKeynoteSpotlight(true, { skipHistory: true });
+      }
+      STATE.activeKeynoteId = null;
+      STATE.activeKeynotePillar = 'all';
+      STATE.activeKeynoteQuery = '';
+      if (view !== 'all') STATE.activePostHash = null;
+
+      if (window.reinventApplyFilters) window.reinventApplyFilters();
+      if (view !== 'all' && sectionByStage[view]) {
+        const targetDrawer = sectionByStage[view].querySelector('.pillar-stage-drawer');
+        if (targetDrawer) targetDrawer.open = true;
+      }
+      syncRouteToURL(playSound ? 'push' : 'replace');
+
+      if (scrollFocus) {
+        const target = sectionByStage[view];
+        if (view === 'all' || !target) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          const headerEl = document.querySelector('.header-glass');
+          const headerHeight = (headerEl ? headerEl.offsetHeight : 64) + 14;
+          const topY = window.pageYOffset + target.getBoundingClientRect().top - headerHeight;
+          window.scrollTo({ top: Math.max(0, topY), behavior: 'smooth' });
+        }
+      }
+
+      if (playSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+    }
+
+    stageBtns.forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        const targetStage = btn.dataset.stageTarget || 'all';
+        const nextView = (targetStage !== 'all' && STATE.stageView === targetStage) ? 'all' : targetStage;
+        setStageView(nextView, true, true);
+      });
+    });
+
+    window.reinventSetStageView = setStageView;
+    setStageView('all', false, false);
+  }
+
   function initScrollSpy() {
     const backToTopBtn = document.getElementById('floating-back-to-top');
+    const keynotesSection = document.getElementById('sec-keynotes');
     const broadcastsSection = document.getElementById('sec-announcements');
     const sessionsSection = document.getElementById('all-pattern-chapters');
+    const jumpKeynotes = document.getElementById('hud-jump-keynotes');
     const jumpBroadcasts = document.getElementById('hud-jump-broadcasts');
     const jumpSessions = document.getElementById('hud-jump-sessions');
 
@@ -2166,12 +2468,14 @@
         backToTopBtn.classList.toggle('visible', scrollY > 350);
       }
 
-      if (STATE.isProgrammaticScroll) return;
+      if (STATE.isProgrammaticScroll || STATE.stageView !== 'all') return;
 
       const headerHeight = 84;
       const inSessions = sessionsSection && sessionsSection.getBoundingClientRect().top <= headerHeight + 80;
-      const inBroadcasts = !inSessions && broadcastsSection && broadcastsSection.getBoundingClientRect().top <= headerHeight + 180;
+      const inBroadcasts = !inSessions && broadcastsSection && broadcastsSection.getBoundingClientRect().top <= headerHeight + 160;
+      const inKeynotes = !inSessions && !inBroadcasts && keynotesSection && keynotesSection.getBoundingClientRect().top <= headerHeight + 180;
 
+      if (jumpKeynotes) jumpKeynotes.classList.toggle('active', Boolean(inKeynotes));
       if (jumpBroadcasts) jumpBroadcasts.classList.toggle('active', Boolean(inBroadcasts));
       if (jumpSessions) jumpSessions.classList.toggle('active', Boolean(inSessions));
     }
@@ -2510,23 +2814,1010 @@
   }
 
   // ---------------------------------------------------------------------------
+  // VISION 2500 KEYNOTE HOLO MATRIX, FLIP LENSES & EMPIRICAL SIMULATOR ENGINE
+  // ---------------------------------------------------------------------------
+  function initKeynoteSpotlightOverlay() {
+    const modal = document.getElementById('keynote-spotlight-modal');
+    const modalBody = document.getElementById('keynote-modal-body');
+    const closeBtn = document.getElementById('keynote-modal-close');
+    const avatarImg = document.getElementById('keynote-modal-avatar');
+    const speakerLabel = document.getElementById('keynote-modal-speaker');
+    const titleEl = document.getElementById('keynote-modal-title');
+    const switchBtns = Array.from(document.querySelectorAll('[data-keynote-switch]'));
+
+    if (!modal || !modalBody) return;
+
+    let activeCard = null;
+    let activePanel = null;
+    let supportsDisplayTransition;
+
+    function canTransitionDisplay() {
+      if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+      if (!window.CSS || !window.CSS.supports || !window.CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+        supportsDisplayTransition = false;
+        return false;
+      }
+      const probe = document.createElement('div');
+      probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = 'none';
+      supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+      probe.remove();
+      return supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+      return Boolean(window.CSS && window.CSS.supports && window.CSS.supports('overlay', 'auto') && canTransitionDisplay());
+    }
+
+    function returnActivePanelHome() {
+      if (activePanel && activeCard) {
+        activePanel.hidden = true;
+        activeCard.appendChild(activePanel);
+        const trigger = activeCard.querySelector('.keynote-stage-trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+      activePanel = null;
+      activeCard = null;
+    }
+
+    function mountKeynoteCard(cardEl) {
+      if (!cardEl) return;
+      const panel = cardEl.querySelector(`.keynote-overlay-source[data-keynote-origin="${cardEl.id}"]`)
+        || modalBody.querySelector(`.keynote-overlay-source[data-keynote-origin="${cardEl.id}"]`);
+      if (!panel) return;
+
+      if (activePanel && activePanel !== panel) {
+        returnActivePanelHome();
+      }
+
+      activeCard = cardEl;
+      activePanel = panel;
+      panel.hidden = false;
+      if (panel.parentElement !== modalBody) {
+        modalBody.appendChild(panel);
+      }
+
+      const spName = cardEl.dataset.speakerName || '';
+      const spRole = cardEl.dataset.speakerRole || '';
+      const avSrc = cardEl.dataset.avatar || '';
+      const kTitle = cardEl.dataset.keynoteTitle || 'Keynote Spotlight';
+      if (speakerLabel) {
+        speakerLabel.innerText = spRole ? `${spName} · ${spRole}` : (spName || 're:Invent Keynote');
+      }
+      if (titleEl) {
+        titleEl.innerText = kTitle;
+      }
+      if (avatarImg && avSrc) {
+        avatarImg.setAttribute('src', avSrc);
+        avatarImg.setAttribute('alt', spRole ? `${spName} — ${spRole}` : spName);
+      }
+
+      switchBtns.forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.keynoteSwitch === cardEl.id ? 'true' : 'false');
+      });
+
+      const trigger = cardEl.querySelector('.keynote-stage-trigger');
+      if (trigger) trigger.setAttribute('aria-expanded', 'true');
+
+      modalBody.scrollTop = 0;
+    }
+
+    function openKeynoteSpotlight(cardEl, opts = {}) {
+      if (!cardEl) return;
+      mountKeynoteCard(cardEl);
+      const nextPillar = opts.pillar || 'all';
+      const nextQuery = opts.query || '';
+      STATE.activeKeynoteId = cardEl.id;
+      STATE.activeKeynotePillar = nextPillar;
+      STATE.activeKeynoteQuery = nextQuery;
+      STATE.activePostHash = null;
+
+      if (activePanel && typeof window.reinventApplyLaunchDeckFilter === 'function') {
+        window.reinventApplyLaunchDeckFilter(activePanel, {
+          pillar: nextPillar,
+          query: nextQuery
+        });
+      }
+      if (!opts.skipHistory) {
+        syncRouteToURL('push');
+      }
+      modal.removeAttribute('data-closing');
+      if (!modal.open) {
+        modal.showModal();
+      }
+      requestAnimationFrame(() => {
+        triggerDiagramRenders(modalBody);
+      });
+      if (HapticAudio && HapticAudio.theaterOpen) HapticAudio.theaterOpen();
+    }
+
+    async function closeKeynoteSpotlight(immediate = false, opts = {}) {
+      if (!modal.open) return;
+      if (opts.skipHistory) modal.dataset.skipHistory = '1';
+      else delete modal.dataset.skipHistory;
+
+      if (!immediate && !supportsTopLayerExit()) {
+        modal.setAttribute('data-closing', '');
+        const anims = typeof modal.getAnimations === 'function' ? modal.getAnimations({ subtree: false }) : [];
+        if (anims.length > 0) {
+          await Promise.race([
+            Promise.allSettled(anims.map(a => a.finished)),
+            new Promise(r => setTimeout(r, 400))
+          ]);
+        }
+        if (!modal.hasAttribute('data-closing')) return;
+        modal.removeAttribute('data-closing');
+      }
+      if (modal.open) modal.close();
+    }
+
+    modal.addEventListener('cancel', e => {
+      e.preventDefault();
+      closeKeynoteSpotlight(false);
+    });
+
+    modal.addEventListener('close', () => {
+      const skipHistory = modal.dataset.skipHistory === '1';
+      delete modal.dataset.skipHistory;
+      modal.returnValue = '';
+      modal.removeAttribute('data-closing');
+      returnActivePanelHome();
+      switchBtns.forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+      STATE.activeKeynoteId = null;
+      STATE.activeKeynotePillar = 'all';
+      STATE.activeKeynoteQuery = '';
+      if (!skipHistory) syncRouteToURL('push');
+      if (HapticAudio && HapticAudio.collapse) HapticAudio.collapse();
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => closeKeynoteSpotlight(false));
+    }
+
+    // Light-dismiss pointer coordinate fallback for browsers lacking native closedby="any"
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = e => {
+        const r = modal.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      modal.addEventListener('pointerdown', e => {
+        pressedOutside = outside(e);
+      });
+      modal.addEventListener('pointerup', e => {
+        if (pressedOutside && outside(e)) closeKeynoteSpotlight(false);
+      });
+    }
+
+    switchBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetCard = document.getElementById(btn.dataset.keynoteSwitch);
+        if (targetCard) {
+          mountKeynoteCard(targetCard);
+          STATE.activeKeynoteId = targetCard.id;
+          STATE.activeKeynotePillar = 'all';
+          STATE.activeKeynoteQuery = '';
+          if (activePanel && typeof window.reinventApplyLaunchDeckFilter === 'function') {
+            window.reinventApplyLaunchDeckFilter(activePanel, { pillar: 'all', query: '' });
+          }
+          syncRouteToURL('push');
+          requestAnimationFrame(() => triggerDiagramRenders(modalBody));
+          if (HapticAudio && HapticAudio.tap) HapticAudio.tap();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-constellation-jump]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const targetCard = document.getElementById(chip.dataset.constellationJump);
+        const pillar = chip.dataset.constellationPillar || 'all';
+        if (targetCard) {
+          openKeynoteSpotlight(targetCard, { pillar });
+        }
+      });
+    });
+
+    window.reinventOpenKeynoteSpotlight = openKeynoteSpotlight;
+    window.reinventCloseKeynoteSpotlight = closeKeynoteSpotlight;
+  }
+
+  function initKeynoteStudios() {
+    const supportsScopedTransition = typeof Element !== 'undefined' && 'startViewTransition' in Element.prototype;
+
+    function runScopedTransition(scopeEl, updateDOM) {
+      if (!supportsScopedTransition || !scopeEl) {
+        updateDOM();
+        return;
+      }
+      const transition = scopeEl.startViewTransition(() => updateDOM());
+      if (transition && transition.ready) transition.ready.catch(() => {});
+    }
+
+    // 1. Empirical Proof Simulator Tabs
+    document.querySelectorAll('[data-simulator-deck]').forEach(deck => {
+      const dataEl = deck.querySelector('.keynote-sim-data');
+      const headlineEl = deck.querySelector('[data-sim-headline]');
+      const barsEl = deck.querySelector('[data-sim-bars]');
+      const takeawayEl = deck.querySelector('[data-sim-takeaway]');
+      const tabBtns = Array.from(deck.querySelectorAll('[data-sim-tab]'));
+      if (!dataEl || !tabBtns.length) return;
+
+      let simData = {};
+      try {
+        simData = JSON.parse(dataEl.textContent || '{}');
+      } catch (e) {
+        simData = {};
+      }
+      const tabs = Array.isArray(simData.tabs) ? simData.tabs : [];
+
+      function activateTab(tabId, emitSound = true) {
+        const chosen = tabs.find(t => String(t.id) === String(tabId)) || tabs[0];
+        if (!chosen) return;
+        tabBtns.forEach(btn => {
+          btn.setAttribute('aria-selected', String(btn.dataset.simTab) === String(chosen.id) ? 'true' : 'false');
+        });
+        if (headlineEl) headlineEl.innerText = chosen.headline || '';
+        if (takeawayEl) takeawayEl.innerText = chosen.takeaway || '';
+        if (barsEl) {
+          barsEl.innerHTML = (chosen.bars || [])
+            .map(b => {
+              const pct = Math.max(4, Math.min(100, Number(b.pct) || 50));
+              return `<div class="sim-bar-row">
+                <div class="sim-bar-meta">
+                  <span class="sim-bar-name">${escapeHtml(String(b.name || ''))}</span>
+                  <span class="sim-bar-val">${escapeHtml(String(b.value || ''))}</span>
+                </div>
+                <div class="sim-bar-track"><div class="sim-bar-fill" style="width:${pct}%"></div></div>
+              </div>`;
+            })
+            .join('');
+        }
+        if (emitSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.simTab, true));
+      });
+    });
+
+    // 2. Interactive Pillar Filters, Inline Search & Dual-Lens Flip Cards
+    document.querySelectorAll('[data-launch-deck]').forEach(deck => {
+      const pillarBtns = Array.from(deck.querySelectorAll('[data-holo-pillar]'));
+      const searchInput = deck.querySelector('[data-holo-search]');
+      const flipAllBtn = deck.querySelector('[data-holo-flip-all]');
+      const countEl = deck.querySelector('[data-holo-count]');
+      const emptyEl = deck.querySelector('[data-holo-empty]');
+      const gridEl = deck.querySelector('.holo-launch-grid');
+      const tiles = Array.from(deck.querySelectorAll('.holo-launch-tile'));
+      if (!tiles.length) return;
+
+      let activePillar = 'all';
+      let searchTerm = '';
+      let allFlipped = false;
+
+      function setTileFlipped(tile, flipped) {
+        tile.classList.toggle('is-flipped', flipped);
+        const frontEl = tile.querySelector('.holo-lens-front');
+        const backEl = tile.querySelector('.holo-lens-back');
+        const flipBtn = tile.querySelector('.holo-tile-flip-btn');
+        if (frontEl) frontEl.hidden = flipped;
+        if (backEl) backEl.hidden = !flipped;
+        if (flipBtn) {
+          flipBtn.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+          flipBtn.innerText = flipped ? '↺ Front Summary' : '↻ Architecture & Fix';
+        }
+      }
+
+      function applyDeckFilter(emitSound = true) {
+        const needle = searchTerm.trim().toLowerCase();
+        runScopedTransition(gridEl, () => {
+          let shown = 0;
+          tiles.forEach(tile => {
+            const p = tile.dataset.pillar || '';
+            const blob = tile.dataset.search || '';
+            const okPillar = activePillar === 'all' || p === activePillar;
+            const okQuery = !needle || blob.includes(needle);
+            const show = okPillar && okQuery;
+            tile.hidden = !show;
+            if (show) shown += 1;
+          });
+          if (countEl) countEl.innerText = `${shown} of ${tiles.length} Shown`;
+          if (emptyEl) emptyEl.hidden = shown > 0;
+        });
+        if (emitSound && HapticAudio && HapticAudio.tap) HapticAudio.tap();
+      }
+
+      pillarBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activePillar = btn.dataset.holoPillar || 'all';
+          pillarBtns.forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          applyDeckFilter(true);
+          if (STATE.activeKeynoteId) {
+            STATE.activeKeynotePillar = activePillar;
+            syncRouteToURL('replace');
+          }
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          searchTerm = searchInput.value || '';
+          applyDeckFilter(false);
+          if (STATE.activeKeynoteId) {
+            STATE.activeKeynoteQuery = searchTerm;
+            syncRouteToURL('replace');
+          }
+        });
+      }
+
+      tiles.forEach(tile => {
+        const flipBtn = tile.querySelector('.holo-tile-flip-btn');
+        if (flipBtn) {
+          flipBtn.addEventListener('click', () => {
+            const nextState = !tile.classList.contains('is-flipped');
+            setTileFlipped(tile, nextState);
+            if (HapticAudio && HapticAudio.tap) HapticAudio.tap();
+          });
+        }
+      });
+
+      if (flipAllBtn) {
+        flipAllBtn.addEventListener('click', () => {
+          allFlipped = !allFlipped;
+          flipAllBtn.setAttribute('aria-pressed', allFlipped ? 'true' : 'false');
+          flipAllBtn.innerText = allFlipped ? '↺ Show All Fronts' : '↻ Flip All';
+          tiles.forEach(t => setTileFlipped(t, allFlipped));
+          if (HapticAudio && HapticAudio.tap) HapticAudio.tap();
+        });
+      }
+
+      deck._setDeckFilter = (nextPillar, nextQuery = '') => {
+        const hasPillar = nextPillar === 'all' || pillarBtns.some(b => b.dataset.holoPillar === nextPillar);
+        activePillar = hasPillar ? nextPillar : 'all';
+        pillarBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.holoPillar === activePillar ? 'true' : 'false'));
+        searchTerm = String(nextQuery || '');
+        if (searchInput) searchInput.value = searchTerm;
+        applyDeckFilter(false);
+      };
+    });
+
+    window.reinventApplyLaunchDeckFilter = (panelEl, opts = {}) => {
+      if (!panelEl) return;
+      const deck = panelEl.querySelector('[data-launch-deck]');
+      if (deck && typeof deck._setDeckFilter === 'function') {
+        deck._setDeckFilter(opts.pillar || 'all', opts.query || '');
+      }
+    };
+  }
+
+  function applyRouteFromURL(isInitial = false) {
+    STATE.isApplyingRoute = true;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const rawHash = window.location.hash || '';
+      const hashId = rawHash.startsWith('#') ? rawHash.slice(1) : '';
+      const urlView = params.get('view');
+      const urlYear = params.get('year');
+      const urlLevel = params.get('level');
+      const urlFamily = params.get('family');
+      const urlCtrl = params.get('control');
+      const urlPillar = params.get('pillar') || 'all';
+      const urlQuery = params.get('q') || '';
+
+      const hashStageMap = {
+        'sec-keynotes': 'keynotes',
+        'sec-announcements': 'broadcasts',
+        'all-pattern-chapters': 'sessions'
+      };
+      const resolvedView = urlView || hashStageMap[hashId] || 'all';
+
+      if (!isInitial || params.has('year')) {
+        if (window.reinventSetYearFilter) window.reinventSetYearFilter(urlYear || 'all', false);
+      }
+      if (!isInitial || params.has('level')) {
+        if (window.reinventSetLevelFilter) window.reinventSetLevelFilter(urlLevel || 'all', false);
+      }
+      if (!isInitial || params.has('family')) {
+        if (window.reinventSetFamilyFilter) window.reinventSetFamilyFilter(urlFamily || 'all', false, false);
+      }
+      if (!isInitial || params.has('control')) {
+        if (window.reinventSetControlModeFilter) window.reinventSetControlModeFilter(urlCtrl || 'all', false);
+      }
+
+      if (window.reinventSetStageView) {
+        window.reinventSetStageView(resolvedView, false, false);
+      }
+
+      let targetEl = null;
+      if (hashId) {
+        try {
+          targetEl = document.getElementById(decodeURIComponent(hashId));
+        } catch (e) {
+          targetEl = document.getElementById(hashId);
+        }
+      }
+
+      const keynoteCard = targetEl && targetEl.classList.contains('keynote-card')
+        ? targetEl
+        : (targetEl ? targetEl.closest('.keynote-card') : null);
+
+      if (keynoteCard && window.reinventOpenKeynoteSpotlight) {
+        STATE.activePostHash = null;
+        window.reinventOpenKeynoteSpotlight(keynoteCard, {
+          pillar: urlPillar,
+          query: urlQuery,
+          skipHistory: true
+        });
+        return;
+      }
+
+      const spotlightModal = document.getElementById('keynote-spotlight-modal');
+      if (spotlightModal && spotlightModal.open && window.reinventCloseKeynoteSpotlight) {
+        STATE.activeKeynoteId = null;
+        STATE.activeKeynotePillar = 'all';
+        STATE.activeKeynoteQuery = '';
+        window.reinventCloseKeynoteSpotlight(true, { skipHistory: true });
+      }
+
+      if (targetEl && !hashStageMap[hashId]) {
+        STATE.activePostHash = `#${targetEl.id}`;
+        ensureChapterExpanded(targetEl, true);
+      } else {
+        STATE.activePostHash = null;
+        if (!isInitial && resolvedView === 'all') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    } finally {
+      STATE.isApplyingRoute = false;
+    }
+  }
+
+  function initPillarStageDrawers() {
+    const drawers = Array.from(document.querySelectorAll('.pillar-stage-drawer'));
+    if (!drawers.length) return;
+    const soloBtns = Array.from(document.querySelectorAll('[data-solo-stage]'));
+    const batchBtns = Array.from(document.querySelectorAll('[data-batch-scope]'));
+    let suppressToggleAudio = false;
+
+    function syncSoloButtons() {
+      drawers.forEach(d => {
+        const key = d.dataset.pillarDrawer;
+        const isSolo = d.open && drawers.every(other => other === d || !other.open);
+        const btn = document.querySelector(`[data-solo-stage="${key}"]`);
+        if (btn) {
+          btn.setAttribute('aria-pressed', isSolo ? 'true' : 'false');
+          btn.innerText = isSolo ? '⊞ Show All 3 Sections' : '🎯 Focus Section';
+        }
+      });
+    }
+
+    drawers.forEach(d => {
+      d.addEventListener('toggle', () => {
+        syncSoloButtons();
+        if (d.open) {
+          triggerDiagramRenders(d);
+          if (!suppressToggleAudio && HapticAudio && HapticAudio.expand) HapticAudio.expand();
+        } else if (!suppressToggleAudio && HapticAudio && HapticAudio.collapse) {
+          HapticAudio.collapse();
+        }
+      });
+    });
+
+    soloBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetKey = btn.dataset.soloStage;
+        const targetDrawer = drawers.find(d => d.dataset.pillarDrawer === targetKey);
+        if (!targetDrawer) return;
+        const alreadySolo = targetDrawer.open && drawers.every(d => d === targetDrawer || !d.open);
+
+        suppressToggleAudio = true;
+        if (alreadySolo) {
+          drawers.forEach(d => {
+            d.open = true;
+          });
+        } else {
+          drawers.forEach(d => {
+            d.open = d === targetDrawer;
+          });
+        }
+        suppressToggleAudio = false;
+        syncSoloButtons();
+        if (HapticAudio && HapticAudio.tap) HapticAudio.tap();
+
+        const headerEl = document.querySelector('.header-glass');
+        const headerHeight = (headerEl ? headerEl.offsetHeight : 64) + 14;
+        const topY = window.pageYOffset + targetDrawer.getBoundingClientRect().top - headerHeight;
+        window.scrollTo({ top: Math.max(0, topY), behavior: 'smooth' });
+      });
+    });
+
+    batchBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const scope = btn.dataset.batchScope;
+        const action = btn.dataset.batchAction;
+        const expand = action === 'expand';
+        const rootSelector = scope === 'broadcasts' ? '#sec-announcements' : '#all-pattern-chapters';
+        const cardsSelector = scope === 'broadcasts' ? '.broadcast-card:not(.keynote-card)' : '.pattern-chapter';
+        const rootEl = document.querySelector(rootSelector);
+        if (!rootEl) return;
+
+        STATE.isBatchExpanding = true;
+        rootEl.querySelectorAll(cardsSelector).forEach(card => {
+          setPostExpanded(card, expand);
+        });
+        if (scope === 'sessions') {
+          rootEl.querySelectorAll('.problem-card, .md-details').forEach(det => {
+            det.open = expand;
+          });
+        }
+        setTimeout(() => {
+          STATE.isBatchExpanding = false;
+          if (expand) triggerDiagramRenders(rootEl);
+        }, 50);
+
+        if (HapticAudio) {
+          if (expand && HapticAudio.expand) HapticAudio.expand();
+          else if (!expand && HapticAudio.collapse) HapticAudio.collapse();
+        }
+      });
+    });
+
+    syncSoloButtons();
+  }
+
+  function initSharePopovers() {
+    const sampleUrl = `${window.location.origin}${window.location.pathname || '/'}`;
+    const canNativeShare = typeof navigator !== 'undefined'
+      && typeof navigator.share === 'function'
+      && (typeof navigator.canShare !== 'function' || (() => {
+        try {
+          return navigator.canShare({ title: document.title, url: sampleUrl });
+        } catch (err) {
+          return true;
+        }
+      })());
+    const hasAnchorPos = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('position-area', 'block-end');
+
+    document.querySelectorAll('.share-native-btn').forEach(btn => {
+      btn.hidden = !canNativeShare;
+    });
+
+    function resolveShareUrl(anchorHash) {
+      const hash = anchorHash && anchorHash.startsWith('#') ? anchorHash : `#${anchorHash || ''}`;
+      if (hash && (STATE.activeKeynoteId === hash.slice(1) || window.location.hash === hash)) {
+        return window.location.href;
+      }
+      const base = `${window.location.origin}${window.location.pathname || '/'}`;
+      return `${base}${hash}`;
+    }
+
+    function closeSharePopover(popId) {
+      const popEl = popId ? document.getElementById(popId) : null;
+      if (popEl && typeof popEl.hidePopover === 'function') {
+        try {
+          popEl.hidePopover();
+        } catch (err) {}
+      }
+    }
+
+    document.querySelectorAll('.share-popover-panel').forEach(panel => {
+      panel.addEventListener('toggle', e => {
+        const trigger = document.getElementById(`${panel.id}-trig`);
+        const open = e.newState === 'open';
+        if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+        if (open && !hasAnchorPos && trigger) {
+          const trigRect = trigger.getBoundingClientRect();
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const panelWidth = Math.min(280, vw - 16);
+          panel.style.width = `${panelWidth}px`;
+          const estHeight = panel.offsetHeight || 200;
+          const left = Math.max(8, Math.min(trigRect.left, vw - panelWidth - 8));
+          const fitsBelow = trigRect.bottom + 6 + estHeight <= vh - 8;
+          const top = fitsBelow
+            ? trigRect.bottom + 6
+            : Math.max(8, trigRect.top - estHeight - 6);
+          panel.style.left = `${left}px`;
+          panel.style.top = `${top}px`;
+        }
+      });
+    });
+
+    document.addEventListener('click', async e => {
+      const nativeShareBtn = e.target.closest('[data-native-share]');
+      if (nativeShareBtn) {
+        const popId = nativeShareBtn.dataset.shareClose;
+        const feedbackBtn = (popId && document.getElementById(`${popId}-trig`)) || nativeShareBtn;
+        const url = resolveShareUrl(nativeShareBtn.dataset.nativeShare);
+        const payload = {
+          title: nativeShareBtn.dataset.shareTitle || document.title,
+          text: nativeShareBtn.dataset.shareText || '',
+          url
+        };
+
+        if (canNativeShare) {
+          // Call navigator.share synchronously before closing the popover to preserve user activation.
+          try {
+            const sharePromise = navigator.share(payload);
+            closeSharePopover(popId);
+            await sharePromise;
+            if (window.reinventAnnounceStatus) {
+              window.reinventAnnounceStatus('Opened system share sheet');
+            }
+          } catch (err) {
+            closeSharePopover(popId);
+            if (!err || err.name !== 'AbortError') {
+              if (window.reinventCopyText) {
+                await window.reinventCopyText(feedbackBtn, url, 'Live route URL (System Share unavailable)');
+              }
+            }
+          }
+        } else {
+          closeSharePopover(popId);
+          if (window.reinventCopyText) {
+            await window.reinventCopyText(feedbackBtn, url, 'Live route URL');
+          }
+        }
+        return;
+      }
+
+      const closeTargetBtn = e.target.closest('[data-share-close]');
+      const copyLinkBtn = e.target.closest('[data-share-copy-link]');
+
+      if (copyLinkBtn) {
+        const popId = copyLinkBtn.dataset.shareClose;
+        const feedbackBtn = (popId && document.getElementById(`${popId}-trig`)) || copyLinkBtn;
+        const url = resolveShareUrl(copyLinkBtn.dataset.shareCopyLink);
+        closeSharePopover(popId);
+        if (window.reinventCopyText) {
+          await window.reinventCopyText(feedbackBtn, url, 'Live route URL');
+        }
+        return;
+      }
+
+      if (closeTargetBtn) {
+        closeSharePopover(closeTargetBtn.dataset.shareClose);
+      }
+    });
+  }
+
+  function initArtifactViewerModal() {
+    const modal = document.getElementById('artifact-viewer-modal');
+    if (!modal) return;
+
+    const closeBtn = document.getElementById('artifact-viewer-close');
+    const copyBtn = document.getElementById('artifact-copy-btn');
+    const wrapBtn = document.getElementById('artifact-wrap-btn');
+    const wrapLabel = document.getElementById('artifact-wrap-label');
+    const findToggleBtn = document.getElementById('artifact-find-toggle');
+    const findBar = document.getElementById('artifact-find-bar');
+    const findInput = document.getElementById('artifact-find-input');
+    const findCount = document.getElementById('artifact-find-count');
+    const findPrev = document.getElementById('artifact-find-prev');
+    const findNext = document.getElementById('artifact-find-next');
+    const findClose = document.getElementById('artifact-find-close');
+    const iconEl = document.getElementById('artifact-viewer-icon');
+    const filenameEl = document.getElementById('artifact-viewer-filename');
+    const subtitleEl = document.getElementById('artifact-viewer-subtitle');
+    const langBadge = document.getElementById('artifact-lang-badge');
+    const linesBadge = document.getElementById('artifact-lines-badge');
+    const sizeBadge = document.getElementById('artifact-size-badge');
+    const modeBadge = document.getElementById('artifact-mode-pill');
+    const modeControl = document.getElementById('artifact-mode-control');
+    const modeBtns = Array.from(document.querySelectorAll('[data-viewer-mode]'));
+    const mdPane = document.getElementById('artifact-viewer-markdown');
+    const codeContainer = document.getElementById('artifact-viewer-code-container');
+    const codeBlockEl = document.getElementById('artifact-viewer-code');
+    const bodyEl = document.getElementById('artifact-viewer-body');
+    const codePre = codeContainer ? codeContainer.querySelector('.code-content-pre') : null;
+
+    let copyPayloads = {};
+    let previewHtmls = {};
+    try {
+      copyPayloads = JSON.parse(document.getElementById('portal-copy-payloads')?.textContent || '{}');
+    } catch (e) {}
+    try {
+      previewHtmls = JSON.parse(document.getElementById('portal-preview-htmls')?.textContent || '{}');
+    } catch (e) {}
+
+    let activeState = {
+      rawText: '',
+      renderedHtml: '',
+      lang: 'markdown',
+      mode: 'preview',
+      wrap: true,
+      findMatches: [],
+      findIdx: -1
+    };
+
+    function renderRawCodePane() {
+      const text = activeState.rawText || '';
+      if (codeBlockEl) {
+        const lang = (activeState.lang || 'plaintext').toLowerCase();
+        const validLang = window.hljs && lang && window.hljs.getLanguage && window.hljs.getLanguage(lang);
+        let highlighted = escapeHtml(text);
+        if (window.hljs) {
+          try {
+            highlighted = validLang
+              ? window.hljs.highlight(text, { language: lang, ignoreIllegals: true }).value
+              : window.hljs.highlightAuto(text).value;
+          } catch (e) {
+            highlighted = escapeHtml(text);
+          }
+        }
+        const safeLines = splitHighlightedIntoSafeLines(highlighted);
+        codeBlockEl.className = `hljs ${validLang ? `language-${lang}` : ''}`;
+        codeBlockEl.innerHTML = safeLines
+          .map((lineHtml, idx) => `<span class="code-line" id="artifact-code-line-${idx + 1}" data-line="${idx + 1}"><span class="code-line-src">${lineHtml || ' '}</span></span>`)
+          .join('');
+      }
+      if (codePre) {
+        codePre.classList.toggle('wrap-code', activeState.wrap);
+      }
+    }
+
+    function applyViewerMode(nextMode) {
+      const hasPreview = Boolean(activeState.renderedHtml);
+      const mode = hasPreview && nextMode === 'preview' ? 'preview' : 'raw';
+      activeState.mode = mode;
+
+      if (modeControl) {
+        modeControl.hidden = !hasPreview;
+      }
+      modeBtns.forEach(btn => {
+        const isActive = btn.dataset.viewerMode === mode;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+
+      if (mode === 'preview' && mdPane && codeContainer) {
+        mdPane.hidden = false;
+        codeContainer.hidden = true;
+        if (wrapBtn) wrapBtn.hidden = true;
+        mdPane.innerHTML = activeState.renderedHtml;
+        highlightCodeBlocks(mdPane);
+        if (window.renderMathInElement) {
+          try {
+            window.renderMathInElement(mdPane, {
+              delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '\\(', right: '\\)', display: false }
+              ],
+              throwOnError: false
+            });
+          } catch (e) {}
+        }
+        if (modeBadge) modeBadge.innerText = '● Rendered View';
+      } else if (mdPane && codeContainer) {
+        mdPane.hidden = true;
+        codeContainer.hidden = false;
+        if (wrapBtn) wrapBtn.hidden = false;
+        renderRawCodePane();
+        if (modeBadge) modeBadge.innerText = hasPreview ? '● Raw Source' : '● Syntax Highlighted';
+      }
+      if (bodyEl) bodyEl.scrollTop = 0;
+      if (findBar && !findBar.hidden) runFindInViewer();
+    }
+
+    function clearFindHighlights() {
+      document.querySelectorAll('#artifact-viewer-body .code-line.line-find-hit, #artifact-viewer-body .line-find-active').forEach(el => {
+        el.classList.remove('line-find-hit', 'line-find-active');
+      });
+      activeState.findMatches = [];
+      activeState.findIdx = -1;
+      if (findCount) findCount.innerText = '0 of 0';
+    }
+
+    function focusMatchAt(idx) {
+      const total = activeState.findMatches.length;
+      if (!total) return;
+      activeState.findMatches.forEach(el => el.classList.remove('line-find-active'));
+      activeState.findIdx = ((idx % total) + total) % total;
+      const target = activeState.findMatches[activeState.findIdx];
+      target.classList.add('line-find-active');
+      target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      if (findCount) findCount.innerText = `${activeState.findIdx + 1} of ${total}`;
+    }
+
+    function runFindInViewer() {
+      clearFindHighlights();
+      const needle = (findInput?.value || '').trim().toLowerCase();
+      if (!needle) return;
+      const container = activeState.mode === 'preview' ? mdPane : codeBlockEl;
+      if (!container) return;
+      const candidates = activeState.mode === 'preview'
+        ? Array.from(container.querySelectorAll('p, li, h1, h2, h3, h4, pre, td, blockquote'))
+        : Array.from(container.querySelectorAll('.code-line'));
+      const hits = candidates.filter(el => (el.textContent || '').toLowerCase().includes(needle));
+      hits.forEach(el => el.classList.add('line-find-hit'));
+      activeState.findMatches = hits;
+      if (hits.length) focusMatchAt(0);
+    }
+
+    function openArtifactViewer({ icon, filename, title, lang, rawText, renderedHtml }) {
+      activeState.rawText = rawText || '';
+      activeState.renderedHtml = renderedHtml || '';
+      activeState.lang = lang || 'markdown';
+
+      const lineCount = activeState.rawText ? activeState.rawText.split('\n').length : 0;
+      const bytes = new Blob([activeState.rawText]).size;
+      const kbStr = bytes >= 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${bytes} B`;
+
+      if (iconEl) iconEl.textContent = icon || (activeState.lang === 'python' ? '🐍' : '🤖');
+      if (filenameEl) filenameEl.textContent = filename || 'artifact.md';
+      if (subtitleEl) subtitleEl.textContent = title || 'Formatted Content & Source Preview';
+      if (langBadge) langBadge.textContent = activeState.lang.toUpperCase();
+      if (linesBadge) linesBadge.textContent = `${lineCount.toLocaleString()} ${lineCount === 1 ? 'line' : 'lines'}`;
+      if (sizeBadge) sizeBadge.textContent = kbStr;
+
+      if (findBar) findBar.hidden = true;
+      clearFindHighlights();
+      applyViewerMode(activeState.renderedHtml ? 'preview' : 'raw');
+
+      if (!modal.open) {
+        modal.showModal();
+      }
+      if (HapticAudio && HapticAudio.theaterOpen) HapticAudio.theaterOpen();
+    }
+
+    document.addEventListener('click', e => {
+      const payloadBtn = e.target.closest('[data-preview-payload]');
+      if (payloadBtn) {
+        const key = payloadBtn.dataset.previewPayload;
+        const htmlKey = payloadBtn.dataset.previewHtml;
+        const rawText = copyPayloads[key] || '';
+        const renderedHtml = htmlKey ? (previewHtmls[htmlKey] || '') : '';
+        openArtifactViewer({
+          icon: payloadBtn.dataset.previewFilename?.includes('.brief.') ? '📋' : '🤖',
+          filename: payloadBtn.dataset.previewFilename || 'AGENTS.md',
+          title: payloadBtn.dataset.previewTitle || 'AI Coding Rules',
+          lang: payloadBtn.dataset.previewLang || 'markdown',
+          rawText,
+          renderedHtml
+        });
+        return;
+      }
+
+      const codePreviewBtn = e.target.closest('[data-preview-code]');
+      if (codePreviewBtn) {
+        const box = codePreviewBtn.closest('.dna-skeleton-box');
+        const codeEl = box ? box.querySelector('pre code') : null;
+        if (!codeEl) return;
+        const langClass = Array.from(codeEl.classList).find(c => c.startsWith('language-'));
+        const lang = codePreviewBtn.dataset.previewLang || (langClass ? langClass.replace('language-', '') : 'python');
+        openArtifactViewer({
+          icon: lang === 'python' ? '🐍' : '💻',
+          filename: codePreviewBtn.dataset.previewFilename || `baseline.${lang}`,
+          title: codePreviewBtn.dataset.previewTitle || 'Reference Implementation',
+          lang,
+          rawText: codeEl.textContent.trim(),
+          renderedHtml: ''
+        });
+      }
+    });
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyViewerMode(btn.dataset.viewerMode);
+        if (HapticAudio && HapticAudio.tap) HapticAudio.tap();
+      });
+    });
+
+    if (wrapBtn) {
+      wrapBtn.addEventListener('click', () => {
+        activeState.wrap = !activeState.wrap;
+        wrapBtn.setAttribute('aria-pressed', activeState.wrap ? 'true' : 'false');
+        if (wrapLabel) {
+          wrapLabel.innerText = activeState.wrap ? 'Wrap: On' : 'Wrap: Off';
+        }
+        if (codePre) codePre.classList.toggle('wrap-code', activeState.wrap);
+        if (HapticAudio && HapticAudio.tap) HapticAudio.tap();
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        if (window.reinventCopyText) {
+          await window.reinventCopyText(copyBtn, activeState.rawText, filenameEl?.textContent || 'Source');
+        }
+      });
+    }
+
+    if (findToggleBtn && findBar && findInput) {
+      findToggleBtn.addEventListener('click', () => {
+        findBar.hidden = !findBar.hidden;
+        if (!findBar.hidden) {
+          findInput.focus();
+          runFindInViewer();
+        } else {
+          clearFindHighlights();
+        }
+      });
+      findInput.addEventListener('input', runFindInViewer);
+      findInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          focusMatchAt(activeState.findIdx + (e.shiftKey ? -1 : 1));
+        } else if (e.key === 'Escape') {
+          findBar.hidden = true;
+          clearFindHighlights();
+        }
+      });
+      findPrev?.addEventListener('click', () => focusMatchAt(activeState.findIdx - 1));
+      findNext?.addEventListener('click', () => focusMatchAt(activeState.findIdx + 1));
+      findClose?.addEventListener('click', () => {
+        findBar.hidden = true;
+        clearFindHighlights();
+      });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (modal.open && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        if (findBar && findInput) {
+          findBar.hidden = false;
+          findInput.focus();
+          runFindInViewer();
+        }
+      }
+    });
+
+    const closeModal = () => {
+      if (modal.open) modal.close();
+      if (HapticAudio && HapticAudio.collapse) HapticAudio.collapse();
+    };
+    closeBtn?.addEventListener('click', closeModal);
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = e => {
+        const r = modal.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOut = false;
+      modal.addEventListener('pointerdown', e => { pressedOut = outside(e); });
+      modal.addEventListener('pointerup', e => { if (pressedOut && outside(e)) closeModal(); });
+    }
+    modal.addEventListener('close', () => {
+      modal.returnValue = '';
+      clearFindHighlights();
+    });
+  }
+
+  function initRouteSync() {
+    applyRouteFromURL(true);
+    window.addEventListener('popstate', () => applyRouteFromURL(false));
+    window.addEventListener('hashchange', () => applyRouteFromURL(false));
+  }
+
+  // ---------------------------------------------------------------------------
   // INITIALIZATION
   // ---------------------------------------------------------------------------
   function initAll() {
+    STATE.isApplyingRoute = true;
     initThemeEngine();
     initHaloEngine();
     initCopySystem();
+    initSharePopovers();
+    initArtifactViewerModal();
     initFeedFilters();
     initYearAndDensityControls();
+    initStageWorkspaceSwitcher();
     initCollapsibleChapters();
+    initPillarStageDrawers();
+    initKeynoteSpotlightOverlay();
+    initKeynoteStudios();
     initSearchModal();
     initSiftSimulator();
     initZoomableCanvases();
     initLazyRenderers();
     initScrollSpy();
     initDynamicZoomEngine();
+    initRouteSync();
 
-    console.log('%c ☁️ AWS RE:INVENT COMMAND DECK — Activated ', 'background:#00f2fe;color:#03020a;font-weight:bold;padding:4px 8px;border-radius:4px;');
+    console.log('%c 🌌 RE:INVENT COMMAND DECK — Activated ', 'background:#00f2fe;color:#03020a;font-weight:bold;padding:4px 8px;border-radius:4px;');
   }
 
   if (document.readyState === 'loading') {

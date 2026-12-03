@@ -273,6 +273,13 @@ def inline_formatting(text: str, anchor_registry: dict[str, str]) -> str:
     text = text.replace("<=", "≤").replace(">=", "≥")
     text = text.replace("<", "&lt;").replace(">", "&gt;")
 
+    # Convert genuine inline LaTeX ($...$ containing math commands) to \(...\) so currency pairs like '$1 / $3' never trigger KaTeX
+    text = re.sub(
+        r"(?<!\\)\$([^$\n]{1,64}?\\(?:to|rightarrow|leftarrow|cdot|times|frac|text|approx|le|ge|sum|prod|alpha|beta|gamma|delta)[^$\n]{0,64}?)\$",
+        r"\\(\1\\)",
+        text,
+    )
+
     text = re.sub(r"\*\*\*([^*]+)\*\*\*", r"<strong><em>\1</em></strong>", text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
@@ -739,25 +746,35 @@ def _render_speaker_pills(speakers: list[dict[str, str]], *, detailed: bool = Fa
     return "".join(pills)
 
 
-def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
-    """Compile Tier 1 Major Announcements & Launch Broadcasts from <YEAR>/announcements/*.md."""
+def _load_dispatch_catalog(
+    anchor_registry: dict[str, str],
+    folder_name: str,
+    default_format: str,
+) -> list[dict]:
+    """Compile frontmatter-driven dispatches (keynotes or broadcast briefs) from <YEAR>/<folder_name>/*.md."""
     year_dirs = sorted(
         [d for d in ROOT_DIR.iterdir() if d.is_dir() and re.match(r"^\d{4}$", d.name)],
         reverse=True,
     )
-    announcements: list[dict] = []
+    items: list[dict] = []
     for ydir in year_dirs:
         year = ydir.name
-        ann_dir = ydir / "announcements"
-        if not ann_dir.is_dir():
+        target_dir = ydir / folder_name
+        if not target_dir.is_dir():
             continue
-        for md_file in sorted(ann_dir.glob("*.md")):
-            if md_file.name.lower() == "readme.md":
+        for md_file in sorted(target_dir.glob("*.md")):
+            if md_file.name.lower() == "readme.md" or "_internal" in md_file.parts:
                 continue
             raw = md_file.read_text(encoding="utf-8")
             meta, body = parse_frontmatter(raw)
-            if not meta or meta.get("type", "announcement") != "announcement":
+            if not meta or meta.get("type", "announcement") not in {"announcement", "keynote"}:
                 continue
+            ann_format = str(meta.get("format") or ("keynote" if default_format == "keynote" else ("keynote" if str(meta.get("level") or "").upper() == "L000" else "brief"))).lower()
+            if default_format == "keynote":
+                ann_format = "keynote"
+            elif ann_format == "keynote":
+                continue
+
             ann_id = str(meta.get("id") or f"announce-{year}-{slugify(md_file.stem)}")
             anchor_registry[md_file.stem] = ann_id
             anchor_registry[ann_id] = ann_id
@@ -767,19 +784,48 @@ def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
             clean_body = re.sub(r"(?m)^#\s+.+?\n+", "", body, count=1).strip()
             clean_body = re.sub(r"(?ms)^##\s*Agent Context Capsule.*?\Z", "", clean_body).strip()
             body_html = render_markdown(clean_body, anchor_registry) if clean_body else ""
-            announcements.append({
+            raw_launches: list[dict] = []
+            if meta.get("launches_json"):
+                try:
+                    parsed_launches = json.loads(str(meta["launches_json"]))
+                    if isinstance(parsed_launches, list):
+                        raw_launches = [x for x in parsed_launches if isinstance(x, dict)]
+                except json.JSONDecodeError:
+                    raw_launches = []
+            raw_simulator: dict = {}
+            if meta.get("simulator_json"):
+                try:
+                    parsed_sim = json.loads(str(meta["simulator_json"]))
+                    if isinstance(parsed_sim, dict):
+                        raw_simulator = parsed_sim
+                except json.JSONDecodeError:
+                    raw_simulator = {}
+            raw_pillars = meta.get("pillars", [])
+            if isinstance(raw_pillars, str):
+                raw_pillars = [p.strip() for p in raw_pillars.split(",") if p.strip()]
+            raw_cross = meta.get("cross_links", [])
+            if isinstance(raw_cross, str):
+                raw_cross = [c.strip() for c in raw_cross.split(",") if c.strip()]
+            items.append({
                 "id": ann_id,
-                "slug": f"{year}/announcements/{md_file.name}",
+                "slug": f"{year}/{folder_name}/{md_file.name}",
+                "format": ann_format,
                 "year": str(meta.get("year") or year),
-                "level": str(meta.get("level") or "L300").upper(),
+                "level": str(meta.get("level") or ("L000" if ann_format == "keynote" else "L300")).upper(),
                 "title": str(meta.get("title") or md_file.stem.replace("_", " ").title()),
-                "impact": str(meta.get("impact") or "Keynote Launch"),
+                "tagline": str(meta.get("tagline") or ""),
+                "impact": str(meta.get("impact") or ("Keynote Stage" if ann_format == "keynote" else "Launch Broadcast")),
                 "family": str(meta.get("family") or "Agentic AI"),
+                "avatar": str(meta.get("avatar") or ""),
                 "control_mode": str(meta.get("control_mode") or "On-the-Loop"),
-                "services": str(meta.get("services") or "AWS"),
+                "services": str(meta.get("services") or "Cloud & AI"),
                 "speakers": _parse_speakers_list(meta.get("speakers")),
                 "read_time": str(meta.get("read_time") or "2 min"),
                 "linked_sessions": linked_sessions,
+                "cross_links": [c for c in raw_cross if "|" in str(c)],
+                "pillars": [str(p) for p in raw_pillars if str(p).strip()],
+                "launches": raw_launches,
+                "simulator": raw_simulator,
                 "metrics": _parse_metrics_list(meta.get("metrics")),
                 "hook": str(meta.get("hook") or ""),
                 "deltas": meta.get("deltas", []) if isinstance(meta.get("deltas"), list) else [],
@@ -788,16 +834,27 @@ def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
                 "agent_context": str(meta.get("agent_context") or ""),
                 "body_html": body_html,
             })
-    return announcements
+    items.sort(key=lambda a: a["slug"])
+    return items
+
+
+def build_keynotes_catalog(anchor_registry: dict[str, str]) -> list[dict]:
+    """Compile flagship Executive & Technical Keynotes from <YEAR>/keynotes/*.md."""
+    return _load_dispatch_catalog(anchor_registry, "keynotes", "keynote")
+
+
+def build_announcements_catalog(anchor_registry: dict[str, str]) -> list[dict]:
+    """Compile Tier 2 Architecture Session Launch Broadcasts from <YEAR>/announcements/*.md."""
+    return _load_dispatch_catalog(anchor_registry, "announcements", "brief")
 
 
 def build_sessions_catalog(anchor_registry: dict[str, str]):
-    """Compile all curated <YEAR>/<Session Folder>/ workbenches (excluding raw drafts & announcements)."""
+    """Compile all curated <YEAR>/<Session Folder>/ workbenches (excluding raw drafts, keynotes & broadcasts)."""
     year_dirs = sorted(
         [d for d in ROOT_DIR.iterdir() if d.is_dir() and re.match(r"^\d{4}$", d.name)],
         reverse=True,
     )
-    ignored_dirs = {"announcements", "_internal"}
+    ignored_dirs = {"announcements", "keynotes", "_internal"}
     ignored_md_names = {"session_highlights.md", "sessions_highlights.md", "raw_notes.md", "scratch.md"}
 
     sessions = []
@@ -955,88 +1012,469 @@ def _render_copy_action(label: str, payload_id: str, css_class: str = "broadcast
     )
 
 
-def _render_announcements_section(
-    announcements: list[dict],
+def _render_ai_rules_capsule(
+    title: str,
+    filename: str,
+    raw_md: str,
+    payload_key: str,
+    preview_htmls: dict[str, str],
+    copy_payloads: dict[str, str],
+    compact: bool = False,
+    label_override: str | None = None,
+) -> str:
+    """Render a unified 1-click AI Rules Copy + Crisp Formatted File Viewer Preview capsule."""
+    copy_payloads[payload_key] = raw_md
+    html_key = f"html-{payload_key}"
+    if html_key not in preview_htmls:
+        preview_htmls[html_key] = render_markdown(raw_md, {})
+
+    btn_cls = "broadcast-btn broadcast-btn-accent broadcast-btn-compact" if compact else "broadcast-btn broadcast-btn-accent"
+    preview_cls = "broadcast-btn broadcast-btn-compact preview-trigger-btn" if compact else "broadcast-btn preview-trigger-btn"
+    copy_label = label_override or ("🤖 AI Rules" if compact else "🤖 Copy AI Rules (.md)")
+    preview_label = "👁" if compact else "👁 Preview Rules"
+    preview_aria = f"Preview formatted Markdown rules for {title}"
+
+    copy_btn = _render_copy_action(
+        copy_label,
+        payload_key,
+        btn_cls,
+        f"Copy structured AI Coding Rules (.md) for AGENTS.md, Cursor, Kiro, or Claude Code ({title})",
+    )
+    return (
+        f'<span class="ai-rules-capsule">'
+        f"{copy_btn}"
+        f'<button type="button" class="{preview_cls}" data-preview-payload="{html.escape(payload_key)}" '
+        f'data-preview-html="{html.escape(html_key)}" data-preview-filename="{html.escape(filename)}" '
+        f'data-preview-title="{html.escape(title)}" data-preview-lang="markdown" '
+        f'aria-label="{html.escape(preview_aria)}" title="{html.escape(preview_aria)}">{html.escape(preview_label)}</button>'
+        f"</span>"
+    )
+
+
+def _build_executive_brief_md(
+    title: str,
+    subtitle: str,
+    metrics: list[tuple[str, str]],
+    bullets: list[str],
+    canonical_url: str,
+) -> str:
+    """Synthesize a clean, platform-neutral Executive Brief (.md) for Slack, Notion, Email, or social."""
+    lines: list[str] = [f"# {title}", ""]
+    if subtitle:
+        lines.extend([subtitle.strip(), ""])
+    if metrics:
+        lines.append("**Key Telemetry & Benchmarks**")
+        for val, lbl in metrics[:4]:
+            lines.append(f"- **{val}** — {lbl}")
+        lines.append("")
+    if bullets:
+        lines.append("**Core Shifts & Proof Points**")
+        for b in bullets[:5]:
+            clean_b = re.sub(r"</?[^>]+>", "", str(b)).strip()
+            if clean_b:
+                lines.append(f"- {clean_b}")
+        lines.append("")
+    lines.append(f"Explore interactive deck: {canonical_url}")
+    return "\n".join(lines).strip()
+
+
+def _render_share_popover(
+    pop_id: str,
+    item_anchor: str,
+    title: str,
+    subtitle: str,
+    brief_key: str,
+    brief_preview_filename: str,
+    copy_payloads: dict[str, str],
+    preview_htmls: dict[str, str],
+    compact: bool = False,
+) -> str:
+    """Render a native Popover Share & Executive Brief capsule tailored for Vision-2500 portals."""
+    html_key = f"html-{brief_key}"
+    if brief_key in copy_payloads and html_key not in preview_htmls:
+        preview_htmls[html_key] = render_markdown(copy_payloads[brief_key], {})
+    trig_cls = "broadcast-btn broadcast-btn-compact share-trigger-btn" if compact else "broadcast-btn share-trigger-btn"
+    trig_label = "🔗 Share" if compact else "🔗 Share ▾"
+    short_title = _short_mermaid_label(title, 34)
+    return f'''<span class="share-popover-anchor">
+  <button type="button" class="{trig_cls}" id="{html.escape(pop_id)}-trig" popovertarget="{html.escape(pop_id)}" aria-expanded="false" aria-controls="{html.escape(pop_id)}" title="Share live route, copy executive brief, or open system share">{html.escape(trig_label)}</button>
+  <div id="{html.escape(pop_id)}" popover="auto" class="share-popover-panel anchored-overlay" aria-labelledby="{html.escape(pop_id)}-trig">
+    <div class="share-popover-head">Share · {html.escape(short_title)}</div>
+    <button type="button" class="share-item-btn" data-share-copy-link="{html.escape(item_anchor)}" data-share-close="{html.escape(pop_id)}">
+      <span class="share-item-ico" aria-hidden="true">🔗</span>
+      <span class="share-item-copy"><strong>Copy Live Route</strong><small>Exact current view &amp; active pillar filter</small></span>
+    </button>
+    <button type="button" class="share-item-btn" data-copy-payload="{html.escape(brief_key)}" data-share-close="{html.escape(pop_id)}">
+      <span class="share-item-ico" aria-hidden="true">📋</span>
+      <span class="share-item-copy"><strong>Copy Executive Brief (.md)</strong><small>Platform-neutral summary for Slack, Notion or teams</small></span>
+    </button>
+    <button type="button" class="share-item-btn" data-preview-payload="{html.escape(brief_key)}" data-preview-html="{html.escape(html_key)}" data-preview-filename="{html.escape(brief_preview_filename)}" data-preview-title="{html.escape(title)} — Executive Brief" data-preview-lang="markdown" data-share-close="{html.escape(pop_id)}">
+      <span class="share-item-ico" aria-hidden="true">👁</span>
+      <span class="share-item-copy"><strong>Preview Brief Document</strong><small>Inspect formatted summary before sending</small></span>
+    </button>
+    <button type="button" class="share-item-btn share-native-btn" data-native-share="{html.escape(item_anchor)}" data-share-title="{html.escape(title)}" data-share-text="{html.escape(subtitle[:160])}" data-share-close="{html.escape(pop_id)}" hidden>
+      <span class="share-item-ico" aria-hidden="true">📤</span>
+      <span class="share-item-copy"><strong>System Share Sheet…</strong><small>AirDrop, Messages, Mail &amp; apps</small></span>
+    </button>
+  </div>
+</span>'''
+
+
+def _render_keynote_simulator(ann_id: str, sim: dict) -> str:
+    """Render an interactive grounded proof & latency/cost comparison panel for Keynotes."""
+    tabs = sim.get("tabs", []) if isinstance(sim, dict) else []
+    if not tabs:
+        return ""
+    first_tab = tabs[0]
+    tabs_html = "".join(
+        f'<button type="button" class="sim-tab-btn" role="tab" data-sim-tab="{html.escape(str(t.get("id", idx)))}" '
+        f'aria-selected="{"true" if idx == 0 else "false"}">{html.escape(str(t.get("label", "")))}</button>'
+        for idx, t in enumerate(tabs)
+    )
+    bars_html = "".join(
+        f'''<div class="sim-bar-row">
+              <div class="sim-bar-meta">
+                <span class="sim-bar-name">{html.escape(str(b.get("name", "")))}</span>
+                <span class="sim-bar-val">{html.escape(str(b.get("value", "")))}</span>
+              </div>
+              <div class="sim-bar-track"><div class="sim-bar-fill" style="width:{max(4, min(100, int(b.get("pct", 50))))}%"></div></div>
+            </div>'''
+        for b in first_tab.get("bars", [])
+    )
+    return f'''
+    <section class="keynote-sim-deck" data-simulator-deck="{html.escape(ann_id)}" aria-label="{html.escape(str(sim.get("title", "Interactive Proof Explorer")))}">
+      <div class="keynote-sim-header">
+        <div>
+          <h3 class="keynote-widget-title">🔬 {html.escape(str(sim.get("title", "Empirical Proof Explorer")))}</h3>
+          <p class="keynote-widget-sub">{html.escape(str(sim.get("caption", "")))}</p>
+        </div>
+        <div class="sim-tab-strip" role="tablist">{tabs_html}</div>
+      </div>
+      <div class="keynote-sim-stage" role="tabpanel">
+        <div class="sim-headline" data-sim-headline>{html.escape(str(first_tab.get("headline", "")))}</div>
+        <div class="sim-bars-list" data-sim-bars>{bars_html}</div>
+        <div class="sim-takeaway" data-sim-takeaway>{html.escape(str(first_tab.get("takeaway", "")))}</div>
+      </div>
+      <script type="application/json" class="keynote-sim-data">{_safe_json_script(sim)}</script>
+    </section>'''
+
+
+def _render_keynote_launch_deck(
+    ann_id: str,
+    pillars: list[str],
+    launches: list[dict],
+    copy_payloads: dict[str, str],
+    preview_htmls: dict[str, str],
+) -> str:
+    """Render filterable Vision-2500 interactive Flip/Lens Launch Holo-Cards inside Keynotes."""
+    if not launches:
+        return ""
+    ordered_pillars = list(pillars)
+    for item in launches:
+        p = str(item.get("pillar") or "").strip()
+        if p and p not in ordered_pillars:
+            ordered_pillars.append(p)
+
+    pillar_counts: dict[str, int] = {}
+    for item in launches:
+        p = str(item.get("pillar") or "General").strip()
+        pillar_counts[p] = pillar_counts.get(p, 0) + 1
+
+    pillar_btns = [
+        f'<button type="button" class="holo-pillar-btn" data-holo-pillar="all" aria-pressed="true">'
+        f'All <span class="pill-count">({len(launches)})</span></button>'
+    ]
+    for p in ordered_pillars:
+        cnt = pillar_counts.get(p, 0)
+        if cnt:
+            pillar_btns.append(
+                f'<button type="button" class="holo-pillar-btn" data-holo-pillar="{html.escape(p)}" aria-pressed="false">'
+                f'{html.escape(p)} <span class="pill-count">({cnt})</span></button>'
+            )
+
+    tiles_html: list[str] = []
+    for idx, item in enumerate(launches):
+        lid = slugify(str(item.get("id") or f"item-{idx}"))
+        pillar = str(item.get("pillar") or "General").strip()
+        status = str(item.get("status") or "Announcement").strip()
+        title = str(item.get("title") or "").strip()
+        metric = str(item.get("metric") or "").strip()
+        front = str(item.get("front") or "").strip()
+        mechanism = str(item.get("mechanism") or "").strip()
+        solves = str(item.get("solves") or "").strip()
+        rule = str(item.get("rule") or f"{title}: {solves}").strip()
+
+        rule_key = f"payload-rule-{ann_id}-{idx}-{lid}"
+        rule_md = (
+            f"# {title}\n"
+            f"- **Domain**: `{pillar}` · **Status**: `{status}`\n"
+            f"- **Empirical Metric**: {metric}\n\n"
+            f"## Architectural Mechanism\n{mechanism}\n\n"
+            f"## Problem Solved\n{solves}\n\n"
+            f"## AI Coding Directive\n> {rule}"
+        )
+        copy_payloads[rule_key] = (
+            f"LAUNCH RULE — {title} ({pillar} · {status})\n"
+            f"METRIC: {metric}\n"
+            f"MECHANISM: {mechanism}\n"
+            f"SOLVES: {solves}\n"
+            f"AGENT_DIRECTIVE: {rule}"
+        )
+        rule_html_key = f"html-{rule_key}"
+        preview_htmls[rule_html_key] = render_markdown(rule_md, {})
+
+        search_blob = f"{title} {pillar} {status} {metric} {front} {mechanism} {solves}".lower()
+        tile_rule_capsule = _render_ai_rules_capsule(
+            title=title,
+            filename=f"{lid}.rule.md",
+            raw_md=copy_payloads[rule_key],
+            payload_key=rule_key,
+            preview_htmls=preview_htmls,
+            copy_payloads=copy_payloads,
+            compact=True,
+            label_override="🤖 Rule",
+        )
+        tiles_html.append(f'''
+        <article class="holo-launch-tile" data-pillar="{html.escape(pillar)}" data-search="{html.escape(search_blob)}">
+          <header class="holo-tile-top">
+            <div class="holo-tile-badges">
+              <span class="holo-status-pill">{html.escape(status)}</span>
+              <span class="holo-pillar-tag">{html.escape(pillar)}</span>
+            </div>
+            <h4 class="holo-tile-title">{html.escape(title)}</h4>
+            <div class="holo-metric-pill">{html.escape(metric)}</div>
+          </header>
+          <div class="holo-tile-body">
+            <div class="holo-lens-front">
+              <p class="holo-front-copy">{html.escape(front)}</p>
+            </div>
+            <div class="holo-lens-back" hidden>
+              <div class="holo-back-block"><span class="holo-back-label">⚙️ Mechanism</span><p>{html.escape(mechanism)}</p></div>
+              <div class="holo-back-block"><span class="holo-back-label">🎯 Problem Solved</span><p>{html.escape(solves)}</p></div>
+            </div>
+          </div>
+          <footer class="holo-tile-footer">
+            <button type="button" class="holo-tile-flip-btn" aria-pressed="false">↻ Architecture &amp; Fix</button>
+            {tile_rule_capsule}
+          </footer>
+        </article>''')
+
+    return f'''
+    <section class="keynote-launch-deck" data-launch-deck="{html.escape(ann_id)}" aria-label="Interactive Keynote Launches">
+      <div class="holo-deck-toolbar">
+        <div class="holo-deck-title-row">
+          <div>
+            <h3 class="keynote-widget-title">⚡ Interactive Keynote Matrix ({len(launches)} Curated Launches)</h3>
+            <p class="keynote-widget-sub">Filter by architectural domain, search keywords, or flip any card for mechanism + 1-click Agent rule export.</p>
+          </div>
+          <div class="holo-deck-controls">
+            <input type="search" class="holo-search-input" data-holo-search placeholder="Filter launches..." aria-label="Filter launches in this keynote">
+            <button type="button" class="broadcast-btn broadcast-btn-accent broadcast-btn-compact" data-holo-flip-all aria-pressed="false">↻ Flip All</button>
+            <span class="hero-tag holo-count-status" data-holo-count>{len(launches)} of {len(launches)} Shown</span>
+          </div>
+        </div>
+        <div class="holo-pillar-bar" role="group" aria-label="Filter keynote launches by pillar">
+          {''.join(pillar_btns)}
+        </div>
+      </div>
+      <div class="holo-launch-grid">
+        {''.join(tiles_html)}
+      </div>
+      <div class="holo-empty-filter" data-holo-empty hidden>No launches match this pillar &amp; keyword combination. Clear filter to inspect all {len(launches)} launches.</div>
+    </section>'''
+
+
+def _render_single_announcement_card(
+    ann: dict,
     session_by_id: dict[str, dict],
     copy_payloads: dict[str, str],
+    preview_htmls: dict[str, str],
 ) -> str:
-    """Render Tier 1 Launch Broadcasts as collapsed editorial rows expanding inline."""
-    if not announcements:
-        return '''
-        <section class="broadcast-studio-section" id="sec-announcements">
-          <div class="section-hud-header">
-            <div class="section-hud-title"><span>📣</span><span>1. Launch Broadcasts</span></div>
-            <span class="hero-tag">Signal Briefs</span>
+    """Render one Broadcast or Vision-2500 Keynote Stage Card cleanly."""
+    ann_id = ann["id"]
+    panel_id = f"body-{ann_id}"
+    is_keynote = ann.get("format") == "keynote"
+    fam_icon = FAMILIES.get(ann["family"], {}).get("icon", "☁️")
+
+    brief_key = f"payload-brief-{ann_id}"
+    ctx_key = f"payload-context-{ann_id}"
+    canonical_url = f"{BASE_PORTAL_URL}#{ann_id}"
+    copy_payloads[brief_key] = _build_executive_brief_md(
+        title=ann["title"],
+        subtitle=ann.get("tagline") or ann["hook"],
+        metrics=ann.get("metrics", []),
+        bullets=ann.get("deltas", []),
+        canonical_url=canonical_url,
+    )
+
+    metrics_html = "".join(
+        f'<div class="metric-chip"><span class="metric-val">{html.escape(val)}</span><span class="metric-lbl">{html.escape(lbl)}</span></div>'
+        for val, lbl in ann["metrics"]
+    )
+    deltas_html = "".join(
+        f"<li>{inline_formatting(delta, {})}</li>" for delta in ann["deltas"]
+    )
+
+    cta_links = []
+    quick_links = []
+    for sid in ann["linked_sessions"]:
+        target_s = session_by_id.get(sid)
+        if target_s:
+            cta_links.append(
+                f'<a href="#{html.escape(sid)}" class="broadcast-cta">Explore Architecture Deep Dive →</a>'
+            )
+            quick_links.append(
+                f'<a href="#{html.escape(sid)}" class="launch-link-chip" title="Jump to paired deep dive">🔬 Deep Dive →</a>'
+            )
+    for cl in ann.get("cross_links", []):
+        target_id, label = [p.strip() for p in cl.split("|", 1)]
+        if target_id:
+            cta_links.append(
+                f'<a href="#{html.escape(target_id)}" class="launch-link-chip">{html.escape(label)}</a>'
+            )
+
+    rules_file = f"{slugify(ann_id)}.rules.md"
+    brief_file = f"{slugify(ann_id)}.brief.md"
+
+    quick_ctx_capsule = ""
+    full_ctx_capsule = ""
+    if ann["agent_context"]:
+        quick_ctx_capsule = _render_ai_rules_capsule(
+            title=ann["title"],
+            filename=rules_file,
+            raw_md=ann["agent_context"],
+            payload_key=ctx_key,
+            preview_htmls=preview_htmls,
+            copy_payloads=copy_payloads,
+            compact=True,
+        )
+        full_ctx_capsule = _render_ai_rules_capsule(
+            title=ann["title"],
+            filename=rules_file,
+            raw_md=ann["agent_context"],
+            payload_key=ctx_key,
+            preview_htmls=preview_htmls,
+            copy_payloads=copy_payloads,
+            compact=False,
+        )
+
+    quick_share = _render_share_popover(
+        pop_id=f"share-quick-{ann_id}",
+        item_anchor=f"#{ann_id}",
+        title=ann["title"],
+        subtitle=ann.get("tagline") or ann["hook"],
+        brief_key=brief_key,
+        brief_preview_filename=brief_file,
+        copy_payloads=copy_payloads,
+        preview_htmls=preview_htmls,
+        compact=True,
+    )
+    full_share = _render_share_popover(
+        pop_id=f"share-full-{ann_id}",
+        item_anchor=f"#{ann_id}",
+        title=ann["title"],
+        subtitle=ann.get("tagline") or ann["hook"],
+        brief_key=brief_key,
+        brief_preview_filename=brief_file,
+        copy_payloads=copy_payloads,
+        preview_htmls=preview_htmls,
+        compact=False,
+    )
+    action_buttons_html = f"{full_ctx_capsule}{full_share}"
+
+    ann_lvl_lbl = format_level_label(ann["level"], compact=True)
+    ann_full_lvl = format_level_label(ann["level"])
+    ann_speaker_compact = _render_speaker_pills(ann.get("speakers", []), detailed=False)
+    ann_speaker_detailed = _render_speaker_pills(ann.get("speakers", []), detailed=True)
+    suggest_title = urllib.parse.quote_plus(f"Feedback: {ann['title']}")
+    suggest_url = f"https://github.com/vadde/re-Invent/issues/new?title={suggest_title}"
+
+    avatar_path = ann.get("avatar", "").strip()
+    primary_speaker_name = ann["speakers"][0]["name"] if ann.get("speakers") else ann["title"]
+    primary_speaker_title = ann["speakers"][0].get("title", "") if ann.get("speakers") else ""
+    avatar_alt = f"{primary_speaker_name} — {primary_speaker_title}" if primary_speaker_title else primary_speaker_name
+
+    teaser_metrics_html = "".join(
+        f'<div class="keynote-teaser-chip"><strong>{html.escape(val)}</strong><span>{html.escape(lbl)}</span></div>'
+        for val, lbl in ann["metrics"][:2]
+    )
+    keynote_sim_html = _render_keynote_simulator(ann_id, ann.get("simulator", {})) if is_keynote else ""
+    keynote_deck_html = _render_keynote_launch_deck(ann_id, ann.get("pillars", []), ann.get("launches", []), copy_payloads, preview_htmls) if is_keynote else ""
+
+    if is_keynote:
+        avatar_block = (
+            f'<img src="{html.escape(avatar_path)}" width="72" height="72" class="keynote-avatar" loading="eager" alt="{html.escape(avatar_alt)}">'
+            if avatar_path
+            else ""
+        )
+        co_speakers = ann.get("speakers", [])[1:]
+        co_speaker_detailed = _render_speaker_pills(co_speakers, detailed=True) if co_speakers else ""
+        return f'''
+        <article class="broadcast-card keynote-card is-collapsed" id="{html.escape(ann_id)}" data-format="keynote" data-year="{html.escape(ann["year"])}" data-family="{html.escape(ann["family"])}" data-level="{html.escape(ann["level"])}" data-control-mode="{html.escape(ann["control_mode"])}" data-speaker-name="{html.escape(primary_speaker_name)}" data-speaker-role="{html.escape(primary_speaker_title)}" data-avatar="{html.escape(avatar_path)}" data-keynote-title="{html.escape(ann["title"])}">
+          <header class="post-row-header keynote-card-header">
+            <button type="button" class="post-expand-trigger keynote-stage-trigger" aria-expanded="false" aria-controls="keynote-spotlight-modal">
+              <div class="post-trigger-top">
+                <div class="broadcast-meta-row keynote-meta-row">
+                  <span class="year-chip-tag">{html.escape(ann["year"])} · {html.escape(ann_lvl_lbl)}</span>
+                  <span class="hero-tag">{fam_icon} {html.escape(ann["family"])}</span>
+                </div>
+                <span class="chapter-toggle-btn post-toggle-indicator" aria-hidden="true">Open Stage ↗</span>
+              </div>
+              <div class="keynote-impact-row">
+                <span class="keynote-impact-pill">{html.escape(ann["impact"])}</span>
+              </div>
+              <div class="keynote-stage-identity">
+                {avatar_block}
+                <div class="keynote-stage-copy">
+                  <div class="keynote-speaker-name">{html.escape(primary_speaker_name)}</div>
+                  {f'<div class="keynote-speaker-role">{html.escape(primary_speaker_title)}</div>' if primary_speaker_title else ''}
+                  <h2 class="broadcast-title keynote-title">{html.escape(ann["title"])}</h2>
+                </div>
+              </div>
+              <div class="keynote-teaser-strip">{teaser_metrics_html}</div>
+              <p class="post-teaser">{html.escape(ann.get("tagline") or ann["hook"])}</p>
+            </button>
+            <div class="post-row-quick-actions keynote-quick-bar" aria-label="Keynote quick actions">
+              <span class="meta-inline-note">⚙️ {html.escape(ann["control_mode"])} · {html.escape(ann["read_time"])}</span>
+              <div class="keynote-quick-btns">
+                {quick_ctx_capsule}
+                {quick_share}
+                <a href="{html.escape(suggest_url)}" target="_blank" rel="noopener noreferrer" class="collab-link-chip" title="Suggest an edit or discuss on GitHub">💬 Discuss</a>
+              </div>
+            </div>
+          </header>
+          <div class="broadcast-expand-body keynote-expand-panel keynote-overlay-source" id="{html.escape(panel_id)}" data-keynote-origin="{html.escape(ann_id)}" hidden>
+            <div class="keynote-expanded-banner">
+              <div class="keynote-banner-copy">
+                <div class="expanded-meta-strip">
+                  <span class="year-chip-tag">{html.escape(ann_full_lvl)}</span>
+                  <span class="control-mode-pill">⚙️ {html.escape(ann["control_mode"])}</span>
+                  {co_speaker_detailed}
+                </div>
+                {f'<p class="keynote-banner-tagline">{html.escape(ann["tagline"])}</p>' if ann.get("tagline") else ''}
+              </div>
+            </div>
+            <p class="broadcast-hook">{html.escape(ann["hook"])}</p>
+            <div class="metrics-strip">{metrics_html}</div>
+            {keynote_sim_html}
+            {keynote_deck_html}
+            <div class="broadcast-detail-drawer">
+              <ul class="broadcast-deltas">{deltas_html}</ul>
+              <div class="broadcast-services-row"><strong>Services &amp; Primitives:</strong> {html.escape(ann["services"])}</div>
+            </div>
+            {f'<div class="broadcast-story-body">{ann["body_html"]}</div>' if ann.get("body_html") else ""}
+            <div class="broadcast-actions-row">
+              <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
+                {action_buttons_html}
+                <a href="{html.escape(suggest_url)}" target="_blank" rel="noopener noreferrer" class="collab-link-chip">💬 Suggest Edit</a>
+              </div>
+              <div class="keynote-cross-dock">{''.join(cta_links)}</div>
+            </div>
           </div>
-          <p class="hero-subdeck">Curated AWS re:Invent launch dispatches and Agent Context Capsules are publishing soon.</p>
-        </section>'''
+        </article>'''
 
-    cards_html: list[str] = []
-    for ann in announcements:
-        ann_id = ann["id"]
-        panel_id = f"body-{ann_id}"
-        fam_icon = FAMILIES.get(ann["family"], {}).get("icon", "☁️")
-
-        li_key = f"payload-linkedin-{ann_id}"
-        x_key = f"payload-x-{ann_id}"
-        link_key = f"payload-link-{ann_id}"
-        ctx_key = f"payload-context-{ann_id}"
-
-        copy_payloads[li_key] = ann["linkedin_post"] or f"{ann['title']}\n\n{ann['hook']}\n\n{BASE_PORTAL_URL}#{ann_id}"
-        copy_payloads[x_key] = ann["x_post"] or f"{ann['title']} -> {BASE_PORTAL_URL}#{ann_id}"
-        copy_payloads[link_key] = f"{BASE_PORTAL_URL}#{ann_id}"
-        if ann["agent_context"]:
-            copy_payloads[ctx_key] = ann["agent_context"]
-
-        metrics_html = "".join(
-            f'<div class="metric-chip"><span class="metric-val">{html.escape(val)}</span><span class="metric-lbl">{html.escape(lbl)}</span></div>'
-            for val, lbl in ann["metrics"]
-        )
-        deltas_html = "".join(
-            f"<li>{inline_formatting(delta, {})}</li>" for delta in ann["deltas"]
-        )
-
-        cta_links = []
-        quick_links = []
-        for sid in ann["linked_sessions"]:
-            target_s = session_by_id.get(sid)
-            if target_s:
-                cta_links.append(
-                    f'<a href="#{html.escape(sid)}" class="broadcast-cta">Explore Architecture Deep Dive →</a>'
-                )
-                quick_links.append(
-                    f'<a href="#{html.escape(sid)}" class="launch-link-chip" title="Jump to paired deep dive">🔬 Deep Dive →</a>'
-                )
-
-        quick_ctx_btn = ""
-        if ann["agent_context"]:
-            quick_ctx_btn = _render_copy_action(
-                "Agent (.md)",
-                ctx_key,
-                "broadcast-btn broadcast-btn-accent broadcast-btn-compact",
-                f"Copy AI Agent Context Markdown Pack for {ann['title']}",
-            )
-
-        action_buttons = [
-            _render_copy_action("Copy LinkedIn Post", li_key, "broadcast-btn", f"Copy LinkedIn post for {ann['title']}"),
-            _render_copy_action("Copy X Post", x_key, "broadcast-btn", f"Copy X post for {ann['title']}"),
-        ]
-        if ann["agent_context"]:
-            action_buttons.append(
-                _render_copy_action("Copy Agent Context (.md)", ctx_key, "broadcast-btn broadcast-btn-accent", f"Copy AI Agent Context Markdown Pack for {ann['title']}")
-            )
-        action_buttons.append(
-            _render_copy_action("Copy Deep Link", link_key, "broadcast-btn", f"Copy canonical deep link for {ann['title']}")
-        )
-
-        ann_lvl_lbl = format_level_label(ann["level"], compact=True)
-        ann_full_lvl = format_level_label(ann["level"])
-        ann_speaker_compact = _render_speaker_pills(ann.get("speakers", []), detailed=False)
-        ann_speaker_detailed = _render_speaker_pills(ann.get("speakers", []), detailed=True)
-        suggest_title = urllib.parse.quote_plus(f"Feedback: {ann['title']}")
-        suggest_url = f"https://github.com/vadde/re-Invent/issues/new?title={suggest_title}"
-        cards_html.append(f'''
-        <article class="broadcast-card is-collapsed" id="{html.escape(ann_id)}" data-year="{html.escape(ann["year"])}" data-family="{html.escape(ann["family"])}" data-level="{html.escape(ann["level"])}" data-control-mode="{html.escape(ann["control_mode"])}">
+    return f'''
+        <article class="broadcast-card is-collapsed" id="{html.escape(ann_id)}" data-format="brief" data-year="{html.escape(ann["year"])}" data-family="{html.escape(ann["family"])}" data-level="{html.escape(ann["level"])}" data-control-mode="{html.escape(ann["control_mode"])}">
           <header class="post-row-header">
             <button type="button" class="post-expand-trigger" aria-expanded="false" aria-controls="{html.escape(panel_id)}">
               <div class="post-trigger-top">
@@ -1056,7 +1494,8 @@ def _render_announcements_section(
             </button>
             <div class="post-row-quick-actions" aria-label="Broadcast quick actions">
               {''.join(quick_links)}
-              {quick_ctx_btn}
+              {quick_ctx_capsule}
+              {quick_share}
               <a href="{html.escape(suggest_url)}" target="_blank" rel="noopener noreferrer" class="collab-link-chip" title="Suggest an edit or discuss on GitHub">💬 Discuss</a>
             </div>
           </header>
@@ -1076,33 +1515,213 @@ def _render_announcements_section(
             {f'<div class="broadcast-story-body">{ann["body_html"]}</div>' if ann.get("body_html") else ""}
             <div class="broadcast-actions-row">
               <div class="broadcast-copy-dock" role="group" aria-label="Share and export actions">
-                {''.join(action_buttons)}
+                {action_buttons_html}
                 <a href="{html.escape(suggest_url)}" target="_blank" rel="noopener noreferrer" class="collab-link-chip">💬 Suggest Edit</a>
               </div>
               {''.join(cta_links)}
             </div>
           </div>
-        </article>''')
+        </article>'''
 
+
+def _render_pillar_stage_shell(
+    section_id: str,
+    section_class: str,
+    aria_label: str,
+    drawer_id: str,
+    stage_key: str,
+    accent: str,
+    icon: str,
+    stage_tag: str,
+    title: str,
+    subtitle: str,
+    count_id: str,
+    count_text: str,
+    ribbon_html: str,
+    body_html: str,
+) -> str:
+    """Render an interactive Isomorphic Glass collapsible Pillar Stage chamber cleanly without headings inside <summary>."""
     return f'''
-    <section class="broadcast-studio-section" id="sec-announcements">
-      <div class="section-hud-header">
-        <div class="section-hud-title">
-          <span>📣</span>
-          <span>1. Launch Broadcasts</span>
+    <section class="{html.escape(section_class)}" id="{html.escape(section_id)}" aria-label="{html.escape(aria_label)}">
+      <details class="pillar-stage-drawer" id="{html.escape(drawer_id)}" data-pillar-drawer="{html.escape(stage_key)}" data-pillar-accent="{html.escape(accent)}" open>
+        <summary class="pillar-stage-summary">
+          <div class="pillar-summary-left">
+            <span class="pillar-chevron-orb" aria-hidden="true"></span>
+            <span class="pillar-glyph-medallion" aria-hidden="true">{icon}</span>
+            <div class="pillar-title-stack">
+              <div class="pillar-title-row">
+                <span class="pillar-stage-tag">{html.escape(stage_tag)}</span>
+                <span class="pillar-title">{title}</span>
+              </div>
+              <span class="pillar-subtitle">{html.escape(subtitle)}</span>
+            </div>
+          </div>
+          <div class="pillar-summary-right">
+            <span class="hero-tag pillar-count-pill" id="{html.escape(count_id)}">{html.escape(count_text)}</span>
+            <span class="pillar-toggle-badge" aria-hidden="true">
+              <span class="pillar-state-open">▾ Collapse</span>
+              <span class="pillar-state-closed">▸ Expand</span>
+            </span>
+          </div>
+        </summary>
+        <div class="pillar-stage-body">
+          <div class="pillar-focus-ribbon">
+            {ribbon_html}
+          </div>
+          {body_html}
         </div>
-        <span class="hero-tag" id="broadcasts-count-tag">{len(announcements)} {"Brief" if len(announcements) == 1 else "Briefs"} · Click Title to Expand</span>
-      </div>
-      <div class="broadcast-studio-grid">
-        {''.join(cards_html)}
-      </div>
+      </details>
     </section>'''
+
+
+def _render_keynotes_section(
+    keynotes: list[dict],
+    session_by_id: dict[str, dict],
+    copy_payloads: dict[str, str],
+    preview_htmls: dict[str, str],
+) -> str:
+    """Render the collapsible Keynotes & Vision Theater section cleanly."""
+    if not keynotes:
+        return _render_pillar_stage_shell(
+            section_id="sec-keynotes",
+            section_class="keynote-observatory-section",
+            aria_label="Keynotes & Vision Theater",
+            drawer_id="drawer-keynotes",
+            stage_key="keynotes",
+            accent="cyan",
+            icon="🎙️",
+            stage_tag="STAGE 01",
+            title="1. Keynotes &amp; Vision Theater",
+            subtitle="Executive &amp; technical keynotes with spotlight summaries and benchmarks.",
+            count_id="keynotes-count-tag",
+            count_text="0 Keynotes",
+            ribbon_html='<span class="pillar-ribbon-hint">No keynotes match the active filter</span><button type="button" class="pillar-solo-btn" data-solo-stage="keynotes" aria-pressed="false">🎯 Focus Section</button>',
+            body_html='<p class="hero-subdeck">Curated Executive &amp; Technical Keynotes will appear here once published.</p>',
+        )
+
+    keynote_cards = [
+        _render_single_announcement_card(kn, session_by_id, copy_payloads, preview_htmls)
+        for kn in keynotes
+    ]
+    total_launches = sum(len(k.get("launches", [])) for k in keynotes)
+
+    constellation_chips: list[str] = []
+    seen_chip_keys: set[str] = set()
+    for k in keynotes:
+        sp_name = k["speakers"][0]["name"] if k.get("speakers") else k["title"]
+        sp_short = sp_name.replace("Dr. ", "")
+        for p in k.get("pillars", [])[:2]:
+            chip_key = f"{k['id']}::{p}"
+            if chip_key in seen_chip_keys:
+                continue
+            seen_chip_keys.add(chip_key)
+            constellation_chips.append(
+                f'<button type="button" class="constellation-pill" data-constellation-jump="{html.escape(k["id"])}" '
+                f'data-constellation-pillar="{html.escape(p)}" title="Open {html.escape(sp_name)} spotlight filtered to {html.escape(p)}">'
+                f'<span class="constellation-pillar">✦ {html.escape(p)}</span>'
+                f'<span class="constellation-speaker">· {html.escape(sp_short)}</span></button>'
+            )
+
+    ribbon_html = f'''
+      <div class="pillar-topic-strip">
+        <span class="pillar-ribbon-hint">Topics:</span>
+        <div class="constellation-inline-list">{"".join(constellation_chips)}</div>
+      </div>
+      <div class="pillar-ribbon-actions">
+        <button type="button" class="pillar-solo-btn" data-solo-stage="keynotes" aria-pressed="false" title="Collapse other sections to focus solely on Keynotes">🎯 Focus Section</button>
+      </div>'''
+
+    body_html = f'''
+      <div class="keynote-stage-grid" id="keynote-stage-grid">
+        {"".join(keynote_cards)}
+      </div>'''
+
+    kn_word = "Keynote" if len(keynotes) == 1 else "Keynotes"
+    return _render_pillar_stage_shell(
+        section_id="sec-keynotes",
+        section_class="keynote-observatory-section",
+        aria_label="Keynotes & Vision Theater",
+        drawer_id="drawer-keynotes",
+        stage_key="keynotes",
+        accent="cyan",
+        icon="🎙️",
+        stage_tag="STAGE 01",
+        title="1. Keynotes &amp; Vision Theater",
+        subtitle=f"Executive & technical keynotes — open any card for {total_launches} interactive launch breakdowns & benchmarks.",
+        count_id="keynotes-count-tag",
+        count_text=f"{len(keynotes)} {kn_word} · {total_launches} Launches",
+        ribbon_html=ribbon_html,
+        body_html=body_html,
+    )
+
+
+def _render_announcements_section(
+    announcements: list[dict],
+    session_by_id: dict[str, dict],
+    copy_payloads: dict[str, str],
+    preview_htmls: dict[str, str],
+) -> str:
+    """Render Tier 2 Architecture Session Launch Broadcasts paired 1:1 with workbenches."""
+    if not announcements:
+        return _render_pillar_stage_shell(
+            section_id="sec-announcements",
+            section_class="broadcast-studio-section",
+            aria_label="Launch Broadcasts",
+            drawer_id="drawer-broadcasts",
+            stage_key="broadcasts",
+            accent="amber",
+            icon="📣",
+            stage_tag="STAGE 02",
+            title="2. Launch Broadcasts",
+            subtitle="Concise announcement briefs paired 1:1 with engineering deep dives.",
+            count_id="broadcasts-count-tag",
+            count_text="0 Broadcasts",
+            ribbon_html='<span class="pillar-ribbon-hint">No broadcasts match the active filter</span><button type="button" class="pillar-solo-btn" data-solo-stage="broadcasts" aria-pressed="false">🎯 Focus Section</button>',
+            body_html='<p class="hero-subdeck">Curated launch dispatches and AI Rules packs are publishing soon.</p>',
+        )
+
+    brief_cards = [
+        _render_single_announcement_card(ann, session_by_id, copy_payloads, preview_htmls)
+        for ann in announcements
+    ]
+
+    ribbon_html = '''
+      <span class="pillar-ribbon-hint">Quick executive briefs paired 1:1 with session deep dives below</span>
+      <div class="pillar-ribbon-actions">
+        <button type="button" class="mode-btn pillar-batch-btn" data-batch-scope="broadcasts" data-batch-action="expand">⊞ Expand Briefs</button>
+        <button type="button" class="mode-btn pillar-batch-btn" data-batch-scope="broadcasts" data-batch-action="collapse">⊟ Collapse</button>
+        <button type="button" class="pillar-solo-btn" data-solo-stage="broadcasts" aria-pressed="false" title="Collapse other sections to focus solely on Launch Broadcasts">🎯 Focus Section</button>
+      </div>'''
+
+    body_html = f'''
+      <div class="broadcast-studio-grid" id="broadcast-studio-grid">
+        {"".join(brief_cards)}
+      </div>'''
+
+    br_word = "Broadcast" if len(announcements) == 1 else "Broadcasts"
+    return _render_pillar_stage_shell(
+        section_id="sec-announcements",
+        section_class="broadcast-studio-section",
+        aria_label="Launch Broadcasts",
+        drawer_id="drawer-broadcasts",
+        stage_key="broadcasts",
+        accent="amber",
+        icon="📣",
+        stage_tag="STAGE 02",
+        title="2. Launch Broadcasts",
+        subtitle="High-signal release briefs paired with deep-dive sessions — click any row to expand.",
+        count_id="broadcasts-count-tag",
+        count_text=f"{len(announcements)} {br_word} · Click Title to Expand",
+        ribbon_html=ribbon_html,
+        body_html=body_html,
+    )
 
 
 def _render_sessions_section(
     sessions: list[dict],
     ann_by_id: dict[str, dict],
     copy_payloads: dict[str, str],
+    preview_htmls: dict[str, str],
 ) -> str:
     """Render Tier 2 L000-L400 Deep-Dive Session Workbenches cleanly with bidirectional links."""
     content_parts: list[str] = []
@@ -1112,14 +1731,18 @@ def _render_sessions_section(
         for m in s["modules"]:
             code_block_html = ""
             if m["code"]:
+                py_filename = f"{slugify(m['title'])}.py"
                 code_block_html = f'''
                 <div class="dna-skeleton-box">
                   <div class="dna-skeleton-header">
                     <span class="dna-label dna-label-code">⚡ Python 3.12+ Reference Baseline</span>
-                    <span class="copy-wrap">
-                      <button type="button" class="copy-btn" aria-label="Copy Python baseline for {html.escape(m["title"])}">Copy</button>
-                      <span class="copy-status-tip" role="status"></span>
-                    </span>
+                    <div class="code-action-strip">
+                      <button type="button" class="copy-btn preview-code-btn" data-preview-code="true" data-preview-filename="{html.escape(py_filename)}" data-preview-title="{html.escape(m["title"])}" data-preview-lang="python" title="Open syntax-highlighted Python file viewer">👁 Open Viewer</button>
+                      <span class="copy-wrap">
+                        <button type="button" class="copy-btn" aria-label="Copy Python baseline for {html.escape(m["title"])}">Copy</button>
+                        <span class="copy-status-tip" role="status"></span>
+                      </span>
+                    </div>
                   </div>
                   <div class="code-container">
                     <pre><code class="language-python">{html.escape(clean_code_content(m["code"]))}</code></pre>
@@ -1145,16 +1768,61 @@ def _render_sessions_section(
             for aid in s["linked_announcements"]
             if aid in ann_by_id
         ]
-        ctx_btn = ""
+        s_rules_file = f"{slugify(s['id'])}.rules.md"
+        s_brief_file = f"{slugify(s['id'])}.brief.md"
+        quick_ctx_capsule = ""
+        ctx_capsule = ""
         if s["agent_context"]:
             s_ctx_key = f"payload-session-context-{s['id']}"
-            copy_payloads[s_ctx_key] = s["agent_context"]
-            ctx_btn = _render_copy_action(
-                "Copy Agent Context (.md)",
-                s_ctx_key,
-                "broadcast-btn broadcast-btn-accent",
-                f"Copy AI Agent Context Pack for {s['name']}",
+            quick_ctx_capsule = _render_ai_rules_capsule(
+                title=s["name"],
+                filename=s_rules_file,
+                raw_md=s["agent_context"],
+                payload_key=s_ctx_key,
+                preview_htmls=preview_htmls,
+                copy_payloads=copy_payloads,
+                compact=True,
             )
+            ctx_capsule = _render_ai_rules_capsule(
+                title=s["name"],
+                filename=s_rules_file,
+                raw_md=s["agent_context"],
+                payload_key=s_ctx_key,
+                preview_htmls=preview_htmls,
+                copy_payloads=copy_payloads,
+                compact=False,
+            )
+
+        s_brief_key = f"payload-session-brief-{s['id']}"
+        copy_payloads[s_brief_key] = _build_executive_brief_md(
+            title=s["name"],
+            subtitle=s["tldr"] or f"{s['level_label']} deep-dive architecture session ({s['family']}).",
+            metrics=s.get("metrics", []),
+            bullets=[],
+            canonical_url=f"{BASE_PORTAL_URL}#{s['id']}",
+        )
+        s_quick_share = _render_share_popover(
+            pop_id=f"share-quick-{s['id']}",
+            item_anchor=f"#{s['id']}",
+            title=s["name"],
+            subtitle=s["tldr"] or s["level_label"],
+            brief_key=s_brief_key,
+            brief_preview_filename=s_brief_file,
+            copy_payloads=copy_payloads,
+            preview_htmls=preview_htmls,
+            compact=True,
+        )
+        s_full_share = _render_share_popover(
+            pop_id=f"share-full-{s['id']}",
+            item_anchor=f"#{s['id']}",
+            title=s["name"],
+            subtitle=s["tldr"] or s["level_label"],
+            brief_key=s_brief_key,
+            brief_preview_filename=s_brief_file,
+            copy_payloads=copy_payloads,
+            preview_htmls=preview_htmls,
+            compact=False,
+        )
 
         metrics_bar = ""
         if s["metrics"]:
@@ -1185,23 +1853,6 @@ def _render_sessions_section(
             )
 
         panel_id = f"body-{s['id']}"
-        quick_ctx_btn = ""
-        if s["agent_context"]:
-            s_quick_ctx_key = f"payload-session-context-{s['id']}"
-            quick_ctx_btn = _render_copy_action(
-                "Agent (.md)",
-                s_quick_ctx_key,
-                "broadcast-btn broadcast-btn-accent broadcast-btn-compact",
-                f"Copy AI Agent Context Pack for {s['name']}",
-            )
-        s_link_key = f"payload-session-link-{s['id']}"
-        copy_payloads[s_link_key] = f"{BASE_PORTAL_URL}#{s['id']}"
-        s_link_btn = _render_copy_action(
-            "Copy Link",
-            s_link_key,
-            "broadcast-btn broadcast-btn-compact",
-            f"Copy canonical link for {s['name']}",
-        )
         s_issue_title = urllib.parse.quote_plus(f"Session Improvement: {s['name']}")
         s_issue_url = f"https://github.com/vadde/re-Invent/issues/new?title={s_issue_title}"
         s_speaker_compact = _render_speaker_pills(s.get("speakers", []), detailed=False)
@@ -1228,7 +1879,8 @@ def _render_sessions_section(
             </button>
             <div class="chapter-header-right post-row-quick-actions" aria-label="Session quick actions">
               {''.join(launch_chips)}
-              {quick_ctx_btn}
+              {quick_ctx_capsule}
+              {s_quick_share}
               <a href="{html.escape(s_issue_url)}" target="_blank" rel="noopener noreferrer" class="collab-link-chip" title="Suggest an edit or discuss on GitHub">💬 Discuss</a>
             </div>
           </header>
@@ -1242,8 +1894,8 @@ def _render_sessions_section(
                 {''.join(launch_chips)}
               </div>
               <div class="session-subbar-actions">
-                {s_link_btn}
-                {ctx_btn}
+                {ctx_capsule}
+                {s_full_share}
               </div>
             </div>
             {tldr_bar}
@@ -1269,18 +1921,36 @@ def _short_mermaid_label(text: str, max_len: int = 30) -> str:
     return cleaned[: max_len - 1].rstrip() + "…"
 
 
-def _build_ssr_synthesis_mermaid(sessions: list[dict], announcements: list[dict]) -> str:
-    """Compile an accurate cross-session Mermaid synthesis diagram from all curated talks."""
-    if not sessions:
+def _format_tri_counts(kc: int, bc: int, sc: int) -> str:
+    """Format crisp non-zero Keynote · Broadcast · Session summary counts."""
+    parts: list[str] = []
+    if kc:
+        parts.append(f"{kc} {'Keynote' if kc == 1 else 'Keynotes'}")
+    if bc:
+        parts.append(f"{bc} {'Broadcast' if bc == 1 else 'Broadcasts'}")
+    if sc:
+        parts.append(f"{sc} {'Session' if sc == 1 else 'Sessions'}")
+    return " · ".join(parts) if parts else "0 Matches"
+
+
+def _build_ssr_synthesis_mermaid(keynotes: list[dict], announcements: list[dict], sessions: list[dict]) -> str:
+    """Compile an accurate cross-pillar Mermaid synthesis diagram from keynotes, broadcasts & sessions."""
+    if not sessions and not keynotes and not announcements:
         return (
             "flowchart LR\n"
-            '    ROOT["🗺️ Enterprise Architecture Synthesis<br/>(Awaiting Curated Sessions)"]'
+            '    ROOT["🗺️ Enterprise Architecture Synthesis<br/>(Awaiting Curated Talks)"]'
         )
+    summary = _format_tri_counts(len(keynotes), len(announcements), len(sessions))
     lines = [
         "flowchart LR",
-        f'    ROOT["🎯 Curated Corpus<br/>({len(sessions)} Sessions · {len(announcements)} Briefs)"]',
+        f'    ROOT["🎯 Curated Portfolio<br/>({summary})"]',
     ]
-    for idx, s in enumerate(sessions[:6]):
+    for idx, k in enumerate(keynotes[:3]):
+        kid_node = f"K{idx}"
+        spk = k["speakers"][0]["name"].replace("Dr. ", "") if k.get("speakers") else k["title"]
+        lines.append(f'    {kid_node}["🎙️ {_short_mermaid_label(spk, 24)}<br/>{_short_mermaid_label(k["impact"], 28)}"]')
+        lines.append(f"    ROOT --> {kid_node}")
+    for idx, s in enumerate(sessions[:5]):
         title_line = _short_mermaid_label(s["name"], 28)
         ctrl_line = _short_mermaid_label(s["control_mode"], 26)
         sid_node = f"S{idx}"
@@ -1297,35 +1967,37 @@ def _build_ssr_synthesis_mermaid(sessions: list[dict], announcements: list[dict]
     return "\n".join(lines)
 
 
-def _build_explorer_records(announcements: list[dict], sessions: list[dict]) -> list[dict]:
+def _build_explorer_records(keynotes: list[dict], announcements: list[dict], sessions: list[dict]) -> list[dict]:
     """Assemble live catalog records powering the interactive Architecture & Session Explorer."""
     records: list[dict] = []
-    for s in sessions:
-        first_metric = f"{s['metrics'][0][0]} · {s['metrics'][0][1]}" if s.get("metrics") else ""
+    for k in keynotes:
+        first_metric = f"{k['metrics'][0][0]} · {k['metrics'][0][1]}" if k.get("metrics") else ""
         records.append({
-            "id": s["id"],
-            "kind": "Session Deep Dive",
-            "title": s["name"],
-            "shortTitle": _short_mermaid_label(s["name"], 30),
-            "year": s["year"],
-            "family": s["family"],
-            "familyIcon": FAMILIES.get(s["family"], {}).get("icon", "☁️"),
-            "level": s["level"],
-            "levelCompact": s.get("level_compact") or format_level_label(s["level"], compact=True),
-            "levelLabel": s["level_label"],
-            "controlMode": s["control_mode"],
-            "services": s["services"],
-            "speakers": [sp["name"] for sp in s.get("speakers", [])],
-            "speakersLine": " · ".join(sp["name"] for sp in s.get("speakers", [])),
-            "headlineMetric": _short_mermaid_label(first_metric or s["services"], 30),
-            "summary": s["tldr"] or f"{s['level_label']} session workbench for {s['family']}.",
-            "metrics": [f"{v} {l}" for v, l in s["metrics"][:4]],
+            "id": k["id"],
+            "kind": "Keynote",
+            "format": "keynote",
+            "title": k["title"],
+            "shortTitle": _short_mermaid_label(k["title"], 30),
+            "year": k["year"],
+            "family": k["family"],
+            "familyIcon": "🎙️",
+            "level": k["level"],
+            "levelCompact": format_level_label(k["level"], compact=True),
+            "levelLabel": format_level_label(k["level"]),
+            "controlMode": k["control_mode"],
+            "services": k["services"],
+            "speakers": [sp["name"] for sp in k.get("speakers", [])],
+            "speakersLine": " · ".join(sp["name"] for sp in k.get("speakers", [])),
+            "headlineMetric": _short_mermaid_label(first_metric or k["impact"], 30),
+            "summary": k.get("tagline") or k["hook"],
+            "metrics": [f"{v} {l}" for v, l in k["metrics"][:4]],
         })
     for a in announcements:
         first_metric = f"{a['metrics'][0][0]} · {a['metrics'][0][1]}" if a.get("metrics") else ""
         records.append({
             "id": a["id"],
             "kind": "Launch Broadcast",
+            "format": a.get("format", "brief"),
             "title": a["title"],
             "shortTitle": _short_mermaid_label(a["title"], 30),
             "year": a["year"],
@@ -1342,32 +2014,67 @@ def _build_explorer_records(announcements: list[dict], sessions: list[dict]) -> 
             "summary": a["hook"],
             "metrics": [f"{v} {l}" for v, l in a["metrics"][:4]],
         })
+    for s in sessions:
+        first_metric = f"{s['metrics'][0][0]} · {s['metrics'][0][1]}" if s.get("metrics") else ""
+        records.append({
+            "id": s["id"],
+            "kind": "Session Deep Dive",
+            "format": "session",
+            "title": s["name"],
+            "shortTitle": _short_mermaid_label(s["name"], 30),
+            "year": s["year"],
+            "family": s["family"],
+            "familyIcon": FAMILIES.get(s["family"], {}).get("icon", "☁️"),
+            "level": s["level"],
+            "levelCompact": s.get("level_compact") or format_level_label(s["level"], compact=True),
+            "levelLabel": s["level_label"],
+            "controlMode": s["control_mode"],
+            "services": s["services"],
+            "speakers": [sp["name"] for sp in s.get("speakers", [])],
+            "speakersLine": " · ".join(sp["name"] for sp in s.get("speakers", [])),
+            "headlineMetric": _short_mermaid_label(first_metric or s["services"], 30),
+            "summary": s["tldr"] or f"{s['level_label']} session workbench for {s['family']}.",
+            "metrics": [f"{v} {l}" for v, l in s["metrics"][:4]],
+        })
     return records
 
 
-def generate_html(announcements: list[dict], sessions: list[dict], all_topics_index: list[dict]) -> str:
-    years = sorted({s["year"] for s in sessions} | {a["year"] for a in announcements}, reverse=True)
-    family_counts = {fam: 0 for fam in FAMILIES}
+def generate_html(
+    keynotes: list[dict],
+    announcements: list[dict],
+    sessions: list[dict],
+    all_topics_index: list[dict],
+) -> str:
+    years = sorted(
+        {s["year"] for s in sessions} | {a["year"] for a in announcements} | {k["year"] for k in keynotes},
+        reverse=True,
+    )
+    family_keynote_counts = {fam: 0 for fam in FAMILIES}
     family_ann_counts = {fam: 0 for fam in FAMILIES}
-    for s in sessions:
-        fam = s["family"]
-        if fam in family_counts:
-            family_counts[fam] += 1
+    family_counts = {fam: 0 for fam in FAMILIES}
+    for k in keynotes:
+        fam = k["family"]
+        if fam in family_keynote_counts:
+            family_keynote_counts[fam] += 1
     for a in announcements:
         fam = a["family"]
         if fam in family_ann_counts:
             family_ann_counts[fam] += 1
+    for s in sessions:
+        fam = s["family"]
+        if fam in family_counts:
+            family_counts[fam] += 1
 
     def _radar_count_label(fam_name: str) -> str:
-        sc = family_counts.get(fam_name, 0)
-        bc = family_ann_counts.get(fam_name, 0)
-        s_word = "Session" if sc == 1 else "Sessions"
-        b_word = "Brief" if bc == 1 else "Briefs"
-        return f"{sc} {s_word} · {bc} {b_word}"
+        return _format_tri_counts(
+            family_keynote_counts.get(fam_name, 0),
+            family_ann_counts.get(fam_name, 0),
+            family_counts.get(fam_name, 0),
+        )
 
     family_radar_grid_html = "".join(
         f'''
-        <button type="button" class="family-radar-card{" is-empty-domain" if family_counts.get(fam, 0) + family_ann_counts.get(fam, 0) == 0 else ""}" data-family-card="{fam}" aria-pressed="false">
+        <button type="button" class="family-radar-card{" is-empty-domain" if family_keynote_counts.get(fam, 0) + family_ann_counts.get(fam, 0) + family_counts.get(fam, 0) == 0 else ""}" data-family-card="{fam}" aria-pressed="false">
           <div class="family-card-top">
             <span class="family-name">{fdata["icon"]} {fam}</span>
             <span class="family-count-badge" data-family-radar-count="{fam}" style="font-size:0.75rem;padding:3px 8px;">{_radar_count_label(fam)}</span>
@@ -1377,11 +2084,16 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
         for fam, fdata in FAMILIES.items()
     )
 
+    total_corpus = len(keynotes) + len(announcements) + len(sessions)
     year_buttons = [
-        f'<button type="button" class="year-pill-btn" data-year-target="all" aria-pressed="true">All Years <span class="pill-count">({len(sessions)})</span></button>'
+        f'<button type="button" class="year-pill-btn" data-year-target="all" aria-pressed="true">All Years <span class="pill-count">({total_corpus})</span></button>'
     ]
     for y in years:
-        y_count = sum(1 for s in sessions if s["year"] == y)
+        y_count = (
+            sum(1 for k in keynotes if k["year"] == y)
+            + sum(1 for a in announcements if a["year"] == y)
+            + sum(1 for s in sessions if s["year"] == y)
+        )
         year_buttons.append(
             f'<button type="button" class="year-pill-btn" data-year-target="{html.escape(y)}" aria-pressed="false">{html.escape(y)} <span class="pill-count">({y_count})</span></button>'
         )
@@ -1389,14 +2101,44 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
     session_by_id = {s["id"]: s for s in sessions}
     ann_by_id = {a["id"]: a for a in announcements}
     copy_payloads: dict[str, str] = {}
+    preview_htmls: dict[str, str] = {}
 
-    announcements_section_html = _render_announcements_section(announcements, session_by_id, copy_payloads)
-    all_chapters_html = _render_sessions_section(sessions, ann_by_id, copy_payloads)
+    keynotes_section_html = _render_keynotes_section(keynotes, session_by_id, copy_payloads, preview_htmls)
+    announcements_section_html = _render_announcements_section(announcements, session_by_id, copy_payloads, preview_htmls)
+    all_chapters_html = _render_sessions_section(sessions, ann_by_id, copy_payloads, preview_htmls)
+    sessions_ribbon_html = '''
+      <span class="pillar-ribbon-hint">Deep-dive engineering playbooks, architecture bounds, Mermaid visuals &amp; verified code</span>
+      <div class="pillar-ribbon-actions">
+        <button type="button" class="mode-btn pillar-batch-btn" data-batch-scope="sessions" data-batch-action="expand">⊞ Expand Sessions</button>
+        <button type="button" class="mode-btn pillar-batch-btn" data-batch-scope="sessions" data-batch-action="collapse">⊟ Collapse</button>
+        <button type="button" class="pillar-solo-btn" data-solo-stage="sessions" aria-pressed="false" title="Collapse other sections to focus solely on Curated Sessions">🎯 Focus Section</button>
+      </div>'''
+    sessions_body_html = f'''
+      <div class="sessions-feed-list">
+{all_chapters_html}
+      </div>'''
+    ss_word = "Workbench" if len(sessions) == 1 else "Workbenches"
+    sessions_section_html = _render_pillar_stage_shell(
+        section_id="all-pattern-chapters",
+        section_class="sessions-feed-section",
+        aria_label="Curated Sessions",
+        drawer_id="drawer-sessions",
+        stage_key="sessions",
+        accent="violet",
+        icon="🏛️",
+        stage_tag="STAGE 03",
+        title="3. Curated Sessions",
+        subtitle="Production architecture workbenches with L100–L500 depth, trade-offs & code baselines.",
+        count_id="sessions-count-tag",
+        count_text=f"{len(sessions)} {ss_word} · Deep-Dive Proof",
+        ribbon_html=sessions_ribbon_html,
+        body_html=sessions_body_html,
+    )
 
-    explorer_records = _build_explorer_records(announcements, sessions)
+    explorer_records = _build_explorer_records(keynotes, announcements, sessions)
     default_rec = explorer_records[0] if explorer_records else {
         "id": "sec-hero",
-        "familyIcon": "☁️",
+        "familyIcon": "🌌",
         "family": "Agentic AI",
         "title": "Curated Sessions Launching Soon",
         "summary": "Select a curated session below to inspect production architecture boundaries and bounds.",
@@ -1410,23 +2152,37 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
         f'<option value="{html.escape(cm)}">{html.escape(cm)}</option>' for cm in control_modes
     )
     year_options_html = "".join(
-        f'<option value="{html.escape(y)}">{html.escape(y)} ({sum(1 for s in sessions if s["year"] == y)} Sessions)</option>'
+        f'<option value="{html.escape(y)}">{html.escape(y)} ({sum(1 for r in explorer_records if r["year"] == y)} Curated)</option>'
         for y in years
     )
-    ssr_synthesis_mermaid = _build_ssr_synthesis_mermaid(sessions, announcements)
-    level_session_counts = {
-        lvl: sum(1 for s in sessions if s["level"] == lvl)
+    ssr_synthesis_mermaid = _build_ssr_synthesis_mermaid(keynotes, announcements, sessions)
+    level_keynote_counts = {
+        lvl: sum(1 for k in keynotes if k["level"] == lvl)
         for lvl in ("L000", "L100", "L200", "L300", "L400", "L500")
     }
     level_ann_counts = {
         lvl: sum(1 for a in announcements if a["level"] == lvl)
         for lvl in ("L000", "L100", "L200", "L300", "L400", "L500")
     }
+    level_session_counts = {
+        lvl: sum(1 for s in sessions if s["level"] == lvl)
+        for lvl in ("L000", "L100", "L200", "L300", "L400", "L500")
+    }
 
     def _lvl_count_badge(lvl_code: str) -> str:
-        sc = level_session_counts.get(lvl_code, 0)
-        bc = level_ann_counts.get(lvl_code, 0)
-        return f"{sc} {'Session' if sc == 1 else 'Sessions'} · {bc} {'Brief' if bc == 1 else 'Briefs'}"
+        return _format_tri_counts(
+            level_keynote_counts.get(lvl_code, 0),
+            level_ann_counts.get(lvl_code, 0),
+            level_session_counts.get(lvl_code, 0),
+        )
+
+    keynote_switcher_html = "".join(
+        f'<button type="button" class="keynote-switch-pill" data-keynote-switch="{html.escape(k["id"])}" aria-pressed="false">'
+        f'{html.escape(k["speakers"][0]["name"] if k.get("speakers") else k["title"])}</button>'
+        for k in keynotes
+    )
+
+    tri_summary = _format_tri_counts(len(keynotes), len(announcements), len(sessions))
 
     total_diagrams = _MERMAID_DIAGRAM_COUNTER + 1  # +1 for external synthesis diagram
 
@@ -1436,15 +2192,16 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="text-scale" content="scale">
-  <title>AWS re:Invent Intelligence Deck — Launch Broadcasts, Deep-Dive Architectures &amp; Agent Packs</title>
-  <meta name="description" content="Curated AWS re:Invent annual cloud architecture deck featuring Launch Broadcasts, L000-L400 technical deep dives, empirical operating bounds, and 1-click AI-Agent Context Packs.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300f2fe'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%23ff4de1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='56%25' font-family='sans-serif' font-size='22' font-weight='900' fill='white' text-anchor='middle' dominant-baseline='middle'%3EAWS%3C/text%3E%3C/svg%3E">
+  <title>re:Invent Intelligence Deck — Keynotes, Broadcasts, Deep-Dive Architectures &amp; AI Rules</title>
+  <meta name="description" content="Curated cloud &amp; AI engineering intelligence deck featuring Keynote Spotlights, Launch Broadcasts, technical deep dives, empirical bounds, and 1-click AI Rules packs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300f2fe'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%23ff4de1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='55%25' font-family='sans-serif' font-size='26' font-weight='900' fill='white' text-anchor='middle' dominant-baseline='middle'%3Ere:%3C/text%3E%3C/svg%3E">
 
   <link rel="stylesheet" href="./style.css">
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js"></script>
 
   <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
   <script>
@@ -1522,18 +2279,26 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
   <header class="header-glass">
     <div class="header-left-cluster">
       <a href="#sec-hero" class="brand-badge">
-        <div class="brand-logo-icon">☁️</div>
+        <div class="brand-logo-icon">🌌</div>
         <div class="brand-text-group">
-          <span class="brand-title">AWS RE:INVENT</span>
-          <span class="brand-subtitle">Architecture Blog &amp; Deck</span>
+          <span class="brand-title">re:Invent</span>
+          <span class="brand-subtitle">Cloud &amp; AI Intelligence Deck</span>
         </div>
       </a>
-      <nav class="hud-jump-nav" id="hud-jump-nav" aria-label="Feed Quick Jump">
-        <a href="#sec-announcements" class="hud-jump-pill" id="hud-jump-broadcasts">
+      <nav class="hud-jump-nav" id="hud-jump-nav" aria-label="Workspace View Switcher">
+        <button type="button" class="hud-jump-pill is-active-stage" id="hud-view-all" data-stage-target="all" aria-pressed="true" title="Show Full Architecture Feed (Keynotes, Broadcasts &amp; Sessions)">
+          <span>🌌 All</span>
+          <span class="hud-count-badge" id="hud-all-count">{total_corpus}</span>
+        </button>
+        <a href="#sec-keynotes" class="hud-jump-pill" id="hud-jump-keynotes" data-stage-target="keynotes" aria-pressed="false" title="Focus Dedicated Keynotes Observatory">
+          <span>🎙️ Keynotes</span>
+          <span class="hud-count-badge" id="hud-keynotes-count">{len(keynotes)}</span>
+        </a>
+        <a href="#sec-announcements" class="hud-jump-pill" id="hud-jump-broadcasts" data-stage-target="broadcasts" aria-pressed="false" title="Focus Launch Broadcasts">
           <span>📣 Broadcasts</span>
           <span class="hud-count-badge" id="hud-broadcasts-count">{len(announcements)}</span>
         </a>
-        <a href="#all-pattern-chapters" class="hud-jump-pill" id="hud-jump-sessions">
+        <a href="#all-pattern-chapters" class="hud-jump-pill" id="hud-jump-sessions" data-stage-target="sessions" aria-pressed="false" title="Focus Curated Engineering Workbenches">
           <span>🏛️ Sessions</span>
           <span class="hud-count-badge" id="hud-sessions-count">{len(sessions)}</span>
         </a>
@@ -1583,11 +2348,11 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
           <div class="masthead-top-row">
             <div class="masthead-title-block">
               <div class="masthead-headline-row">
-                <h1 class="hero-headline">AWS re:Invent Architecture Feed</h1>
-                <span class="nav-pill" id="masthead-summary-pill">{len(years)} Year · {len(announcements)} Brief · {len(sessions)} Session · {total_diagrams} Diagrams</span>
+                <h1 class="hero-headline">re:Invent Architecture Feed</h1>
+                <span class="nav-pill" id="masthead-summary-pill">{len(years)} Year · {tri_summary} · {total_diagrams} Diagrams</span>
               </div>
               <p class="hero-subdeck">
-                Production cloud shifts, empirical system bounds &amp; 1-click Agent Context Packs — structured for fast social skimming and technical collaboration.
+                Keynote Vision Spotlights, Launch Broadcasts &amp; Deep-Dive Workbenches — with 1-click AI Rules packs ready for Kiro, Cursor, Claude Code &amp; <code>AGENTS.md</code>.
               </p>
             </div>
             <button type="button" class="overview-quick-btn" id="overview-toggle-btn" aria-expanded="false" aria-controls="sec-overview-drawer">🗺️ Architecture Map</button>
@@ -1641,7 +2406,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
                 <span>Architecture Overview, Explorer, 7 Cloud Families &amp; Level Guide</span>
               </span>
               <span class="overview-summary-right">
-                <span class="year-chip-tag overview-slice-pill" id="overview-active-slice-pill">All Years · All Levels · {len(sessions)} Sessions · {len(announcements)} Briefs</span>
+                <span class="year-chip-tag overview-slice-pill" id="overview-active-slice-pill">All Years · All Levels · {tri_summary}</span>
                 <span class="chapter-toggle-btn overview-summary-pill">Toggle Reference</span>
               </span>
             </summary>
@@ -1665,7 +2430,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
                   <div class="sift-input-group">
                     <label class="sift-input-label" for="sift-input-year">0. Conference Year</label>
                     <select class="sift-select" id="sift-input-year">
-                      <option value="all">All Years ({len(sessions)} Sessions)</option>
+                      <option value="all">All Years ({total_corpus} Curated)</option>
                       {year_options_html}
                     </select>
                   </div>
@@ -1719,7 +2484,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
                 <div class="section-hud-header">
                   <div class="section-hud-title">
                     <span>🧭</span>
-                    <span>The 7 AWS re:Invent Architecture Families</span>
+                    <span>The 7 re:Invent Architecture Families</span>
                   </div>
                   <span class="hero-tag" id="families-domain-status">Domain Matrix · Live Filtered Counts</span>
                 </div>
@@ -1733,7 +2498,7 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
 
               <section class="canvas-container" id="sec-flowchart">
                 <div class="canvas-header-bar">
-                  <span class="canvas-type-tag" id="overview-synthesis-title">🗺️ Curated Portfolio Synthesis — {len(sessions)} Sessions · {len(announcements)} Briefs</span>
+                  <span class="canvas-type-tag" id="overview-synthesis-title">🗺️ Curated Portfolio Synthesis — {tri_summary}</span>
                   <div class="canvas-controls-group">
                     <button type="button" class="canvas-tool-btn zoom-out-btn" title="Zoom Out">−</button>
                     <span class="zoom-level-badge">100%</span>
@@ -1823,29 +2588,20 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
           </details>
         </section>
 
+{keynotes_section_html}
+
 {announcements_section_html}
 
-        <section class="sessions-feed-section" id="all-pattern-chapters">
-          <div class="section-hud-header">
-            <div class="section-hud-title">
-              <span>🏛️</span>
-              <span>2. Curated Sessions</span>
-            </div>
-            <span class="hero-tag" id="sessions-count-tag">{len(sessions)} {"Workbench" if len(sessions) == 1 else "Workbenches"} · Deep-Dive Proof</span>
-          </div>
-          <div class="sessions-feed-list">
-{all_chapters_html}
-          </div>
-        </section>
+{sessions_section_html}
       </div>
     </main>
   </div>
 
   <div class="search-modal-backdrop" id="search-modal-backdrop" aria-hidden="true">
-    <div class="search-dialog-panel" role="dialog" aria-modal="true" aria-label="Search AWS re:Invent Deck">
+    <div class="search-dialog-panel" role="dialog" aria-modal="true" aria-label="Search re:Invent Deck">
       <div class="search-dialog-header">
         <span style="color:var(--accent-cyan);font-size:1.1rem;">🔍</span>
-        <input type="text" class="search-dialog-input" id="search-dialog-input" placeholder="Search launch broadcasts, sessions, services &amp; metrics..." autofocus>
+        <input type="text" class="search-dialog-input" id="search-dialog-input" placeholder="Search keynotes, broadcasts, sessions, services &amp; AI rules..." autofocus>
       </div>
       <div class="search-dialog-results" id="search-dialog-results"></div>
       <div class="search-dialog-footer">
@@ -1855,6 +2611,23 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
       </div>
     </div>
   </div>
+
+  <dialog id="keynote-spotlight-modal" class="keynote-spotlight-dialog" closedby="any" aria-labelledby="keynote-modal-title">
+    <div class="keynote-modal-bar">
+      <div class="keynote-modal-identity">
+        <img id="keynote-modal-avatar" width="46" height="46" class="keynote-modal-avatar" src="./assets/speakers/matt-garman.svg" alt="Keynote Speaker">
+        <div class="keynote-modal-headings">
+          <div class="keynote-modal-kicker" id="keynote-modal-speaker">re:Invent Keynote Spotlight</div>
+          <h1 id="keynote-modal-title" class="keynote-modal-title">Keynote Spotlight</h1>
+        </div>
+      </div>
+      <div class="keynote-modal-controls">
+        <div class="keynote-modal-switcher" role="group" aria-label="Switch Keynote Stage">{keynote_switcher_html}</div>
+        <button type="button" class="theater-close-btn keynote-modal-close-btn" id="keynote-modal-close" autofocus title="Return to Home Feed (Esc)">✕ Back to Home</button>
+      </div>
+    </div>
+    <div class="keynote-modal-body" id="keynote-modal-body"></div>
+  </dialog>
 
   <dialog id="theater-modal" class="theater-dialog" aria-labelledby="theater-title" aria-modal="true">
     <div class="theater-header-bar">
@@ -1877,8 +2650,51 @@ def generate_html(announcements: list[dict], sessions: list[dict], all_topics_in
     </div>
   </dialog>
 
+  <dialog id="artifact-viewer-modal" class="artifact-viewer-dialog" closedby="any" aria-labelledby="artifact-viewer-filename">
+    <div class="file-viewer-topbar">
+      <div class="file-viewer-left">
+        <span class="file-viewer-icon" id="artifact-viewer-icon" aria-hidden="true">🤖</span>
+        <div class="file-viewer-title-group">
+          <h1 class="file-viewer-filename" id="artifact-viewer-filename">AGENTS.md</h1>
+          <div class="file-viewer-subtitle" id="artifact-viewer-subtitle">Structured AI Rules &amp; Constraints</div>
+        </div>
+      </div>
+      <div class="file-viewer-meta">
+        <span class="file-meta-pill" id="artifact-lang-badge">MARKDOWN</span>
+        <span class="file-meta-pill" id="artifact-lines-badge">0 lines</span>
+        <span class="file-meta-pill" id="artifact-size-badge">0 KB</span>
+        <span class="file-meta-pill file-buffer-pill" id="artifact-mode-pill">● Ready</span>
+      </div>
+      <div class="file-viewer-actions">
+        <div class="segmented-control" id="artifact-mode-control" role="group" aria-label="View mode">
+          <button type="button" class="segment-btn active" data-viewer-mode="preview" aria-pressed="true"><svg class="viewer-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
+          <button type="button" class="segment-btn" data-viewer-mode="raw" aria-pressed="false"><svg class="viewer-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Code / Raw</span></button>
+        </div>
+        <button type="button" class="broadcast-btn broadcast-btn-compact viewer-action-btn" id="artifact-find-toggle" title="Find inside content (Cmd+F)"><svg class="viewer-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Find</span></button>
+        <button type="button" class="broadcast-btn broadcast-btn-compact viewer-action-btn" id="artifact-wrap-btn" aria-pressed="true" title="Toggle soft line wrap"><svg class="viewer-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><polyline points="16 16 14 18 16 20"/><path d="M3 18h7"/></svg><span id="artifact-wrap-label">Wrap: On</span></button>
+        <button type="button" class="broadcast-btn broadcast-btn-accent broadcast-btn-compact viewer-action-btn" id="artifact-copy-btn" title="Copy full raw source to clipboard"><svg class="viewer-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy Source</span></button>
+        <button type="button" class="theater-close-btn keynote-modal-close-btn viewer-action-btn" id="artifact-viewer-close" autofocus title="Close Viewer (Esc)"><svg class="viewer-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Close</span></button>
+      </div>
+    </div>
+    <div class="file-viewer-find-widget" id="artifact-find-bar" hidden>
+      <svg class="viewer-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="artifact-find-input" placeholder="Find in file or rule..." aria-label="Find inside viewer">
+      <span class="find-count-badge" id="artifact-find-count">0 of 0</span>
+      <button type="button" class="find-nav-btn" id="artifact-find-prev" title="Previous match">▲</button>
+      <button type="button" class="find-nav-btn" id="artifact-find-next" title="Next match">▼</button>
+      <button type="button" class="find-nav-btn" id="artifact-find-close" title="Close Find">✕</button>
+    </div>
+    <div class="artifact-viewer-body" id="artifact-viewer-body">
+      <div class="file-viewer-markdown markdown-body" id="artifact-viewer-markdown"></div>
+      <div class="file-viewer-code-container" id="artifact-viewer-code-container" hidden>
+        <pre class="code-content-pre wrap-code"><code id="artifact-viewer-code" class="hljs"></code></pre>
+      </div>
+    </div>
+  </dialog>
+
   <script type="application/json" id="portal-explorer-data">{_safe_json_script(explorer_records)}</script>
   <script type="application/json" id="portal-copy-payloads">{_safe_json_script(copy_payloads)}</script>
+  <script type="application/json" id="portal-preview-htmls">{_safe_json_script(preview_htmls)}</script>
   <script src="./app.js"></script>
 </body>
 </html>
@@ -1890,9 +2706,21 @@ def main():
     _MERMAID_DIAGRAM_COUNTER = 0
     anchor_registry: dict[str, str] = {}
 
+    keynotes = build_keynotes_catalog(anchor_registry)
     announcements = build_announcements_catalog(anchor_registry)
     sessions, topics_index = build_sessions_catalog(anchor_registry)
 
+    keynote_topics = [
+        {
+            "id": k["id"],
+            "title": k["title"],
+            "session": f"{k['year']} · Keynote · {k['family']}",
+            "year": k["year"],
+            "level": k["level"],
+            "services": k["services"],
+        }
+        for k in keynotes
+    ]
     announcement_topics = [
         {
             "id": a["id"],
@@ -1904,19 +2732,44 @@ def main():
         }
         for a in announcements
     ]
-    all_topics_index = announcement_topics + topics_index
-    html_page = generate_html(announcements, sessions, all_topics_index)
+    all_topics_index = keynote_topics + announcement_topics + topics_index
+    html_page = generate_html(keynotes, announcements, sessions, all_topics_index)
 
     DOCS_SITE_DIR.mkdir(parents=True, exist_ok=True)
     index_path = DOCS_SITE_DIR / "index.html"
     index_path.write_text(html_page, encoding="utf-8")
     print(f"✅ Generated {index_path} ({index_path.stat().st_size / 1024:.1f} KB)")
 
-    years = sorted({s["year"] for s in sessions} | {a["year"] for a in announcements}, reverse=True)
+    years = sorted(
+        {s["year"] for s in sessions} | {a["year"] for a in announcements} | {k["year"] for k in keynotes},
+        reverse=True,
+    )
+    manifest_keynotes = [
+        {
+            "id": k["id"],
+            "slug": k["slug"],
+            "format": "keynote",
+            "year": k["year"],
+            "level": k["level"],
+            "title": k["title"],
+            "impact": k["impact"],
+            "family": k["family"],
+            "services": k["services"],
+            "launches_search": " · ".join(
+                f"{item.get('title', '')} ({item.get('pillar', '')})"
+                for item in k.get("launches", [])
+            ),
+            "speakers": [f"{sp['name']} ({sp['title']})" if sp["title"] else sp["name"] for sp in k.get("speakers", [])],
+            "control_mode": k["control_mode"],
+            "linked_sessions": k["linked_sessions"],
+        }
+        for k in keynotes
+    ]
     manifest_announcements = [
         {
             "id": a["id"],
             "slug": a["slug"],
+            "format": a.get("format", "brief"),
             "year": a["year"],
             "level": a["level"],
             "title": a["title"],
@@ -1945,12 +2798,14 @@ def main():
     ]
 
     manifest_data = {
-        "version": "2.1.0",
+        "version": "2.2.0",
         "years": years,
+        "total_keynotes": len(manifest_keynotes),
         "total_announcements": len(manifest_announcements),
         "total_chapters": len(manifest_sessions),
         "total_sessions": len(manifest_sessions),
         "total_topics": len(all_topics_index),
+        "keynotes": manifest_keynotes,
         "announcements": manifest_announcements,
         "sessions": manifest_sessions,
         "topics": all_topics_index,
