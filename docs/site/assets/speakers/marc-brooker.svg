@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="mb-title mb-desc">
+  <title id="mb-title">Dr. Marc Brooker — VP &amp; Distinguished Engineer, AWS</title>
+  <desc id="mb-desc">Futuristic holographic portrait badge for Dr. Marc Brooker, Vice President and Distinguished Engineer at AWS</desc>
+  <defs>
+    <radialGradient id="mb-bg" cx="50%" cy="22%" r="82%">
+      <stop offset="0%" stop-color="#132a36"/>
+      <stop offset="58%" stop-color="#071b24"/>
+      <stop offset="100%" stop-color="#020810"/>
+    </radialGradient>
+    <linearGradient id="mb-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="50%" stop-color="#00f2fe"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="mb-skin" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#f2cab4"/>
+      <stop offset="100%" stop-color="#d49e82"/>
+    </linearGradient>
+    <clipPath id="mb-clip">
+      <circle cx="90" cy="90" r="76"/>
+    </clipPath>
+  </defs>
+
+  <circle cx="90" cy="90" r="85" fill="none" stroke="url(#mb-rim)" stroke-width="1.2" stroke-dasharray="18 5 4 5" opacity="0.72"/>
+  <circle cx="90" cy="90" r="79" fill="none" stroke="url(#mb-rim)" stroke-width="2.4"/>
+
+  <g clip-path="url(#mb-clip)">
+    <rect width="180" height="180" fill="url(#mb-bg)"/>
+    <circle cx="132" cy="42" r="46" fill="#10b981" opacity="0.16"/>
+    <circle cx="42" cy="134" r="46" fill="#00f2fe" opacity="0.15"/>
+    <!-- Lambda & Formal Spec Glyph Accent -->
+    <text x="34" y="54" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#10b981" opacity="0.35">λ</text>
+    <text x="134" y="54" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#00f2fe" opacity="0.35">⊢</text>
+
+    <!-- Engineering Shirt & Jacket -->
+    <path d="M26 174 C30 140 52 126 90 126 C128 126 150 140 154 174 Z" fill="#172536" stroke="#10b981" stroke-opacity="0.4" stroke-width="1.2"/>
+    <path d="M72 127 L90 152 L108 127 Z" fill="#0f766e" opacity="0.45"/>
+    <rect x="78" y="106" width="24" height="25" rx="10" fill="url(#mb-skin)"/>
+
+    <ellipse cx="62" cy="84" rx="4.5" ry="8.5" fill="#d9a58b"/>
+    <ellipse cx="118" cy="84" rx="4.5" ry="8.5" fill="#d9a58b"/>
+
+    <!-- Face -->
+    <path d="M64 70 C64 49 116 49 116 70 L115 92 C114 108 103 117 90 117 C77 117 66 108 65 92 Z" fill="url(#mb-skin)"/>
+    <!-- Short Wavy Dark Brown Hair -->
+    <path d="M62 74 C60 51 73 40 90 40 C107 40 120 51 118 74 C113 62 103 57 90 57 C77 57 67 62 62 74 Z" fill="#43302b"/>
+
+    <!-- Rectangular Glasses -->
+    <g fill="none" stroke="#1e293b" stroke-width="2">
+      <rect x="69" y="75" width="16.5" height="10.5" rx="2.5" fill="#ecfeff" fill-opacity="0.16"/>
+      <rect x="94.5" y="75" width="16.5" height="10.5" rx="2.5" fill="#ecfeff" fill-opacity="0.16"/>
+      <line x1="85.5" y1="80" x2="94.5" y2="80"/>
+    </g>
+
+    <ellipse cx="77" cy="80.5" rx="2.7" ry="2.2" fill="#1e293b"/>
+    <ellipse cx="103" cy="80.5" rx="2.7" ry="2.2" fill="#1e293b"/>
+    <circle cx="77.8" cy="79.8" r="0.8" fill="#ffffff"/>
+    <circle cx="103.8" cy="79.8" r="0.8" fill="#ffffff"/>
+    <path d="M90 80 L89 92 L93 93" fill="none" stroke="#b9856b" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M82 101 Q90 105.5 98 101" fill="none" stroke="#8f5b49" stroke-width="1.9" stroke-linecap="round"/>
+  </g>
+
+  <rect x="33" y="148" width="114" height="19" rx="9.5" fill="#061224" stroke="#10b981" stroke-width="1.2"/>
+  <text x="90" y="160.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.6" font-weight="700" fill="#6ee7b7" letter-spacing="0.5">VP · DIST. ENG</text>
+</svg>

@@ -1,9 +1,9 @@
-# 🗺️ AWS re:Invent Compendium — Master Roadmap
+# 🗺️ re:Invent Compendium — Master Roadmap
 
-> **Strategic Horizon:** Build a multi-year, Vision 2500 AWS re:Invent intelligence
-> platform pairing high-conversion **Major Announcements & Press Releases** with
-> deep-engineering **Session Workbenches** — governed by an unbreakable Human-AI
-> Pair-Programming Constitution and Kubernetes Control-Plane SDLC.
+> **Strategic Horizon:** Build a multi-year, Vision 2500 cloud & AI intelligence
+> platform (AWS, Google, Anthropic, OpenAI & beyond) separating **Keynote Observatory**
+> **Spotlights**, **Launch Broadcasts**, and deep-engineering **Session Workbenches** —
+> governed by an unbreakable Human-AI Pair-Programming Constitution and Kubernetes Control-Plane SDLC.
 
 ---
 
@@ -30,10 +30,11 @@
 ## Phase 2.7 — Visual-First Content Strategy, Route Permanence & Flagship Overhaul (`DONE — TASK-006 / PR #11`)
 - Upgraded `.agents/skills/reinvent-content-curator/` (`SKILL.md` v2 + `SESSION-EXTRACTOR-V2.md`) around the **5-Beat Visual Essay** (`Story -> Pictorial Proof -> Theory + KaTeX -> Layman Analogy -> Modular Deep Dive & 5-Part Agent Pack`), eradicated `Day-N` / `day-1-l300` tokens across routes/IDs/manifest (`Gate 18`), enabled Launch Broadcast Markdown pictorial rendering, and rebuilt both flagship 2026 posts strictly from verified transcript evidence (`SPEC-007`, `PRD-005`).
 
-## Phase 3 — Progressive 2026 Session & Broadcast Curation (`IN PROGRESS — TASK-009`)
+## Phase 3 — Progressive 2026 Session & Broadcast Curation (`IN PROGRESS — TASK-010`)
 - **`SNR315` Shipped (`TASK-007 / PR #12`)**: Published *Modernizing Systems for AI, with AI*, modularized `SESSION-EXTRACTOR-V2.md` (`<= 540`-char probes), ignored `*highlights*.md`, and standardized Semantic Pill Colors + Speaker Labels across Broadcasts & Sessions.
 - **`AI Value` Shipped (`TASK-008 / PR #13`)**: Published *A Leader's Guide to Predicting and Proving AI Value* Broadcast, Workbench, `16`-Lever & Matrix Deep Dive, and Python simulator (`PRD-007`, `SPEC-009`).
-- **Dynamic Overview & Filter Matrix (`TASK-009`)**: Converted `#sec-overview-drawer` (Explorer, 7 Cloud Families, Portfolio Synthesis Flowchart, Depth Guide) into a two-way reactive control deck synced across `Year × Level × Family × Control Mode` (`PRD-008`, `SPEC-010`).
+- **Dynamic Overview & Filter Matrix (`TASK-009`)**: Deployed in `PR #14` (`6837c13`) making `#sec-overview-drawer` reactive across `Year × Level × Family × Control Mode` (`PRD-008`, `SPEC-010`).
+- **Vision 2500 Separated Keynote Observatory (`TASK-010`)**: Separated `2026/keynotes/` (`CEO Matt Garman`, `Data & AI Dr. Swami Sivasubramanian`, `Developer Dr. Marc Brooker`) with Top HUD Workspace Switcher (`All | Keynotes | Broadcasts | Sessions`), Observatory Hero + Constellation Pillar Shortcuts, Holographic Vector Portraits, Frosted Top-Layer Spotlight Overlay, Flip Cards, Grounded Simulators, vendor-neutral `re:Invent` branding, and self-explanatory **`🤖 AI Rules`** exports (`PRD-009`, `SPEC-011`).
 - Progressively curate the remaining `4` local `2026/` sessions using the modular micro-prompt relay, verified Session Assistant + slide harvests, visual pictorials, Agent Context Capsules, and zero-trust redaction.
 
 ## Phase 4 — Multi-Year Scaling (`2027+` Horizon)

@@ -1,16 +1,75 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "years": [
     "2026"
   ],
+  "total_keynotes": 3,
   "total_announcements": 3,
   "total_chapters": 3,
   "total_sessions": 3,
-  "total_topics": 13,
+  "total_topics": 16,
+  "keynotes": [
+    {
+      "id": "announce-2026-ceo-keynote-matt-garman",
+      "slug": "2026/keynotes/k1_ceo_keynote_matt_garman.md",
+      "format": "keynote",
+      "year": "2026",
+      "level": "L000",
+      "title": "AWS CEO Keynote: Amazon Ergo, Green Light Safety, DuckDB Analytics & Trainium4 Silicon",
+      "impact": "Flagship CEO Keynote \u00b7 19 Launches",
+      "family": "Agentic AI",
+      "services": "Amazon Ergo, Bedrock Gateway, IAM for Agents, AWS Green Light, AWS Assurance, AWS Context, Athena DuckDB, Trainium3/4, P7 Vera Rubin, Nitro V7, Amazon Quick",
+      "launches_search": "Amazon Ergo Reasoning Model (Models) \u00b7 Amazon Ergo Open Weights (Models) \u00b7 Ergo Turbo on Trainium3 SR (Models) \u00b7 Bedrock Gateway & Dollar Budgets (Agent Safety) \u00b7 AWS IAM for Agents (Agent Safety) \u00b7 AWS Green Light (Agent Safety) \u00b7 AWS Assurance (Agent Safety) \u00b7 Agent Identity with CloudTrail (Agent Safety) \u00b7 AWS Continuum (Agent Safety) \u00b7 AWS Context (Generally Available) (Data & DuckDB) \u00b7 AWS Context Accuracy Proof (Data & DuckDB) \u00b7 Amazon Athena Powered by DuckDB (Data & DuckDB) \u00b7 Distributed DuckDB (Data & DuckDB) \u00b7 DuckDB in EMR/Redshift + Glue Graviton + Redshift Serverless (Data & DuckDB) \u00b7 Trainium3 & Trainium4 Silicon Roadmap (Silicon) \u00b7 P7 Vera Rubin EC2 UltraServers (Silicon) \u00b7 AWS Nitro V7 Card (Silicon) \u00b7 9th-Gen Graviton C / I9G / Memory (Silicon) \u00b7 Amazon Quick Native Docs, Sheets & Slides (Workspace)",
+      "speakers": [
+        "Matt Garman (CEO, AWS)"
+      ],
+      "control_mode": "Deterministic Budgets + Runtime Agent Identity",
+      "linked_sessions": []
+    },
+    {
+      "id": "announce-2026-data-ai-keynote-swami",
+      "slug": "2026/keynotes/k2_data_and_ai_keynote_swami.md",
+      "format": "keynote",
+      "year": "2026",
+      "level": "L000",
+      "title": "Data & Agentic AI Keynote: Context Graphs, Aurora Branching, 3B-Row DuckDB & Pre-Flight Safety",
+      "impact": "Data & Agentic AI Keynote \u00b7 10 Shifts",
+      "family": "Data & Analytics",
+      "services": "AWS Context GA, Amazon Aurora Branching, Aurora Data Groups, Aurora Cluster Groups, Amazon S3 Tables (Iceberg), DuckDB + Athena, AWS Greenlight, Bedrock AgentCore Gateway, AWS AI Factories, Amazon Quick",
+      "launches_search": "Machine-Speed Workload Physics (Semantic Context) \u00b7 AWS Context Semantic Graph (Semantic Context) \u00b7 Amazon Aurora Database Branching (Aurora Engine) \u00b7 Aurora Data Groups & Cluster Groups (Aurora Engine) \u00b7 Aurora PostgreSQL -> S3 Tables (Iceberg) (Embedded Analytics) \u00b7 DuckDB Inside AWS & Amazon Athena (Embedded Analytics) \u00b7 AWS Greenlight & Delta Pre-Flight Model (Safety & Scale) \u00b7 Amazon Bedrock Gateway Intelligent Routing (Safety & Scale) \u00b7 AWS AI Factories (Safety & Scale) \u00b7 Cox Automotive Standardized Agent Platform (Safety & Scale)",
+      "speakers": [
+        "Dr. Swami Sivasubramanian (VP of Agentic AI, AWS)",
+        "Andy Warfield (VP, AWS)",
+        "Hannes M\u00fchleisen (DuckDB Co-Creator)",
+        "Brittany Doncaster (Chief Architect, Delta Air Lines)",
+        "Marianne Johnson (EVP & CPO, Cox Automotive)"
+      ],
+      "control_mode": "Context Graph + CoW Branching + Pre-Flight Safety",
+      "linked_sessions": []
+    },
+    {
+      "id": "announce-2026-developer-keynote-marc-brooker",
+      "slug": "2026/keynotes/k3_developer_keynote_marc_brooker.md",
+      "format": "keynote",
+      "year": "2026",
+      "level": "L000",
+      "title": "Developer Keynote: Frontier Engineering, 94K Strands Harness Trials, Kiro Crews & Project C2 Proofs",
+      "impact": "Developer Keynote \u00b7 13 Blueprints",
+      "family": "Modernization & DevEx",
+      "services": "AWS Amplify, Kiro Crew (Shared Crews), Strands Harness, Amazon Bedrock AgentCore Gateway & Runtime, Cedar Policies, AWS Continuum, Project C2 (Lean), AWS Emulator",
+      "launches_search": "Builder Trajectory (2006 -> 2016 -> Agentic) (Velocity & Principles) \u00b7 Frontier Engineering Principles (Velocity & Principles) \u00b7 Maximize Unattended Agent Time (Velocity & Principles) \u00b7 Fast Local & Browser Feedback Loops (Velocity & Principles) \u00b7 Same Quality Bar & Disposable Code (Velocity & Principles) \u00b7 AWS Amplify Idea-to-Canary Pipeline (Crews & Deploy) \u00b7 Kiro Crew Persistent Agent Fleet (Crews & Deploy) \u00b7 Shared Kiro Crews for Teams (Crews & Deploy) \u00b7 Strands Agent Harness Economics (Harness Economics) \u00b7 Containment & Continuum Stress Proof (Containment & Proofs) \u00b7 Grounding in Live Facts Over Release Text (Containment & Proofs) \u00b7 Prove What You Can, Test the Rest (Containment & Proofs) \u00b7 Project C2 Neurosymbolic Bug Finder (Containment & Proofs)",
+      "speakers": [
+        "Dr. Marc Brooker (VP & Distinguished Engineer, AWS)"
+      ],
+      "control_mode": "Frontier Engineering + Cedar Containment + Lean Proofs",
+      "linked_sessions": []
+    }
+  ],
   "announcements": [
     {
       "id": "announce-2026-agentic-teams-on-the-loop",
       "slug": "2026/announcements/01_agentic_org_and_on_the_loop_control.md",
+      "format": "brief",
       "year": "2026",
       "level": "L300",
       "title": "Why 93% 'Approve' Prompts Break Human-in-the-Loop\u2014And Amazon's 26,000-Agent Playbook",
@@ -28,6 +87,7 @@
     {
       "id": "announce-2026-modernizing-for-ai-with-ai",
       "slug": "2026/announcements/02_modernizing_for_ai_with_ai.md",
+      "format": "brief",
       "year": "2026",
       "level": "L300",
       "title": "Don't Wait to Modernize: How Enterprises Turn 30% AI Demos into 85% Production Engines",
@@ -45,6 +105,7 @@
     {
       "id": "announce-2026-predicting-and-proving-ai-value",
       "slug": "2026/announcements/03_predicting_and_proving_ai_value.md",
+      "format": "brief",
       "year": "2026",
       "level": "L300",
       "title": "Why '$40/Seat' AI Budgets Collapse: How Stacked Levers Cut Inference to 0.27x Without Slowing Teams",
@@ -114,6 +175,30 @@
     }
   ],
   "topics": [
+    {
+      "id": "announce-2026-ceo-keynote-matt-garman",
+      "title": "AWS CEO Keynote: Amazon Ergo, Green Light Safety, DuckDB Analytics & Trainium4 Silicon",
+      "session": "2026 \u00b7 Keynote \u00b7 Agentic AI",
+      "year": "2026",
+      "level": "L000",
+      "services": "Amazon Ergo, Bedrock Gateway, IAM for Agents, AWS Green Light, AWS Assurance, AWS Context, Athena DuckDB, Trainium3/4, P7 Vera Rubin, Nitro V7, Amazon Quick"
+    },
+    {
+      "id": "announce-2026-data-ai-keynote-swami",
+      "title": "Data & Agentic AI Keynote: Context Graphs, Aurora Branching, 3B-Row DuckDB & Pre-Flight Safety",
+      "session": "2026 \u00b7 Keynote \u00b7 Data & Analytics",
+      "year": "2026",
+      "level": "L000",
+      "services": "AWS Context GA, Amazon Aurora Branching, Aurora Data Groups, Aurora Cluster Groups, Amazon S3 Tables (Iceberg), DuckDB + Athena, AWS Greenlight, Bedrock AgentCore Gateway, AWS AI Factories, Amazon Quick"
+    },
+    {
+      "id": "announce-2026-developer-keynote-marc-brooker",
+      "title": "Developer Keynote: Frontier Engineering, 94K Strands Harness Trials, Kiro Crews & Project C2 Proofs",
+      "session": "2026 \u00b7 Keynote \u00b7 Modernization & DevEx",
+      "year": "2026",
+      "level": "L000",
+      "services": "AWS Amplify, Kiro Crew (Shared Crews), Strands Harness, Amazon Bedrock AgentCore Gateway & Runtime, Cedar Policies, AWS Continuum, Project C2 (Lean), AWS Emulator"
+    },
     {
       "id": "announce-2026-agentic-teams-on-the-loop",
       "title": "Why 93% 'Approve' Prompts Break Human-in-the-Loop\u2014And Amazon's 26,000-Agent Playbook",
