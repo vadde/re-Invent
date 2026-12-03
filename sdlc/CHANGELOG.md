@@ -5,6 +5,14 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 
 ---
 
+## [0.12.0] — 2026-12-03 (`TASK-011` — Curate *A Leader's Guide to Master AI-Native Software Development* / `SNR307` Capstone Session)
+### Added
+- Curated 4th and final `2026` flagship Launch Broadcast + Session Workbench Capstone (`SNR307` — **Matthias Patzak** & **Laura Tacho**, `L300`, `Modernization & DevEx`, backed by `PRD-010` and `SPEC-012`):
+  - **Launch Broadcast #04 (`04_ai_native_software_development.md`)**: `#announce-2026-ai-native-software-development` exposing the `"25.5x code vs 1.3x releases"` AI Speed Trap, Faros AI Engineering Report 2026 queue regressions (`+72%` avg PR size, `+50%` files/PR, `+50%` incidents/PR, `+125` extra monthly incidents), `+441%` PR review latency, `+337%` lead time, AWS `158`-leader `"9% building / 91% planning & coordinating"` constraint, and Matthias’s Bavaria glider cockpit analogy (`1 km` winch -> `400 m` altitude).
+  - **Visual-First Session Workbench (`README.md`)**: `#session-2026-ai-native-software-development` featuring Tony Xu (*DoorDash*), Marty Cagan (*SVPG*), Nathan Harvey (*Google DORA -> AWS*), and W. Edwards Deming citations; phase progression diagram (*Pre-AI -> AI Adoption -> AI-Native [Operating Target]*); 3-lane causal bottleneck diagram + attribution table separating **Local Dev Win** from **Batch Bloat** and **Downstream System Tax**; EM Efficiency (`6`, incl. `Innovation rate`) -> CTO/CPO/CFO Business Impact (`6`, incl. `Lead time` & `Return on Investment`) translator diagram; `Impact x Probability` `quadrantChart`; and `$$KaTeX$$` Expected Value + Little's Law invariants.
+  - **Modular Deep Dive (`deep_dive_value_stream_and_delivery_gates.md`)**: Dual-Track AI Innovation Loop (`flowchart TD`: *Track 1: Building Right Things* ahead of *Track 2*), Barry O'Reilly Hypothesis formula, `91%` upstream bureaucracy reset (daily deploys, dev design ownership), Q2 agentic review incident failure analysis, and mandatory Review + Feature Flag + Canary + Shadow Traffic blast-radius gates.
+  - **Executable Python `3.12+` Gate (`value_stream_bottleneck_gate.py`)**: Amdahl organizational value-stream throughput simulator, Barry O'Reilly hypothesis validator, mandatory review/blast-radius guardrail checks, and dual-audience metric translator (`assert exit code 0`).
+
 ## [0.11.0] — 2026-12-02 (`TASK-010` — Vision 2500 Separated Keynotes Observatory, Top-Layer Spotlight Overlay, HUD Workspace Switcher & Multi-Lab `re:Invent` Branding)
 ### Added
 - Separated Keynotes cleanly into `2026/keynotes/` (`k1_ceo_keynote_matt_garman.md` w/ `19` launches, `k2_data_and_ai_keynote_swami.md` w/ `10` data/agent shifts, `k3_developer_keynote_marc_brooker.md` w/ `13` engineering blueprints, `9` trade-offs & playbook) compiled via `build_keynotes_catalog` while isolating `2026/keynotes/_internal/` captures and keeping `2026/announcements/` purely for paired Launch Broadcasts.

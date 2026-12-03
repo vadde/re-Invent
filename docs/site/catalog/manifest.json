@@ -4,10 +4,10 @@
     "2026"
   ],
   "total_keynotes": 3,
-  "total_announcements": 3,
-  "total_chapters": 3,
-  "total_sessions": 3,
-  "total_topics": 16,
+  "total_announcements": 4,
+  "total_chapters": 4,
+  "total_sessions": 4,
+  "total_topics": 20,
   "keynotes": [
     {
       "id": "announce-2026-ceo-keynote-matt-garman",
@@ -119,6 +119,24 @@
       "linked_sessions": [
         "session-2026-predicting-and-proving-ai-value"
       ]
+    },
+    {
+      "id": "announce-2026-ai-native-software-development",
+      "slug": "2026/announcements/04_ai_native_software_development.md",
+      "format": "brief",
+      "year": "2026",
+      "level": "L300",
+      "title": "The AI Speed Trap: Why 25.5x More Code Only Ships 1.3x More Releases",
+      "impact": "Value-Stream Shift \u00b7 Org Operating Model",
+      "family": "Modernization & DevEx",
+      "speakers": [
+        "Matthias Patzak (Executive in Residence, AWS)",
+        "Laura Tacho (Senior Principal Technologist, AWS)"
+      ],
+      "control_mode": "Value-Stream Steering + Review & Blast-Radius Gates",
+      "linked_sessions": [
+        "session-2026-ai-native-software-development"
+      ]
     }
   ],
   "sessions": [
@@ -172,6 +190,23 @@
         "announce-2026-predicting-and-proving-ai-value"
       ],
       "topic_count": 3
+    },
+    {
+      "slug": "2026/ai-native-software-development",
+      "id": "session-2026-ai-native-software-development",
+      "name": "A Leader's Guide to Master AI-Native Software Development",
+      "year": "2026",
+      "level": "L300",
+      "family": "Modernization & DevEx",
+      "speakers": [
+        "Matthias Patzak (Executive in Residence, AWS)",
+        "Laura Tacho (Senior Principal Technologist, AWS)"
+      ],
+      "control_mode": "Value-Stream Steering + Review & Blast-Radius Gates",
+      "linked_announcements": [
+        "announce-2026-ai-native-software-development"
+      ],
+      "topic_count": 3
     }
   ],
   "topics": [
@@ -222,6 +257,14 @@
       "year": "2026",
       "level": "L300",
       "services": "Amazon Bedrock (Intelligent Prompt Routing, Prompt Caching, Batch Inference), AWS Quick, Eval Gates"
+    },
+    {
+      "id": "announce-2026-ai-native-software-development",
+      "title": "The AI Speed Trap: Why 25.5x More Code Only Ships 1.3x More Releases",
+      "session": "2026 \u00b7 Launch Broadcast \u00b7 Modernization & DevEx",
+      "year": "2026",
+      "level": "L300",
+      "services": "Agentic PR Review, Feature Flags, Canary Releases, Shadow Traffic, DORA & Flow Telemetry"
     },
     {
       "id": "topic-2026-agentic-team-models-deep-dive-playbook-diagnostics",
@@ -302,6 +345,30 @@
       "year": "2026",
       "level": "L300",
       "services": "Amazon Bedrock (Prompt Routing, Caching, Batch), AWS Quick, Eval Gates, Chargeback Telemetry"
+    },
+    {
+      "id": "topic-2026-ai-native-software-development-deep-dive-value-stream-and-delivery-gates",
+      "title": "Deep Dive: Dual-Track Innovation Loop, Upstream 9% Reset & Blast-Radius Delivery Gates",
+      "session": "2026 \u00b7 A Leader's Guide to Master AI-Native Software Development",
+      "year": "2026",
+      "level": "L300",
+      "services": "Agentic PR Review, Feature Flags, Canary Releases, Shadow Traffic, Hypothesis Scorecards"
+    },
+    {
+      "id": "topic-2026-ai-native-software-development-value-stream-bottleneck-gate",
+      "title": "AI-Native Value-Stream Bottleneck, Hypothesis Bet & Blast-Radius Gate (Python 3.12+)",
+      "session": "2026 \u00b7 A Leader's Guide to Master AI-Native Software Development",
+      "year": "2026",
+      "level": "L300",
+      "services": "Agentic PR Review, Feature Flags, Canary Releases, Shadow Traffic, Flow Telemetry"
+    },
+    {
+      "id": "session-2026-ai-native-software-development",
+      "title": "A Leader's Guide to Master AI-Native Software Development",
+      "session": "2026 \u00b7 Modernization & DevEx",
+      "year": "2026",
+      "level": "L300",
+      "services": "Agentic PR Review, Feature Flags, Canary Releases, Shadow Traffic, DORA & Flow Telemetry"
     }
   ]
 }

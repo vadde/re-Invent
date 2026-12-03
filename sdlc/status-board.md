@@ -19,7 +19,8 @@
 | `TASK-007` | Curate SNR315 Modernizing Systems for AI & Modularize Short Extractor Prompts | `main` (`PR #12`) | `DEPLOYED` | `DEPLOYED (PR #12 merged at c068122; Pages live HTTP/2 200 w/ unified pill colors & speaker labels)` | [`SPEC-008`](../specs/SPEC-008-modernizing-systems-for-ai.md) |
 | `TASK-008` | Curate *A Leader's Guide to Predicting and Proving AI Value* (`L300`) | `main` (`PR #13`) | `DEPLOYED` | `DEPLOYED (PR #13 merged at 5ce6159; Pages live HTTP/2 200 w/ Docs Publish & Deploy green)` | [`SPEC-009`](../specs/SPEC-009-predicting-and-proving-ai-value.md) |
 | `TASK-009` | Dynamic Filter-Reactive Architecture Overview, Explorer, Family Grid & Synthesis Engine | `main` (`PR #14`) | `DEPLOYED` | `DEPLOYED (PR #14 merged at 6837c13; Docs Publish & Deploy 46994052774 green)` | [`SPEC-010`](../specs/SPEC-010-dynamic-architecture-overview.md) |
-| `TASK-010` | Vision 2500 Separated Keynotes Observatory, Top-Layer Spotlight Overlay & Multi-Lab `re:Invent` Branding | `feat/keynotes-and-vision2500-cards` | `VERIFIED` | `VERIFIED (18/18 CI Gates, Ruff & Playwright Dark/Mica/Mobile verified -> PR #15)` | [`SPEC-011`](../specs/SPEC-011-keynotes-and-vision2500-cards.md) |
+| `TASK-010` | Vision 2500 Separated Keynotes Observatory, Top-Layer Spotlight Overlay & Multi-Lab `re:Invent` Branding | `main` (`PR #15`) | `DEPLOYED` | `DEPLOYED (PR #15 merged at c6f1c07; Pages live HTTP/2 200 w/ Docs Publish & Deploy green)` | [`SPEC-011`](../specs/SPEC-011-keynotes-and-vision2500-cards.md) |
+| `TASK-011` | Curate *A Leader's Guide to Master AI-Native Software Development* (`SNR307` / `L300` — Capstone Session) | `feat/snr307-ai-native-software-dev` | `VERIFIED` | `VERIFIED (18/18 CI Gates, Python simulator, Ruff & Playwright Dark/Mica/Mobile -> PR #16)` | [`SPEC-012`](../specs/SPEC-012-ai-native-software-development.md) |
 
 ---
 
