@@ -5,6 +5,14 @@ recorded here alongside their Control-Plane Task Manifest and Pull Request.
 
 ---
 
+## [0.13.0] — 2026-12-03 (`TASK-012` — LinkedIn & Social OpenGraph Link Preview Card `1200x630`)
+### Added
+- **Vision 2500 Social Storefront Banner (`docs/site/assets/preview.svg` + `docs/site/assets/preview.png`)**: Authored `1200x630` vector & raster OpenGraph card mirroring Stage 01 (`3` Keynote cards with **Matt Garman**, **Dr. Swami Sivasubramanian**, and **Dr. Marc Brooker** SVG portraits + KPI cards), Stage 02 (`4` Launch Broadcasts including **Matthias Patzak**), and Stage 03 (`Curated Sessions` + `vadde.github.io/re-Invent`).
+- **Full OpenGraph + Twitter Card `<head>` Integration (`scripts/build-docs.py`)**: Added `prefix="og: https://ogp.me/ns#"`, canonical URL, `og:type`, `og:url`, `og:title`, `og:description`, `og:image:secure_url` (`?v=20261203`, `1200x630`, `image/png`), and `twitter:card=summary_large_image`.
+- **Tight Single-Path Security Exemption & Gate Verification**: Allowlisted strictly `docs/site/assets/preview.png` across `.gitignore`, `scripts/security-check.sh` (with strict `1200x630` PNG validation), `scripts/pre-commit.sh`, and `.agents/rules/04-security-sanitization-mandate.md` while keeping all other `*.png`, `Screenshot*`, and `_internal/` permanently blocked; extended `scripts/test-docs.sh` Gate 1 to verify OG metadata and PNG dimensions.
+### Reconciled
+- Reconciled `TASK-011` (`PR #16` merged at `b95a22e`) -> `DEPLOYED` on `sdlc/status-board.md`.
+
 ## [0.12.0] — 2026-12-03 (`TASK-011` — Curate *A Leader's Guide to Master AI-Native Software Development* / `SNR307` Capstone Session)
 ### Added
 - Curated 4th and final `2026` flagship Launch Broadcast + Session Workbench Capstone (`SNR307` — **Matthias Patzak** & **Laura Tacho**, `L300`, `Modernization & DevEx`, backed by `PRD-010` and `SPEC-012`):

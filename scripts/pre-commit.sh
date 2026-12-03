@@ -29,8 +29,8 @@ if [ -z "${STAGED_FILES}" ]; then
   exit 0
 fi
 
-# 2. Block staging raw screenshots, videos, or key/env files
-BAD_MEDIA="$(printf '%s\n' "${STAGED_FILES}" | grep -iE '\.(png|jpg|jpeg|webp|heic|heif|bmp|tif|tiff|gif|raw|mp4|mov|mkv|avi|webm|m4a|mp3|wav|pdf|pem|key|p12|pfx|credentials)$|(^|/)Screenshot|(^|/)\.env(\.|$)|^_internal/' || true)"
+# 2. Block staging raw screenshots, videos, or key/env files (except exact 1200x630 OG card)
+BAD_MEDIA="$(printf '%s\n' "${STAGED_FILES}" | grep -iE '\.(png|jpg|jpeg|webp|heic|heif|bmp|tif|tiff|gif|raw|mp4|mov|mkv|avi|webm|m4a|mp3|wav|pdf|pem|key|p12|pfx|credentials)$|(^|/)Screenshot|(^|/)\.env(\.|$)|^_internal/' | grep -vxE '^docs/site/assets/preview\.png$' || true)"
 if [ -n "${BAD_MEDIA}" ]; then
   echo -e "${RED}❌ Blocked: Raw screenshots, media, or secret files cannot be committed:${NC}"
   printf '%s\n' "${BAD_MEDIA}"

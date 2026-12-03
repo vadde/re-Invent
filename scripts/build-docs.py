@@ -2186,14 +2186,46 @@ def generate_html(
 
     total_diagrams = _MERMAID_DIAGRAM_COUNTER + 1  # +1 for external synthesis diagram
 
+    og_title = "AWS re:Invent 2026: Keynotes, Agentic Guardrails &amp; AI-Native Delivery"
+    og_description = (
+        f"{len(keynotes)} Keynotes, {len(announcements)} Launch Broadcasts &amp; "
+        f"{len(sessions)} Deep-Dive Workbenches — Amazon Ergo, AWS Context, Aurora Branching, "
+        f"AWS Green Light, AWS Continuum/Cedar, Strands, and AI-Native Engineering."
+    )
+    og_image_url = "https://vadde.github.io/re-Invent/assets/preview.png?v=20261203"
+    og_image_alt = (
+        "AWS re:Invent 2026 Intelligence Deck — Keynotes (Matt Garman, Swami Sivasubramanian, "
+        "Marc Brooker) and Leadership Playbooks (Matthias Patzak)"
+    )
+
     return f'''<!DOCTYPE html>
-<html lang="en" data-theme="liquid">
+<html lang="en" prefix="og: https://ogp.me/ns#" data-theme="liquid">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="text-scale" content="scale">
   <title>re:Invent Intelligence Deck — Keynotes, Broadcasts, Deep-Dive Architectures &amp; AI Rules</title>
-  <meta name="description" content="Curated cloud &amp; AI engineering intelligence deck featuring Keynote Spotlights, Launch Broadcasts, technical deep dives, empirical bounds, and 1-click AI Rules packs.">
+  <meta name="description" content="{og_description}">
+  <meta name="author" content="Appa Rao Vadde">
+  <meta name="theme-color" content="#04060f">
+  <link rel="canonical" href="https://vadde.github.io/re-Invent/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vadde.github.io/re-Invent/">
+  <meta property="og:site_name" content="re:Invent Intelligence Deck">
+  <meta property="og:title" content="{og_title}">
+  <meta property="og:description" content="{og_description}">
+  <meta property="og:image" content="{og_image_url}">
+  <meta property="og:image:secure_url" content="{og_image_url}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="{og_image_alt}">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{og_title}">
+  <meta name="twitter:description" content="{og_description}">
+  <meta name="twitter:image" content="{og_image_url}">
+  <meta name="twitter:image:alt" content="{og_image_alt}">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300f2fe'/%3E%3Cstop offset='1' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%23ff4de1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='55%25' font-family='sans-serif' font-size='26' font-weight='900' fill='white' text-anchor='middle' dominant-baseline='middle'%3Ere:%3C/text%3E%3C/svg%3E">
 
   <link rel="stylesheet" href="./style.css">
