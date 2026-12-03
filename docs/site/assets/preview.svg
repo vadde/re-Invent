@@ -1,0 +1,552 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="og-title og-desc">
+  <title id="og-title">AWS re:Invent 2026 Intelligence Deck — Keynotes, Launch Broadcasts &amp; Curated Sessions</title>
+  <desc id="og-desc">Stage 01 Keynotes (Matt Garman, Dr. Swami Sivasubramanian, Dr. Marc Brooker), Stage 02 Launch Broadcasts (Matthias Patzak &amp; AWS Leaders), and Stage 03 Curated Workbenches.</desc>
+  <defs>
+    <linearGradient id="bg-canvas" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050816"/>
+      <stop offset="55%" stop-color="#0b132b"/>
+      <stop offset="100%" stop-color="#040713"/>
+    </linearGradient>
+    <radialGradient id="glow-top-left" cx="15%" cy="10%" r="55%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#050816" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-top-right" cx="85%" cy="14%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#050816" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stage-shell" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d162d" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#080e20" stop-opacity="0.90"/>
+    </linearGradient>
+    <linearGradient id="card-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0d1933" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#081024" stop-opacity="0.94"/>
+    </linearGradient>
+    <linearGradient id="card-top-cyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="card-top-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
+      <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="card-top-violet" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.8"/>
+      <stop offset="55%" stop-color="#818cf8" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="pill-purple" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b2667"/>
+      <stop offset="100%" stop-color="#282359"/>
+    </linearGradient>
+    <linearGradient id="kpi-box" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111d38" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#0b1428" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="630" fill="url(#bg-canvas)"/>
+  <rect width="1200" height="630" fill="url(#glow-top-left)"/>
+  <rect width="1200" height="630" fill="url(#glow-top-right)"/>
+
+  <!-- ==================== STAGE 01: KEYNOTES & VISION THEATER ==================== -->
+  <g transform="translate(22, 16)">
+    <rect width="1156" height="432" rx="18" fill="url(#stage-shell)" stroke="#1e3a5f" stroke-width="1.3"/>
+
+    <!-- Stage 01 Header -->
+    <g transform="translate(18, 16)">
+      <circle cx="14" cy="14" r="12" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <path d="M9.5 12 L14 16.5 L18.5 12" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+      <rect x="34" y="0" width="28" height="28" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
+      <text x="48" y="19" text-anchor="middle" font-size="15">🎙️</text>
+
+      <rect x="70" y="3" width="66" height="22" rx="6" fill="#0f2942" stroke="#0284c7" stroke-opacity="0.65" stroke-width="1"/>
+      <text x="103" y="17.5" text-anchor="middle" font-family="'SF Mono', ui-monospace, Menlo, monospace" font-size="10.5" font-weight="800" fill="#38bdf8" letter-spacing="0.5">STAGE 01</text>
+
+      <text x="148" y="19.5" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="800" fill="#f8fafc">1. Keynotes &amp; Vision Theater</text>
+
+      <!-- Right Status Pill -->
+      <rect x="854" y="1" width="266" height="26" rx="13" fill="#0f233c" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+      <text x="987" y="18" text-anchor="middle" font-family="'SF Mono', ui-monospace, Menlo, monospace" font-size="11.5" font-weight="700" fill="#7dd3fc">3 Keynotes · 42 Launches</text>
+    </g>
+
+    <!-- Topics Strip -->
+    <g transform="translate(22, 54)">
+      <text x="0" y="17" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#94a3b8">Topics:</text>
+      <g transform="translate(52, 0)">
+        <rect width="166" height="24" rx="12" fill="#0b172e" stroke="#334155" stroke-width="1"/>
+        <text x="83" y="16" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#e2e8f0">✦ Ergo &amp; Green Light</text>
+      </g>
+      <g transform="translate(226, 0)">
+        <rect width="178" height="24" rx="12" fill="#0b172e" stroke="#334155" stroke-width="1"/>
+        <text x="89" y="16" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#e2e8f0">✦ AWS Context &amp; Aurora</text>
+      </g>
+      <g transform="translate(412, 0)">
+        <rect width="180" height="24" rx="12" fill="#0b172e" stroke="#334155" stroke-width="1"/>
+        <text x="90" y="16" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#e2e8f0">✦ DuckDB &amp; AI Factories</text>
+      </g>
+      <g transform="translate(600, 0)">
+        <rect width="170" height="24" rx="12" fill="#0b172e" stroke="#334155" stroke-width="1"/>
+        <text x="85" y="16" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#e2e8f0">✦ Strands &amp; Kiro Crews</text>
+      </g>
+      <g transform="translate(778, 0)">
+        <rect width="166" height="24" rx="12" fill="#0b172e" stroke="#334155" stroke-width="1"/>
+        <text x="83" y="16" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#e2e8f0">✦ Continuum + C2</text>
+      </g>
+      <g transform="translate(952, 0)">
+        <rect width="168" height="24" rx="12" fill="#0b172e" stroke="#334155" stroke-width="1"/>
+        <text x="84" y="16" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#7dd3fc">✦ IAM &amp; Budgets</text>
+      </g>
+    </g>
+
+    <!-- ===== CARD 1: MATT GARMAN (CEO KEYNOTE) ===== -->
+    <g transform="translate(18, 92)">
+      <rect width="362" height="324" rx="16" fill="url(#card-shell)" stroke="#1e3a5f" stroke-width="1.3"/>
+      <path d="M16 0.6 L346 0.6" stroke="url(#card-top-cyan)" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- Badges Row -->
+      <rect x="16" y="14" width="98" height="21" rx="10.5" fill="#17251d" stroke="#84cc16" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="65" y="28" text-anchor="middle" font-family="'SF Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#bef264">2026 · Keynote</text>
+      <rect x="120" y="14" width="88" height="21" rx="10.5" fill="#0f2338" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
+      <text x="164" y="28" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#bae6fd">Agentic AI</text>
+      <rect x="258" y="14" width="88" height="21" rx="10.5" fill="#111c33" stroke="#475569" stroke-width="1"/>
+      <text x="302" y="28" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#cbd5e1">Open Stage ↗</text>
+
+      <!-- Impact Pill -->
+      <rect x="16" y="42" width="194" height="20" rx="10" fill="url(#pill-purple)" stroke="#a855f7" stroke-opacity="0.5" stroke-width="1"/>
+      <text x="113" y="55.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#f3e8ff">Flagship CEO Keynote · 19 Launches</text>
+
+      <!-- Speaker Avatar + Name -->
+      <svg x="18" y="72" width="68" height="68" viewBox="0 0 180 180">
+  <title id="mg-title">Matt Garman — CEO, AWS</title>
+  <desc id="mg-desc">Futuristic holographic portrait badge for Matt Garman, Chief Executive Officer of Amazon Web Services</desc>
+  <defs>
+    <radialGradient id="mg-bg" cx="35%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="55%" stop-color="#0b132b"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </radialGradient>
+    <linearGradient id="mg-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="mg-suit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="mg-skin" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#f3cdb8"/>
+      <stop offset="100%" stop-color="#d6a58b"/>
+    </linearGradient>
+    <linearGradient id="mg-hair" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78685c"/>
+      <stop offset="100%" stop-color="#3f3630"/>
+    </linearGradient>
+    <clipPath id="mg-clip">
+      <circle cx="90" cy="90" r="76"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Chamfered Telemetry Halo -->
+  <circle cx="90" cy="90" r="85" fill="none" stroke="url(#mg-rim)" stroke-width="1.2" stroke-dasharray="14 6 4 6" opacity="0.65"/>
+  <circle cx="90" cy="90" r="79" fill="none" stroke="url(#mg-rim)" stroke-width="2.4"/>
+
+  <g clip-path="url(#mg-clip)">
+    <rect width="180" height="180" fill="url(#mg-bg)"/>
+    <!-- Subtle Cloud Lattice & Specular Flare -->
+    <circle cx="136" cy="40" r="46" fill="#00f2fe" opacity="0.14"/>
+    <circle cx="42" cy="140" r="48" fill="#a855f7" opacity="0.16"/>
+    <g stroke="#38bdf8" stroke-width="0.6" opacity="0.16">
+      <line x1="20" y1="54" x2="160" y2="54"/>
+      <line x1="20" y1="90" x2="160" y2="90"/>
+      <line x1="20" y1="126" x2="160" y2="126"/>
+      <line x1="90" y1="14" x2="90" y2="166"/>
+    </g>
+
+    <!-- Shoulders & Executive Jacket -->
+    <path d="M26 174 C30 140 52 126 90 126 C128 126 150 140 154 174 Z" fill="url(#mg-suit)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.2"/>
+    <!-- Crisp Open Collar Shirt -->
+    <path d="M68 128 L90 158 L112 128 Z" fill="#e2e8f0" opacity="0.94"/>
+    <path d="M68 128 L80 146 L90 138 L100 146 L112 128" fill="#1e293b" opacity="0.16"/>
+    <!-- Neck -->
+    <rect x="78" y="106" width="24" height="26" rx="10" fill="url(#mg-skin)"/>
+    <path d="M78 116 Q90 124 102 116" fill="#b7836a" opacity="0.35"/>
+
+    <!-- Ears -->
+    <ellipse cx="62" cy="83" rx="4.5" ry="9" fill="#d9aa90"/>
+    <ellipse cx="118" cy="83" rx="4.5" ry="9" fill="#d9aa90"/>
+
+    <!-- Sculpted Face Silhouette -->
+    <path d="M64 70 C64 50 116 50 116 70 L115 92 C114 107 103 116 90 116 C77 116 66 107 65 92 Z" fill="url(#mg-skin)"/>
+    <!-- Short Executive Side-Part Hair -->
+    <path d="M62 76 C60 55 72 41 91 41 C111 41 120 55 118 75 C115 64 108 58 96 58 C84 58 75 55 69 62 C65 66 64 71 62 76 Z" fill="url(#mg-hair)"/>
+    <path d="M74 47 C86 43 102 45 111 53" fill="none" stroke="#94a3b8" stroke-width="1.2" opacity="0.45"/>
+
+    <!-- Calm Executive Brows & Eyes -->
+    <path d="M71 75 Q78 72 84 74" fill="none" stroke="#473d36" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M96 74 Q102 72 109 75" fill="none" stroke="#473d36" stroke-width="2.2" stroke-linecap="round"/>
+    <ellipse cx="78" cy="81" rx="3.2" ry="2.6" fill="#1e293b"/>
+    <ellipse cx="102" cy="81" rx="3.2" ry="2.6" fill="#1e293b"/>
+    <circle cx="79" cy="80" r="0.9" fill="#ffffff"/>
+    <circle cx="103" cy="80" r="0.9" fill="#ffffff"/>
+
+    <!-- Nose & Subtle Confident Smile -->
+    <path d="M90 79 L89 92 L93 93" fill="none" stroke="#b9856b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M81 101 Q90 106 99 101" fill="none" stroke="#8f5b49" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- Holographic Collar Specular Pin -->
+    <circle cx="117" cy="149" r="3" fill="#00f2fe"/>
+    <circle cx="117" cy="149" r="5.5" fill="none" stroke="#00f2fe" stroke-opacity="0.55" stroke-width="1"/>
+  </g>
+
+  <!-- Corner Vision 2500 Ticker Chip -->
+  <rect x="47" y="148" width="86" height="19" rx="9.5" fill="#061224" stroke="#00f2fe" stroke-width="1.2"/>
+  <text x="90" y="160.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" font-weight="700" fill="#67e8f9" letter-spacing="0.8">CEO · AWS</text>
+</svg>
+      <text x="98" y="101" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#fbbf24">Matt Garman</text>
+      <text x="98" y="121" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#94a3b8">CEO, AWS</text>
+
+      <!-- Card Headline -->
+      <text x="18" y="166" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15.8" font-weight="800" fill="#f8fafc">AWS CEO Keynote: Amazon Ergo,</text>
+      <text x="18" y="188" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15.8" font-weight="800" fill="#f8fafc">Green Light Safety, DuckDB &amp; Trainium4</text>
+
+      <!-- 2 KPI Metric Boxes -->
+      <g transform="translate(16, 206)">
+        <rect width="160" height="62" rx="10" fill="url(#kpi-box)" stroke="#1e3a5f" stroke-width="1.1"/>
+        <text x="12" y="27" font-family="'SF Mono', ui-monospace, monospace" font-size="15.5" font-weight="800" fill="#f8fafc">2,200 tok/s</text>
+        <text x="12" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#94a3b8">Ergo Turbo on Trainium3</text>
+      </g>
+      <g transform="translate(186, 206)">
+        <rect width="160" height="62" rx="10" fill="url(#kpi-box)" stroke="#1e3a5f" stroke-width="1.1"/>
+        <text x="12" y="27" font-family="'SF Mono', ui-monospace, monospace" font-size="15.5" font-weight="800" fill="#f8fafc">Green Light</text>
+        <text x="12" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#94a3b8">Outside-Prompt Math</text>
+      </g>
+
+      <!-- Bottom Metadata + Action Pill -->
+      <text x="18" y="287" font-family="'SF Mono', ui-monospace, monospace" font-size="10.8" font-weight="600" fill="#7dd3fc">⚙ Deterministic Budgets + Runtime IAM</text>
+      <rect x="16" y="295" width="84" height="20" rx="6" fill="#0d2847" stroke="#38bdf8" stroke-width="1"/>
+      <text x="58" y="308.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#bae6fd">🤖 AI Rules</text>
+      <rect x="108" y="295" width="76" height="20" rx="6" fill="#131c33" stroke="#334155" stroke-width="1"/>
+      <text x="146" y="308.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#cbd5e1">🔗 Share</text>
+      <rect x="192" y="295" width="154" height="20" rx="6" fill="#131c33" stroke="#334155" stroke-width="1"/>
+      <text x="269" y="308.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#cbd5e1">💬 Bedrock · Nitro V7</text>
+    </g>
+
+    <!-- ===== CARD 2: DR. SWAMI SIVASUBRAMANIAN (DATA & AI KEYNOTE) ===== -->
+    <g transform="translate(397, 92)">
+      <rect width="362" height="324" rx="16" fill="url(#card-shell)" stroke="#1e3a5f" stroke-width="1.3"/>
+      <path d="M16 0.6 L346 0.6" stroke="url(#card-top-gold)" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- Badges Row -->
+      <rect x="16" y="14" width="98" height="21" rx="10.5" fill="#17251d" stroke="#84cc16" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="65" y="28" text-anchor="middle" font-family="'SF Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#bef264">2026 · Keynote</text>
+      <rect x="120" y="14" width="112" height="21" rx="10.5" fill="#0f2338" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
+      <text x="176" y="28" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#bae6fd">Data &amp; Analytics</text>
+      <rect x="258" y="14" width="88" height="21" rx="10.5" fill="#111c33" stroke="#475569" stroke-width="1"/>
+      <text x="302" y="28" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#cbd5e1">Open Stage ↗</text>
+
+      <!-- Impact Pill -->
+      <rect x="16" y="42" width="206" height="20" rx="10" fill="url(#pill-purple)" stroke="#a855f7" stroke-opacity="0.5" stroke-width="1"/>
+      <text x="119" y="55.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#f3e8ff">Data &amp; Agentic AI Keynote · 10 Shifts</text>
+
+      <!-- Speaker Avatar + Name -->
+      <svg x="18" y="72" width="68" height="68" viewBox="0 0 180 180">
+  <title id="ss-title">Dr. Swami Sivasubramanian — VP of Agentic AI, AWS</title>
+  <desc id="ss-desc">Futuristic holographic portrait badge for Dr. Swami Sivasubramanian, Vice President of Agentic AI at Amazon Web Services</desc>
+  <defs>
+    <radialGradient id="ss-bg" cx="65%" cy="25%" r="82%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="55%" stop-color="#121836"/>
+      <stop offset="100%" stop-color="#050714"/>
+    </radialGradient>
+    <linearGradient id="ss-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="52%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+    <linearGradient id="ss-suit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="ss-skin" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#b9835c"/>
+      <stop offset="100%" stop-color="#8d5c3b"/>
+    </linearGradient>
+    <clipPath id="ss-clip">
+      <circle cx="90" cy="90" r="76"/>
+    </clipPath>
+  </defs>
+
+  <circle cx="90" cy="90" r="85" fill="none" stroke="url(#ss-rim)" stroke-width="1.2" stroke-dasharray="10 5 2 5" opacity="0.72"/>
+  <circle cx="90" cy="90" r="79" fill="none" stroke="url(#ss-rim)" stroke-width="2.4"/>
+
+  <g clip-path="url(#ss-clip)">
+    <rect width="180" height="180" fill="url(#ss-bg)"/>
+    <circle cx="44" cy="40" r="46" fill="#fbbf24" opacity="0.14"/>
+    <circle cx="140" cy="138" r="50" fill="#38bdf8" opacity="0.16"/>
+
+    <!-- Data Lattice Nodes -->
+    <g stroke="#38bdf8" stroke-width="0.9" opacity="0.28">
+      <line x1="30" y1="45" x2="54" y2="62"/>
+      <line x1="150" y1="48" x2="128" y2="68"/>
+      <line x1="34" y1="115" x2="56" y2="102"/>
+    </g>
+    <g fill="#fbbf24" opacity="0.55">
+      <circle cx="30" cy="45" r="2.2"/>
+      <circle cx="150" cy="48" r="2.2"/>
+      <circle cx="34" cy="115" r="2.2"/>
+    </g>
+
+    <!-- Jacket & Crew/Button Collar -->
+    <path d="M26 174 C30 140 52 126 90 126 C128 126 150 140 154 174 Z" fill="url(#ss-suit)" stroke="#fbbf24" stroke-opacity="0.35" stroke-width="1.2"/>
+    <path d="M70 128 L90 154 L110 128 Z" fill="#38bdf8" opacity="0.22"/>
+    <path d="M74 128 C78 142 102 142 106 128 Z" fill="#0f172a"/>
+
+    <!-- Neck -->
+    <rect x="78" y="106" width="24" height="25" rx="9" fill="url(#ss-skin)"/>
+
+    <!-- Ears -->
+    <ellipse cx="62" cy="84" rx="4.5" ry="8.5" fill="#9a6845"/>
+    <ellipse cx="118" cy="84" rx="4.5" ry="8.5" fill="#9a6845"/>
+
+    <!-- Head & Facial Hair Silhouette -->
+    <path d="M64 70 C64 49 116 49 116 70 L115 92 C114 108 103 117 90 117 C77 117 66 108 65 92 Z" fill="url(#ss-skin)"/>
+    <!-- Short Dark Hair -->
+    <path d="M63 73 C61 52 72 41 90 41 C108 41 119 52 117 73 C114 63 106 58 90 58 C74 58 66 63 63 73 Z" fill="#18181b"/>
+    <!-- Well-groomed Beard -->
+    <path d="M66 90 C67 109 78 118 90 118 C102 118 113 109 114 90 C110 99 101 103 90 103 C79 103 70 99 66 90 Z" fill="#27272a" opacity="0.92"/>
+    <path d="M79 97 Q90 94 101 97" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Signature Rectangular Glasses Frame -->
+    <g fill="none" stroke="#0f172a" stroke-width="2.1">
+      <rect x="68" y="75" width="17" height="11" rx="3" fill="#e0f2fe" fill-opacity="0.14"/>
+      <rect x="95" y="75" width="17" height="11" rx="3" fill="#e0f2fe" fill-opacity="0.14"/>
+      <line x1="85" y1="80" x2="95" y2="80"/>
+      <line x1="65" y1="79" x2="68" y2="79"/>
+      <line x1="112" y1="79" x2="115" y2="79"/>
+    </g>
+
+    <!-- Eyes & Warm Expression -->
+    <ellipse cx="77" cy="80.5" rx="2.7" ry="2.2" fill="#18181b"/>
+    <ellipse cx="103" cy="80.5" rx="2.7" ry="2.2" fill="#18181b"/>
+    <circle cx="77.8" cy="79.8" r="0.8" fill="#ffffff"/>
+    <circle cx="103.8" cy="79.8" r="0.8" fill="#ffffff"/>
+    <path d="M90 80 L89 91 L93 92" fill="none" stroke="#6f4428" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M82 101 Q90 105.5 98 101" fill="none" stroke="#e2b494" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <rect x="33" y="148" width="114" height="19" rx="9.5" fill="#061224" stroke="#fbbf24" stroke-width="1.2"/>
+  <text x="90" y="160.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.8" font-weight="700" fill="#fde68a" letter-spacing="0.6">VP · AGENTIC AI</text>
+</svg>
+      <text x="98" y="101" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#fbbf24">Dr. Swami Sivasubramanian</text>
+      <text x="98" y="121" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#94a3b8">VP of Agentic AI, AWS</text>
+
+      <!-- Card Headline -->
+      <text x="18" y="166" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15.8" font-weight="800" fill="#f8fafc">Data &amp; AI: AWS Context Graphs,</text>
+      <text x="18" y="188" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15.8" font-weight="800" fill="#f8fafc">Aurora Branching, DuckDB &amp; Pre-Flight</text>
+
+      <!-- 2 KPI Metric Boxes -->
+      <g transform="translate(16, 206)">
+        <rect width="160" height="62" rx="10" fill="url(#kpi-box)" stroke="#1e3a5f" stroke-width="1.1"/>
+        <text x="12" y="27" font-family="'SF Mono', ui-monospace, monospace" font-size="15.5" font-weight="800" fill="#f8fafc">3B rows / 2s</text>
+        <text x="12" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#94a3b8">Athena + DuckDB Demo</text>
+      </g>
+      <g transform="translate(186, 206)">
+        <rect width="160" height="62" rx="10" fill="url(#kpi-box)" stroke="#1e3a5f" stroke-width="1.1"/>
+        <text x="12" y="27" font-family="'SF Mono', ui-monospace, monospace" font-size="15.5" font-weight="800" fill="#f8fafc">54% → 97%</text>
+        <text x="12" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#94a3b8">BBVA Context Precision</text>
+      </g>
+
+      <!-- Bottom Metadata + Action Pill -->
+      <text x="18" y="287" font-family="'SF Mono', ui-monospace, monospace" font-size="10.8" font-weight="600" fill="#6ee7b7">⚙ CoW Aurora Branching + PII Masking</text>
+      <rect x="16" y="295" width="84" height="20" rx="6" fill="#0d2847" stroke="#38bdf8" stroke-width="1"/>
+      <text x="58" y="308.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#bae6fd">🤖 AI Rules</text>
+      <rect x="108" y="295" width="76" height="20" rx="6" fill="#131c33" stroke="#334155" stroke-width="1"/>
+      <text x="146" y="308.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#cbd5e1">🔗 Share</text>
+      <rect x="192" y="295" width="154" height="20" rx="6" fill="#131c33" stroke="#334155" stroke-width="1"/>
+      <text x="269" y="308.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#cbd5e1">💬 AI Factories · MCP</text>
+    </g>
+
+    <!-- ===== CARD 3: DR. MARC BROOKER (DEVELOPER KEYNOTE) ===== -->
+    <g transform="translate(776, 92)">
+      <rect width="362" height="324" rx="16" fill="url(#card-shell)" stroke="#1e3a5f" stroke-width="1.3"/>
+      <path d="M16 0.6 L346 0.6" stroke="url(#card-top-violet)" stroke-width="2.2" stroke-linecap="round"/>
+
+      <!-- Badges Row -->
+      <rect x="16" y="14" width="98" height="21" rx="10.5" fill="#17251d" stroke="#84cc16" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="65" y="28" text-anchor="middle" font-family="'SF Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#bef264">2026 · Keynote</text>
+      <rect x="118" y="14" width="134" height="21" rx="10.5" fill="#0f2338" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1"/>
+      <text x="185" y="28" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#bae6fd">Modernization &amp; DevEx</text>
+      <rect x="258" y="14" width="88" height="21" rx="10.5" fill="#111c33" stroke="#475569" stroke-width="1"/>
+      <text x="302" y="28" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#cbd5e1">Open Stage ↗</text>
+
+      <!-- Impact Pill -->
+      <rect x="16" y="42" width="198" height="20" rx="10" fill="url(#pill-purple)" stroke="#a855f7" stroke-opacity="0.5" stroke-width="1"/>
+      <text x="115" y="55.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#f3e8ff">Developer Keynote · 13 Blueprints</text>
+
+      <!-- Speaker Avatar + Name -->
+      <svg x="18" y="72" width="68" height="68" viewBox="0 0 180 180">
+  <title id="mb-title">Dr. Marc Brooker — VP &amp; Distinguished Engineer, AWS</title>
+  <desc id="mb-desc">Futuristic holographic portrait badge for Dr. Marc Brooker, Vice President and Distinguished Engineer at AWS</desc>
+  <defs>
+    <radialGradient id="mb-bg" cx="50%" cy="22%" r="82%">
+      <stop offset="0%" stop-color="#132a36"/>
+      <stop offset="58%" stop-color="#071b24"/>
+      <stop offset="100%" stop-color="#020810"/>
+    </radialGradient>
+    <linearGradient id="mb-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="50%" stop-color="#00f2fe"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="mb-skin" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#f2cab4"/>
+      <stop offset="100%" stop-color="#d49e82"/>
+    </linearGradient>
+    <clipPath id="mb-clip">
+      <circle cx="90" cy="90" r="76"/>
+    </clipPath>
+  </defs>
+
+  <circle cx="90" cy="90" r="85" fill="none" stroke="url(#mb-rim)" stroke-width="1.2" stroke-dasharray="18 5 4 5" opacity="0.72"/>
+  <circle cx="90" cy="90" r="79" fill="none" stroke="url(#mb-rim)" stroke-width="2.4"/>
+
+  <g clip-path="url(#mb-clip)">
+    <rect width="180" height="180" fill="url(#mb-bg)"/>
+    <circle cx="132" cy="42" r="46" fill="#10b981" opacity="0.16"/>
+    <circle cx="42" cy="134" r="46" fill="#00f2fe" opacity="0.15"/>
+    <!-- Lambda & Formal Spec Glyph Accent -->
+    <text x="34" y="54" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="#10b981" opacity="0.35">λ</text>
+    <text x="134" y="54" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#00f2fe" opacity="0.35">⊢</text>
+
+    <!-- Engineering Shirt & Jacket -->
+    <path d="M26 174 C30 140 52 126 90 126 C128 126 150 140 154 174 Z" fill="#172536" stroke="#10b981" stroke-opacity="0.4" stroke-width="1.2"/>
+    <path d="M72 127 L90 152 L108 127 Z" fill="#0f766e" opacity="0.45"/>
+    <rect x="78" y="106" width="24" height="25" rx="10" fill="url(#mb-skin)"/>
+
+    <ellipse cx="62" cy="84" rx="4.5" ry="8.5" fill="#d9a58b"/>
+    <ellipse cx="118" cy="84" rx="4.5" ry="8.5" fill="#d9a58b"/>
+
+    <!-- Face -->
+    <path d="M64 70 C64 49 116 49 116 70 L115 92 C114 108 103 117 90 117 C77 117 66 108 65 92 Z" fill="url(#mb-skin)"/>
+    <!-- Short Wavy Dark Brown Hair -->
+    <path d="M62 74 C60 51 73 40 90 40 C107 40 120 51 118 74 C113 62 103 57 90 57 C77 57 67 62 62 74 Z" fill="#43302b"/>
+
+    <!-- Rectangular Glasses -->
+    <g fill="none" stroke="#1e293b" stroke-width="2">
+      <rect x="69" y="75" width="16.5" height="10.5" rx="2.5" fill="#ecfeff" fill-opacity="0.16"/>
+      <rect x="94.5" y="75" width="16.5" height="10.5" rx="2.5" fill="#ecfeff" fill-opacity="0.16"/>
+      <line x1="85.5" y1="80" x2="94.5" y2="80"/>
+    </g>
+
+    <ellipse cx="77" cy="80.5" rx="2.7" ry="2.2" fill="#1e293b"/>
+    <ellipse cx="103" cy="80.5" rx="2.7" ry="2.2" fill="#1e293b"/>
+    <circle cx="77.8" cy="79.8" r="0.8" fill="#ffffff"/>
+    <circle cx="103.8" cy="79.8" r="0.8" fill="#ffffff"/>
+    <path d="M90 80 L89 92 L93 93" fill="none" stroke="#b9856b" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M82 101 Q90 105.5 98 101" fill="none" stroke="#8f5b49" stroke-width="1.9" stroke-linecap="round"/>
+  </g>
+
+  <rect x="33" y="148" width="114" height="19" rx="9.5" fill="#061224" stroke="#10b981" stroke-width="1.2"/>
+  <text x="90" y="160.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.6" font-weight="700" fill="#6ee7b7" letter-spacing="0.5">VP · DIST. ENG</text>
+</svg>
+      <text x="98" y="101" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#fbbf24">Dr. Marc Brooker</text>
+      <text x="98" y="121" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#94a3b8">VP &amp; Distinguished Eng, AWS</text>
+
+      <!-- Card Headline -->
+      <text x="18" y="166" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15.8" font-weight="800" fill="#f8fafc">Frontier Eng: Strands, Kiro Crews,</text>
+      <text x="18" y="188" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="15.8" font-weight="800" fill="#f8fafc">AWS Continuum &amp; Project C2 Proofs</text>
+
+      <!-- 2 KPI Metric Boxes -->
+      <g transform="translate(16, 206)">
+        <rect width="160" height="62" rx="10" fill="url(#kpi-box)" stroke="#1e3a5f" stroke-width="1.1"/>
+        <text x="12" y="27" font-family="'SF Mono', ui-monospace, monospace" font-size="15.5" font-weight="800" fill="#f8fafc">245k → 77k</text>
+        <text x="12" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#94a3b8">94K Strands Trials</text>
+      </g>
+      <g transform="translate(186, 206)">
+        <rect width="160" height="62" rx="10" fill="url(#kpi-box)" stroke="#1e3a5f" stroke-width="1.1"/>
+        <text x="12" y="27" font-family="'SF Mono', ui-monospace, monospace" font-size="15.5" font-weight="800" fill="#f8fafc">~800 Bugs</text>
+        <text x="12" y="48" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#94a3b8">Continuum · C2 Lean</text>
+      </g>
+
+      <!-- Bottom Metadata + Action Pill -->
+      <text x="18" y="287" font-family="'SF Mono', ui-monospace, monospace" font-size="10.8" font-weight="600" fill="#c4b5fd">⚙ Frontier Eng + Cedar Containment</text>
+      <rect x="16" y="295" width="84" height="20" rx="6" fill="#0d2847" stroke="#38bdf8" stroke-width="1"/>
+      <text x="58" y="308.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#bae6fd">🤖 AI Rules</text>
+      <rect x="108" y="295" width="76" height="20" rx="6" fill="#131c33" stroke="#334155" stroke-width="1"/>
+      <text x="146" y="308.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#cbd5e1">🔗 Share</text>
+      <rect x="192" y="295" width="154" height="20" rx="6" fill="#131c33" stroke="#334155" stroke-width="1"/>
+      <text x="269" y="308.5" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#cbd5e1">💬 ≥10x Habit Shift</text>
+    </g>
+  </g>
+
+  <!-- ==================== STAGE 02: LAUNCH BROADCASTS ==================== -->
+  <g transform="translate(22, 460)">
+    <rect width="1156" height="100" rx="16" fill="url(#stage-shell)" stroke="#71531a" stroke-opacity="0.75" stroke-width="1.2"/>
+
+    <!-- Stage 02 Header -->
+    <g transform="translate(18, 12)">
+      <circle cx="13" cy="13" r="11" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <path d="M11 8.5 L15.5 13 L11 17.5" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="32" y="0" width="26" height="26" rx="7" fill="#2a210f" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1"/>
+      <text x="45" y="17.5" text-anchor="middle" font-size="14">📣</text>
+      <rect x="66" y="2" width="66" height="22" rx="6" fill="#281d0a" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1"/>
+      <text x="99" y="16.5" text-anchor="middle" font-family="'SF Mono', ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#fbbf24" letter-spacing="0.5">STAGE 02</text>
+      <text x="144" y="18" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="800" fill="#f8fafc">2. Launch Broadcasts</text>
+      <text x="332" y="17" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#94a3b8">High-signal leadership &amp; value briefs — Matthias Patzak &amp; AWS Execs</text>
+
+      <rect x="916" y="1" width="204" height="24" rx="12" fill="#21180b" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1"/>
+      <text x="1018" y="16.5" text-anchor="middle" font-family="'SF Mono', ui-monospace, monospace" font-size="11" font-weight="700" fill="#fcd34d">4 Broadcasts · Value Briefs</text>
+    </g>
+
+    <!-- 4 Broadcast Spotlight Chips -->
+    <g transform="translate(18, 46)">
+      <g transform="translate(0, 0)">
+        <rect width="272" height="42" rx="10" fill="#0d162a" stroke="#334155" stroke-width="1"/>
+        <text x="12" y="17.5" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">93% Approve -> On-the-Loop</text>
+        <text x="12" y="34" font-family="'SF Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#fbbf24">26K Agents · 11K+ Junior Hires</text>
+      </g>
+      <g transform="translate(282, 0)">
+        <rect width="272" height="42" rx="10" fill="#0d162a" stroke="#334155" stroke-width="1"/>
+        <text x="12" y="17.5" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">30% -> 85% Modernize for AI</text>
+        <text x="12" y="34" font-family="'SF Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#fbbf24">Matthias Patzak &amp; Sree · Context Map</text>
+      </g>
+      <g transform="translate(564, 0)">
+        <rect width="272" height="42" rx="10" fill="#0d162a" stroke="#334155" stroke-width="1"/>
+        <text x="12" y="17.5" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">1.00x -> 0.27x Proving AI Value</text>
+        <text x="12" y="34" font-family="'SF Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#fbbf24">FinOps Levers + Outcome Math</text>
+      </g>
+      <g transform="translate(846, 0)">
+        <rect width="274" height="42" rx="10" fill="#0d162a" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.1"/>
+        <text x="12" y="17.5" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#f8fafc">The AI Speed Trap (25.5x -> 1.3x)</text>
+        <text x="12" y="34" font-family="'SF Mono', ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#fbbf24">Matthias Patzak · 91% Coord · Glider</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ==================== STAGE 03: CURATED SESSIONS & DOMAIN ANCHOR ==================== -->
+  <g transform="translate(22, 570)">
+    <rect width="1156" height="44" rx="14" fill="url(#stage-shell)" stroke="#4c1d95" stroke-opacity="0.7" stroke-width="1.2"/>
+    <g transform="translate(18, 9)">
+      <circle cx="13" cy="13" r="11" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+      <path d="M11 8.5 L15.5 13 L11 17.5" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="32" y="0" width="26" height="26" rx="7" fill="#1e1b4b" stroke="#8b5cf6" stroke-opacity="0.5" stroke-width="1"/>
+      <text x="45" y="17.5" text-anchor="middle" font-size="13.5">🏛️</text>
+      <rect x="66" y="2" width="66" height="22" rx="6" fill="#1e1b4b" stroke="#8b5cf6" stroke-opacity="0.6" stroke-width="1"/>
+      <text x="99" y="16.5" text-anchor="middle" font-family="'SF Mono', ui-monospace, monospace" font-size="10.5" font-weight="800" fill="#c4b5fd" letter-spacing="0.5">STAGE 03</text>
+      <text x="144" y="18" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="800" fill="#f8fafc">3. Curated Sessions</text>
+      <text x="326" y="17" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#94a3b8">4 Workbenches · Mermaid Diagrams · Python Gates · 🤖 AI Context Packs</text>
+
+      <!-- Live Portal Domain Badge -->
+      <rect x="854" y="1" width="266" height="24" rx="12" fill="#071e1a" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.1"/>
+      <circle cx="870" cy="13" r="4" fill="#34d399"/>
+      <text x="884" y="17" font-family="'SF Mono', ui-monospace, monospace" font-size="11.5" font-weight="800" fill="#6ee7b7">vadde.github.io/re-Invent</text>
+    </g>
+  </g>
+</svg>

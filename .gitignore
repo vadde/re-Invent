@@ -6,6 +6,8 @@
 
 # --- Raw Session Screenshots & Internal Media (NEVER COMMIT) ---
 *.png
+# Single authored 1200x630 OpenGraph social preview banner (zero raw captures)
+!docs/site/assets/preview.png
 *.jpg
 *.jpeg
 *.webp

@@ -43,12 +43,20 @@ fi
 
 ERRORS=0
 
-# 1. Zero tracked raw screenshots or media binaries
-BAD_MEDIA=$(printf '%s\n' "${TRACKED_FILES}" | grep -iE '\.(png|jpg|jpeg|webp|heic|heif|bmp|tif|tiff|gif|raw|mp4|mov|mkv|avi|webm|m4a|mp3|wav|pdf)$|(^|/)Screenshot' || true)
+# 1. Zero tracked raw screenshots or media binaries (except single curated 1200x630 OG card)
+BAD_MEDIA=$(printf '%s\n' "${TRACKED_FILES}" | grep -iE '\.(png|jpg|jpeg|webp|heic|heif|bmp|tif|tiff|gif|raw|mp4|mov|mkv|avi|webm|m4a|mp3|wav|pdf)$|(^|/)Screenshot' | grep -vxE '^docs/site/assets/preview\.png$' || true)
 if [ -n "${BAD_MEDIA}" ]; then
   echo -e "${RED}❌ Tracked raw media/screenshot files detected (must remain git-ignored):${NC}"
   printf '%s\n' "${BAD_MEDIA}"
   ERRORS=$((ERRORS + 1))
+fi
+
+# Verify allowlisted OG card (if present) stays strictly a valid 1200x630 PNG storefront graphic
+if [ -f "docs/site/assets/preview.png" ]; then
+  if ! python3 -c "import pathlib, struct; d = pathlib.Path('docs/site/assets/preview.png').read_bytes(); assert d[:8] == b'\\x89PNG\\r\\n\\x1a\\n'; w, h = struct.unpack('>II', d[16:24]); assert (w, h) == (1200, 630), f'{w}x{h}'"; then
+    echo -e "${RED}❌ docs/site/assets/preview.png failed strict 1200x630 PNG storefront validation.${NC}"
+    ERRORS=$((ERRORS + 1))
+  fi
 fi
 
 # 2. Zero tracked credential/env/internal files

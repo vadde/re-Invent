@@ -5,7 +5,7 @@
 ---
 
 ## 1. Dual-Zone Evidence Firewall
-1. **Raw Captures Stay Strictly Local**: Slide screenshots (`*.png`, `*.jpg`, `*.webp`, `*.heic`, `Screenshot*`), recordings (`*.mp4`, `*.mov`), PDFs, and `_internal/` scratch directories MUST remain git-ignored and NEVER committed or force-added (`git add -f` is strictly forbidden).
+1. **Raw Captures Stay Strictly Local**: Slide screenshots (`*.png`, `*.jpg`, `*.webp`, `*.heic`, `Screenshot*`), recordings (`*.mp4`, `*.mov`), PDFs, and `_internal/` scratch directories MUST remain git-ignored and NEVER committed or force-added (`git add -f` is strictly forbidden). Only the single authored `1200x630` social OpenGraph storefront graphic (`docs/site/assets/preview.png`, derived from authored `docs/site/assets/preview.svg`) is explicitly allowlisted and verified by security guards.
 2. **Never Leak Private Capture Metadata**: Public HTML, `manifest.json`, and Markdown must NEVER expose local screenshot filenames, screenshot counts, or local filesystem paths.
 
 ---

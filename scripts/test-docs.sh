@@ -25,15 +25,25 @@ if [ ! -d "${SITE_DIR}" ] || [ ! -f "${SITE_DIR}/index.html" ]; then
   bash "${SCRIPT_DIR}/build-docs.sh"
 fi
 
-# Gate 1: Core Assets Presence
-echo -e "${CYAN}→ 1. Auditing Core Assets in _site/...${NC}"
-for f in index.html style.css app.js catalog/manifest.json; do
+# Gate 1: Core Assets & Social OpenGraph Card Presence
+echo -e "${CYAN}→ 1. Auditing Core Assets & OpenGraph Preview Metadata in _site/...${NC}"
+for f in index.html style.css app.js catalog/manifest.json assets/preview.svg assets/preview.png; do
   if [ ! -f "${SITE_DIR}/${f}" ]; then
     echo -e "${RED}❌ Gate 1 Failed: Missing required asset ${SITE_DIR}/${f}${NC}"
     exit 1
   fi
 done
-echo -e "   ${GREEN}✅ Core static assets verified (index.html, style.css, app.js, catalog/manifest.json)${NC}"
+python3 -c "
+import pathlib, struct
+png = pathlib.Path('${SITE_DIR}/assets/preview.png').read_bytes()
+assert png[:8] == b'\\x89PNG\\r\\n\\x1a\\n', 'preview.png is not valid PNG'
+w, h = struct.unpack('>II', png[16:24])
+assert (w, h) == (1200, 630), f'Expected 1200x630 OpenGraph image, got {w}x{h}'
+html = pathlib.Path('${SITE_DIR}/index.html').read_text(encoding='utf-8')
+for marker in ('property=\"og:title\"', 'property=\"og:description\"', 'property=\"og:image\"', 'name=\"twitter:card\"', 'assets/preview.png'):
+    assert marker in html, f'Missing OpenGraph metadata marker: {marker}'
+"
+echo -e "   ${GREEN}✅ Core static assets, 1200x630 preview card & OpenGraph tags verified.${NC}"
 
 # Gate 2: Catalog Completeness & Manifest Integrity
 echo -e "${CYAN}→ 2. Auditing Catalog Completeness & Search Index...${NC}"
