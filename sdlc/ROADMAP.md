@@ -30,12 +30,12 @@
 ## Phase 2.7 — Visual-First Content Strategy, Route Permanence & Flagship Overhaul (`DONE — TASK-006 / PR #11`)
 - Upgraded `.agents/skills/reinvent-content-curator/` (`SKILL.md` v2 + `SESSION-EXTRACTOR-V2.md`) around the **5-Beat Visual Essay** (`Story -> Pictorial Proof -> Theory + KaTeX -> Layman Analogy -> Modular Deep Dive & 5-Part Agent Pack`), eradicated `Day-N` / `day-1-l300` tokens across routes/IDs/manifest (`Gate 18`), enabled Launch Broadcast Markdown pictorial rendering, and rebuilt both flagship 2026 posts strictly from verified transcript evidence (`SPEC-007`, `PRD-005`).
 
-## Phase 3 — Progressive 2026 Session & Broadcast Curation (`IN PROGRESS — TASK-010`)
+## Phase 3 — Progressive 2026 Session & Broadcast Curation (`COMPLETE — 4/4 Sessions + 3/3 Keynotes via TASK-011`)
 - **`SNR315` Shipped (`TASK-007 / PR #12`)**: Published *Modernizing Systems for AI, with AI*, modularized `SESSION-EXTRACTOR-V2.md` (`<= 540`-char probes), ignored `*highlights*.md`, and standardized Semantic Pill Colors + Speaker Labels across Broadcasts & Sessions.
 - **`AI Value` Shipped (`TASK-008 / PR #13`)**: Published *A Leader's Guide to Predicting and Proving AI Value* Broadcast, Workbench, `16`-Lever & Matrix Deep Dive, and Python simulator (`PRD-007`, `SPEC-009`).
-- **Dynamic Overview & Filter Matrix (`TASK-009`)**: Deployed in `PR #14` (`6837c13`) making `#sec-overview-drawer` reactive across `Year × Level × Family × Control Mode` (`PRD-008`, `SPEC-010`).
-- **Vision 2500 Separated Keynote Observatory (`TASK-010`)**: Separated `2026/keynotes/` (`CEO Matt Garman`, `Data & AI Dr. Swami Sivasubramanian`, `Developer Dr. Marc Brooker`) with Top HUD Workspace Switcher (`All | Keynotes | Broadcasts | Sessions`), Observatory Hero + Constellation Pillar Shortcuts, Holographic Vector Portraits, Frosted Top-Layer Spotlight Overlay, Flip Cards, Grounded Simulators, vendor-neutral `re:Invent` branding, and self-explanatory **`🤖 AI Rules`** exports (`PRD-009`, `SPEC-011`).
-- Progressively curate the remaining `4` local `2026/` sessions using the modular micro-prompt relay, verified Session Assistant + slide harvests, visual pictorials, Agent Context Capsules, and zero-trust redaction.
+- **Dynamic Overview & Filter Matrix (`TASK-009 / PR #14`)**: Deployed in `PR #14` (`6837c13`) making `#sec-overview-drawer` reactive across `Year × Level × Family × Control Mode` (`PRD-008`, `SPEC-010`).
+- **Vision 2500 Separated Keynote Observatory (`TASK-010 / PR #15`)**: Separated `2026/keynotes/` (`CEO Matt Garman`, `Data & AI Dr. Swami Sivasubramanian`, `Developer Dr. Marc Brooker`), added Top HUD Workspace Switcher, Spotlight Overlay, Export Popover, and PolyTuring Artifact Viewer (`PRD-009`, `SPEC-011`).
+- **`SNR307` Capstone Session (`TASK-011`)**: Published *A Leader's Guide to Master AI-Native Software Development* Broadcast, Workbench, Dual-Track Innovation & Delivery Guardrails Deep Dive, and Value-Stream Bottleneck Python Simulator (`PRD-010`, `SPEC-012`)—completing the curated `2026` conference series (`3` Keynotes + `4` Broadcasts + `4` Session Workbenches).
 
 ## Phase 4 — Multi-Year Scaling (`2027+` Horizon)
 - Per-year JSON manifest sharding (`./catalog/2026.json`, `./catalog/2027.json`) once corpus grows beyond 50+ sessions, preserving cold FCP `< 1.2s` and bundle `< 25MB`.
